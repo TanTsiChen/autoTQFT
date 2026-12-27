@@ -181,6 +181,15 @@ end
         branch = result["interpretations"]["bosonic_modular"]
         @test branch["status"] == "PROVED"
         @test branch["unitary"] === (sign == 1)
+        if sign == 1
+            gram = Dict(k=>identity_matrix(Q,m) for (k,m) in N)
+            gram[("t","t","1")][1,1] = Q(-1)
+            tested = TQFTQualification.qualify(labels,"1",N,F,R;gram=gram)
+            @test tested["checks"]["supplied_metric"]["outcome"] == "DISPROVED"
+            @test tested["checks"]["identity_metric"]["outcome"] == "PROVED"
+            @test tested["unitarizable"]["value"] === true
+            @test tested["interpretations"]["bosonic_modular"]["data"] == branch["data"]
+        end
         # Independent low-degree QQbar replay of the same predicates that
         # production now evaluates in its checked common coefficient field.
         s = matrix(Q,[branch["data"]["normalized_S"][i][j] for i in 1:2,j in 1:2])
@@ -297,8 +306,8 @@ end
     @test supplied["interpretations"]["fermionic_anyon"]["status"] == "DISPROVED"
     rejected = TQFTQualification.qualify(labels,unit,N,Fg,Rg;gram=gram)
     @test rejected["checks"]["supplied_metric"]["outcome"] == "DISPROVED"
-    @test rejected["unitarizable"]["value"] === nothing
-    @test !haskey(rejected["checks"],"full_metric")
+    @test rejected["unitarizable"]["value"] === true
+    @test rejected["checks"]["full_metric"] == mixed["checks"]["full_metric"]
     # Test a complex, non-triangular change of basis independently of the
     # positive-definiteness checker. Object scaling can change the norm.
     z = root_of_unity(Q,4)

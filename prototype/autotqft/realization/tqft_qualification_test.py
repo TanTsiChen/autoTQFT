@@ -88,7 +88,15 @@ class SuppliedInterpretationCompatibilityTest(unittest.TestCase):
     def check_interpretation_resources(self, worker, program):
         response = worker.dispatch(program + '.describe', {})
         self.assertIn('inputs/general.json', response['tqft_predictions'])
-        for name in ('unbound', 'wrong-category', 'no-checks', 'malformed'):
+        response['tqft_predictions'].clear()
+        with patch('autotqft.realization.tqft_qualification.loads_source_json',
+                   side_effect=AssertionError('reparsed a bound input while paging')):
+            for page in range(3):
+                params = {'offset': page, 'count': 1} if program == 'lattice-proposal' else {}
+                repeated = worker.dispatch(program + '.describe', params)
+                self.assertIn('inputs/general.json', repeated['tqft_predictions'])
+        response = repeated
+        for name in ('unbound', 'wrong-category', 'no-checks', 'assertion', 'malformed'):
             key = 'inputs/' + name + '.json'
             self.assertNotIn(key, response['tqft_predictions'])
             self.assertTrue(worker.dispatch(program + '.read', {'resource': key})['text'])
@@ -106,13 +114,19 @@ class SuppliedInterpretationCompatibilityTest(unittest.TestCase):
                 'derived_data': {'closed_surface_dimensions': [1, 500]}}
         def resource(name, data):
             return (name + '.json', 'physical_interpretation', json.dumps(data).encode())
-        self.comparison(self.prediction, resources=[
+        worker, request, _ = self.comparison(self.prediction, resources=[
             ('scope.md', 'physical_interpretation', b'My proposal'),
             ('note.json', 'physical_interpretation', b'["text"]'),
             resource('general', report), resource('unbound', note),
             resource('wrong-category', {**report, **note, 'retained_result_reference': {}}),
             resource('no-checks', {**report, **note, 'checks': {}}),
+            resource('assertion', {**report, **note, 'checks': {'ribbon': {'outcome': 'PROVED'}}}),
             resource('malformed', {**report, 'status': []})])
+        for name in ('no-checks', 'assertion', 'wrong-category', 'malformed', 'unbound'):
+            with self.subTest(note=name), self.assertRaises(WorkerRefused):
+                worker.dispatch('target-comparison.compare_quantity',
+                                {**request, 'prediction': 'inputs/' + name + '.json'})
+        self.assertEqual(worker.comparison_session.ledger['quantity_comparisons'], [])
 
     def test_general_task_shares_only_identical_qualification_requests(self):
         from autotqft.verification import qualification
@@ -148,6 +162,25 @@ class SuppliedInterpretationCompatibilityTest(unittest.TestCase):
                     self.assertNotIn('qualification_selection', result)
                     self.assertEqual(bytes(worker.comparison_session.resources[request['prediction']]), raw)
 
+    def test_parity_selection_does_not_extend_the_observed_spectrum(self):
+        # Conditional input for this transport test. Only four levels were returned.
+        prediction = {**self.prediction, 'physical_scope': {'type': 'fermionic_spin_torus'},
+            'derived_data': {'genus': 1, 'spin_convention': '00=NS-NS', 'surface_assumptions': 'Torus',
+                'sectors': {'00': {'dimensions': {'even': 6, 'odd': 0, 'total': 6}},
+                            '11': {'dimensions': {'even': 2, 'odd': 7, 'total': 9}}}}}
+        worker, request, _ = self.comparison(prediction)
+        for sector, parity, q, status in (
+                ('00', 'total', 6, 'prefix_not_returned'), ('00', 'even', 6, 'prefix_not_returned'),
+                ('00', 'odd', 0, 'zero_dimension_has_no_spectral_prefix'),
+                ('11', 'odd', 7, 'prefix_not_returned'), ('11', 'even', 2, 'finite_spectral_estimates_available')):
+            with self.subTest(sector=sector, parity=parity):
+                surface = {'sector': sector, 'parity': parity, 'physical_interpretation': 'Test correspondence.'}
+                answer = worker.dispatch('target-comparison.compare_quantity', {**request, 'spin_surface': surface})
+                value = json.loads(worker.comparison_session.resources[answer['resource']])
+                self.assertEqual(value['predicted_dimension'], q)
+                self.assertEqual(value['hypothesis_analysis']['status'], status)
+                self.assertEqual(value['status'], 'compared' if q == 2 else 'observation_unavailable')
+
     def test_scope_metadata_preserves_all_three_quantity_results(self):
         import numpy as np
         from autotqft.realization import topological_observables as topo
@@ -159,7 +192,8 @@ class SuppliedInterpretationCompatibilityTest(unittest.TestCase):
                 np.eye(2, dtype=np.complex128), operation), word='U*S^-1')}
         tee = {'status': 'computed', 'request': {'kind': 'tee'},
                'result': {'status': 'computed', 'states': [{'state_index': 0, 'gamma_estimate_nats': .3}]}}
-        spectrum = {'prefixes': [], 'candidate_q': []}
+        spectrum = {'prefixes': [{'q': 2, 'gap_assessment': {
+                    'spectral_prefix_supported': True, 'gap_interval_estimate': [.1, .2]}}], 'candidate_q': []}
         model = {'instance': {'shape': [2, 2], 'periodic': [True, True]}}
         for quantity, observation in [('closed_surface_dimension', spectrum), ('tee_gamma', tee),
                                        ('modular_data', modular)]:
@@ -254,7 +288,7 @@ class ComparisonArithmeticTest(unittest.TestCase):
 class PredictionViewAssessmentTest(unittest.TestCase):
     """Bookkeeping controls, not category data or microscopic evidence."""
 
-    def assess_pair(self, values, originals, *, distinguish=True, extra_evidence=()):
+    def assess_pair(self, values, originals, *, distinguish=True, extra_evidence=(), retained=False):
         from types import SimpleNamespace
         from autotqft.realization.comparison_program import assessment_facts
         from autotqft.realization.study_handoff_test import comparison_args
@@ -262,7 +296,9 @@ class PredictionViewAssessmentTest(unittest.TestCase):
         resources = {key: json.dumps(value).encode() for key, value in zip(keys, values)}
         resources.update(originals)
         session = SimpleNamespace(index={'numerical_resources': {}, 'numerical': {}},
-            resources=resources, kinds={'inputs/interpretation.json': 'physical_interpretation',
+            resources=resources, kinds={'one-measurement':'numerical_evidence', 'other-measurement':'numerical_evidence',
+                                        'copied':'numerical_evidence', 'repeated-theory':'reference',
+                                        'inputs/interpretation.json': 'physical_interpretation',
                                         'inputs/alternative.json': 'reference'},
             ledger={'quantity_comparisons': [{'resource': key} for key in keys]})
         args = comparison_args()
@@ -276,6 +312,12 @@ class PredictionViewAssessmentTest(unittest.TestCase):
                                        'comparison_indices': [1.0], 'result': 'disfavored'}]
         if not distinguish:
             args['summary']['assessment']['discrimination'] = 'NO_VALID_COMPARISON'
+        if retained:
+            from autotqft.realization.comparison_program import CITATION_KINDS, check_retained_discrimination
+            for row in args['comparisons']:
+                for field in CITATION_KINDS:
+                    row[field] = [{'resource': key} for key in row[field]]
+            return check_retained_discrimination(args, dict(zip(keys, values)), session.kinds, resources)
         return assessment_facts(args, session)
 
     def test_discrimination_uses_congruences_selected_paths_and_availability(self):
@@ -321,13 +363,16 @@ class PredictionViewAssessmentTest(unittest.TestCase):
                 value.update(prediction={'resource': source}, observation={'resource': 'one-measurement'})
                 originals[source] = json.dumps(prediction).encode()
                 values.append(value)
-            originals.update({'one-measurement': b'2.8', 'other-measurement': b'1.7'})
+            originals.update({'one-measurement': b'2.8', 'other-measurement': b'1.7',
+                              'copied': b'2.8', 'repeated-theory': originals['inputs/alternative.json']})
             return self.assess_pair(values, originals, extra_evidence=extra_evidence)
 
         strong = ('congruence_mod_8', [14, 5], 'forward')
         weak = ('congruence_mod_half', [3, 10], 'forward')
         absolute = ('absolute', [14, 5], 'forward')
-        for extra in (([], ['one-measurement']), (['one-measurement'], ['one-measurement'])):
+        for extra in (([], ['one-measurement']), (['one-measurement'], ['one-measurement']),
+                      ([], ['inputs/alternative.json']), ([], ['one-measurement', 'inputs/alternative.json']),
+                      ([], ['copied']), ([], ['repeated-theory'])):
             with self.subTest(extra=extra), self.assertRaisesRegex(ValueError, 'Equal measured coarse'):
                 compare(strong, weak, extra)
         self.assertEqual(compare(strong, weak, ([], ['other-measurement']))['target_comparison_indices'], [0])
@@ -340,6 +385,33 @@ class PredictionViewAssessmentTest(unittest.TestCase):
         for target, alternative in ((weak, strong), (strong, absolute),
                                     (strong, ('congruence_mod_half', [1, 5], 'forward'))):
             self.assertEqual(compare(target, alternative)['target_comparison_indices'], [0])
+
+    def test_spin_residues_imply_weaker_constraints_in_measured_order(self):
+        def compare(residue, retained, *, alias=False):
+            from autotqft.realization.lattice_task import binding
+            values, originals = [], {'one-measurement': b'[0,0.75]', 'copied': b'[0,0.75]'}
+            for source, data, period, order in (
+                    ('inputs/interpretation.json', {'labels': ['1', 's'],
+                        'topological_spins_mod_1': [0, {'rat': [3, 4]}]}, 1, [0, 1]),
+                    ('inputs/alternative.json', {'reduced': {'representatives': ['s', '1'],
+                        'topological_spins_mod_half': [{'rat': residue}, 0]}}, .5, [1, 0])):
+                prediction = {'status': 'interpreted', 'derived_data': data}
+                value = selected_quantity_comparison('topological_spins', prediction, [0., .75],
+                    correspondence={'period': period, 'target_indices': order, 'direction': 'forward',
+                                    'physical_interpretation': 'Same ordered spin measurement.'})
+                self.assertEqual(value['status'], 'compared_conditionally')
+                key = 'copied' if alias and values else 'one-measurement'
+                value.update(prediction={'resource': source}, observation={'resource': key, **binding(originals[key])})
+                values.append(value)
+                originals[source] = json.dumps(prediction).encode()
+            return self.assess_pair(values, originals, retained=retained)
+
+        for retained in (False, True):
+            for alias in (False, True):
+                with self.subTest(retained=retained, alias=alias), self.assertRaisesRegex(
+                        ValueError, 'Equal measured coarse'):
+                    compare([1, 4], retained, alias=alias)
+            compare([1, 5], retained)
 
     def test_single_parity_does_not_measure_total_torus_dimension(self):
         model = {'instance': {'shape': [2, 2], 'periodic': [True, True]}}
@@ -366,7 +438,7 @@ class PredictionViewAssessmentTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'Equal measured coarse'):
                 self.assess_pair(values, originals)
             self.assertEqual(values[0]['status'], 'observation_unavailable')
-            self.assertEqual(compare(spectrum, parity)[0]['status'], 'compared')
+            self.assertEqual(compare(spectrum, parity)[0]['status'], 'observation_unavailable')
             # Previously retained records may still be marked compared.
             for row in values:
                 row['status'] = 'compared'
@@ -388,7 +460,7 @@ class PredictionViewAssessmentTest(unittest.TestCase):
                                      (union, (6, 7), 'prefix_not_returned')):
             bad = compare(data, 'total', totals)
             for row in bad:
-                self.assertTrue(row['global_sector_ordering_available'])
+                self.assertFalse(row['global_sector_ordering_available'])
                 self.assertEqual(row['hypothesis_analysis']['status'], reason)
                 self.assertEqual(row['status'], 'observation_unavailable')
             for row in bad:
@@ -407,6 +479,84 @@ class PredictionViewAssessmentTest(unittest.TestCase):
             self.assess_pair(stale, originals)
         with self.assertRaisesRegex(ValueError, 'Equal measured coarse'):
             self.assess_pair([compare(spectrum, 'total')[0], values[1]], originals)
+
+    def test_dimension_evidence_is_local_to_the_observed_prefix_and_parity(self):
+        model = {'instance': {'shape': [2, 2], 'periodic': [True, True]}}
+        for parity in ('even', 'odd'):
+            surface = {'sector': '00', 'parity': parity, 'physical_interpretation': 'Selected parity.'}
+            def compare(q, prefixes, selected=parity):
+                prediction = {'status': 'interpreted', 'physical_scope': {'type': 'fermionic_spin_torus'},
+                    'derived_data': {'genus': 1, 'spin_convention': '00=NS-NS', 'surface_assumptions': 'Torus',
+                                     'sectors': {'00': {'dimensions': {parity: q}}}}}
+                spectrum = {'sector': {'parity': selected, 'physical_full_dimension': 16, 'scoped_dimension': 8},
+                            'prefixes': prefixes}
+                result = finite_quantity_comparison('closed_surface_dimension', prediction, spectrum, model,
+                                                     spin_surface=surface)
+                result['observation'] = {'resource': 'spectrum'}
+                return result
+            gap = {'spectral_prefix_supported': True, 'gap_interval_estimate': [.5, .6]}
+            prefixes = [{'q': q, 'gap_assessment': gap} for q in (1, 2)]
+            good = [compare(q, prefixes) for q in (1, 2)]
+            self.assertEqual([v['status'] for v in good], ['compared', 'compared'])
+            self.assertTrue(all(not v['global_sector_ordering_available'] for v in good))
+            originals = {'inputs/alternative.json': b'{}'}
+            self.assertEqual(self.assess_pair(good, originals)['target_comparison_indices'], [0])
+            self.assertEqual(compare(1, prefixes, 'odd' if parity == 'even' else 'even')['status'],
+                             'observation_unavailable')
+            for q, rows in ((0, prefixes), (6, prefixes),
+                            (1, [{'q': 1, 'gap_assessment': {'spectral_prefix_supported': True}}]),
+                            (1, [{'q': 1, 'gap_assessment': {**gap, 'spectral_prefix_supported': False}}])):
+                bad = compare(q, rows)
+                self.assertEqual(bad['predicted_dimension'], q)
+                self.assertEqual(bad['status'], 'observation_unavailable')
+                bad['status'] = 'compared'
+                for key in ('hypothesis_analysis', 'hypothesis_series'):
+                    if key == 'hypothesis_series':
+                        bad[key] = [{'plan': 'p1', 'hypothesis_analysis': bad.pop('hypothesis_analysis')}]
+                    for retained in (False, True):
+                        with self.assertRaisesRegex(ValueError, 'Equal measured coarse'):
+                            self.assess_pair([good[1], bad], originals, retained=retained)
+
+    def test_disk_entropy_needs_a_common_measured_state(self):
+        def compare(total, state):
+            prediction = {'status': 'interpreted', 'derived_data': {'topological_entanglement_entropy':
+                {'gamma_nats': {'log_base': 'e', 'argument': total}}}}
+            rows = [{'state_index': i, 'status': 'computed' if i == state else 'parity_unresolved',
+                     'gamma_estimate_nats': .7 if i == state else None} for i in (1, 2)]
+            observation = {'request': {'kind': 'tee'}, 'status': 'computed',
+                           'result': {'status': 'computed', 'states': rows}}
+            value = finite_quantity_comparison('tee_gamma', prediction, observation, {})
+            value['observation'] = {'resource': 'entropy'}
+            return value
+
+        originals = {'inputs/alternative.json': b'{}'}
+        missing = compare(3, None)
+        self.assertEqual(missing['status'], 'observation_unavailable')
+        self.assertIn('predicted_gamma_nats', missing)
+        measured = compare(2, 1)
+        self.assertEqual(measured['status'], 'compared')
+        for retained in (False, True):
+            self.assess_pair([measured, compare(3, 1)], originals, retained=retained)
+            for alternative in (missing, dict(missing, status='compared'), compare(3, 2)):
+                with self.assertRaisesRegex(ValueError, 'Equal measured coarse'):
+                    self.assess_pair([measured, alternative], originals, retained=retained)
+
+    def test_discrimination_requires_prefixes_from_a_common_size(self):
+        def series(q, plan):
+            return {'quantity': 'closed_surface_dimension', 'observation': {'resource': 'series'},
+                    'predicted_dimension': q, 'status': 'compared',
+                    'hypothesis_series': [{'plan': plan, 'hypothesis_analysis': {
+                        'q': q, 'status': 'finite_spectral_estimates_available', 'gap_interval_estimate': [.5, .6]}}]}
+        originals = {'inputs/alternative.json': b'{}'}
+        for retained in (False, True):
+            self.assess_pair([series(1, 'p1'), series(2, 'p1')], originals, retained=retained)
+            for plan in ('p2', None):
+                with self.assertRaisesRegex(ValueError, 'Equal measured coarse'):
+                    self.assess_pair([series(1, 'p1'), series(2, plan)], originals, retained=retained)
+            stale = series(2, 'p1')
+            stale['hypothesis_series'][0]['hypothesis_analysis']['gap_interval_estimate'] = []
+            with self.assertRaisesRegex(ValueError, 'Equal measured coarse'):
+                self.assess_pair([series(1, 'p1'), stale], originals, retained=retained)
 
     def test_identical_original_view_sets_never_supply_discrimination(self):
         from itertools import combinations, product
@@ -465,7 +615,9 @@ print(json.dumps({'successful': result.wasSuccessful(), 'run': result.testsRun,
         completed = subprocess.run([sys.executable, '-B', '-c', probe], env=environment,
             cwd=Path(__file__).resolve().parents[2], capture_output=True, text=True)
         self.assertEqual(completed.returncode, 0, completed.stderr)
-        self.assertEqual(json.loads(completed.stdout), {'successful': True, 'run': 6,
+        expected = sum(unittest.defaultTestLoader.loadTestsFromTestCase(case).countTestCases()
+                       for case in (ComparisonArithmeticTest, PredictionViewAssessmentTest))
+        self.assertEqual(json.loads(completed.stdout), {'successful': True, 'run': expected + 1,
             'skipped': ['autotqft.realization.tqft_qualification_test.QualificationReceivingTest.'
                         'test_explicit_operation_and_original_proofs_stay_read_only']}, completed.stderr)
 
@@ -695,7 +847,8 @@ class AgentQualificationTest(unittest.TestCase):
         preview = {'ordinal': general['ordinal'], 'view': 'numerical', 'json_path': []}
         entropy = ['topological_entanglement_entropy', 'gamma_nats']
         from autotqft.backends import exact_algebraic
-        with patch.object(exact_algebraic, 'decode', wraps=exact_algebraic.decode) as decode:
+        with patch.object(exact_algebraic.LiteralDecoder, '__call__', autospec=True,
+                          side_effect=exact_algebraic.LiteralDecoder.__call__) as decode:
             cold = call('method-development.read_tqft', {**preview, 'json_path': entropy})
             self.assertEqual(decode.call_count, 1)
             self.assertEqual(call('method-development.read_tqft', {**preview, 'json_path': entropy}), cold)
@@ -713,6 +866,8 @@ class AgentQualificationTest(unittest.TestCase):
                 reply = call('method-development.read_tqft', {**preview, 'json_path': [field]})
                 self.assertEqual(json.loads(reply['text']), expected)
         self.assertEqual(values['representatives'], ['0', '2'])
+        self.assertIn('dual(a)', values['S_convention'])
+        self.assertIn('sqrt(2)', values['S_convention'])
         self.assertEqual(values['fermion_pairs'], [['0','6'], ['2','4']])
         self.assertEqual(values['torus_ground_space']['sectors'], torus)
         self.assertEqual(values['modular_spin_structure'], '00')
@@ -732,8 +887,8 @@ class AgentQualificationTest(unittest.TestCase):
         with self.assertRaises(WorkerRefused):
             call('method-development.qualify_tqft', {**request, 'spin': {**spin, 'embedding': {'0': '0'}}})
         selected = call('method-development.qualify_tqft', {**request, 'spin': spin})
-        unsupported = call('method-development.read_tqft', {**preview, 'ordinal': selected['ordinal']})
-        self.assertEqual(json.loads(unsupported['text'])['status'], 'unsupported')
+        refined = call('method-development.read_tqft', {**preview, 'ordinal': selected['ordinal'],
+                                                        'json_path': ['torus_ground_space', 'sectors']})
         dimensions = selected['index']['spin_torus']['sector_dimensions']
         self.assertIn('spin_mapping_class', selected['index']['spin_torus']['observables'])
         for sector, row in torus.items():
@@ -741,6 +896,7 @@ class AgentQualificationTest(unittest.TestCase):
                 self.assertEqual(dimensions[sector][parity], count)
         self.assertEqual(set(dimensions), {'00', '01', '10', '11'})
         self.assertEqual(dimensions['11'], {'even': 1, 'odd': 1, 'total': 2})
+        self.assertEqual({s: row['dimensions'] for s, row in json.loads(refined['text']).items()}, dimensions)
         self.theory.checkpoint()
         paths = [str(self.root/'theory'/entry['path']) for entry in (general, selected)]
         operator = self.worker('operator', 'operator', operator_roots=str(self.root))
@@ -844,6 +1000,67 @@ class QualificationReceivingTest(unittest.TestCase):
             lattice_task.prepare_lattice_task(task, category_root=category, brief=cls.brief,
                 resources=[('spin.json', 'topological_qualification', json.dumps(report).encode())])
             cls.tasks[name], cls.spin_reports[name] = task, report
+
+    def test_bulk_predictions_match_independent_modular_and_entropy_formulas(self):
+        import math
+        import numpy as np
+        from autotqft.verification.tqft import physical_predictions
+
+        d = (1 + math.sqrt(5))/2
+        root = np.exp(2j*np.pi/3)
+        for name, fermion, S, twists, total in [
+                ('bosonic', False, [[1, 1], [1, -1]], [1, 1j], math.sqrt(2)),
+                ('thirds', False, [[root**(-2*a*b) for b in range(3)] for a in range(3)],
+                 [1, root, root], math.sqrt(3)),
+                ('thirds_mirror', False, [[root**(2*a*b) for b in range(3)] for a in range(3)],
+                 [1, root**2, root**2], math.sqrt(3)),
+                ('abelian', True, [[1]], [1], 1),
+                ('fermionic', True, [[1, d], [d, -1]], [1, np.exp(8j*np.pi/5)], math.sqrt(1+d*d))]:
+            with self.subTest(theory=name):
+                report = self.reports[name]
+                data = report['interpretations']['fermionic_anyon' if fermion else 'bosonic_modular']['data']
+                direct = physical_predictions(data, report['complete_presentation_reference'], report)
+                view = tqft.numerical_predictions(direct)
+                self.assertEqual(view['status'], 'available', view.get('reason'))
+                self.assertEqual(view, tqft.numerical_predictions(report))
+                for field, expected in [('normalized_S', np.array(S)/total),
+                                        ('topological_T_squared' if fermion else 'topological_T', np.diag(twists))]:
+                    matrix = view[field]
+                    actual = np.array(matrix['real']) + 1j*np.array(matrix['imaginary'])
+                    np.testing.assert_allclose(actual, expected, rtol=0, atol=2e-14)
+                self.assertAlmostEqual(view['total_quantum_dimension'], total)
+                self.assertAlmostEqual(view['topological_entanglement_entropy']['gamma_nats'], math.log(total))
+                if fermion:
+                    self.assertNotIn('topological_T', view)
+                    for sector, row in view['torus_ground_space']['sectors'].items():
+                        expected = {'total': len(S)}
+                        if sector != '11':
+                            expected.update(even=len(S), odd=0)
+                        self.assertEqual(row['dimensions'], expected)
+                    invalid = deepcopy(direct)
+                    invalid['derived_data']['torus_ground_space']['sectors']['11']['dimensions'].update(
+                        even=len(S), odd=0)
+                    self.assertEqual(tqft.numerical_predictions(invalid)['status'], 'unavailable')
+                else:
+                    for example in view['closed_surface_ground_space']['examples']:
+                        self.assertEqual(example['dimension'], len(S)**example['genus'])
+
+    def test_explicit_branch_cannot_override_a_missing_physical_premise(self):
+        model = {'instance': {'shape': [2, 2], 'periodic': [True, True]}}
+        for name, branch in [('bosonic', 'bosonic_modular'), ('fermionic', 'fermionic_anyon')]:
+            for defect in ('metric', 'modular', 'nonunique'):
+                report = deepcopy(self.reports[name])
+                data = report['interpretations'][branch]['data']
+                if defect == 'metric':
+                    report['unitarizable']['value'] = False
+                elif defect == 'modular':
+                    data.get('reduced', data)['checks']['S_unitarity'] = False
+                else:
+                    for key in ('bosonic_modular', 'fermionic_anyon'):
+                        report['interpretations'][key]['status'] = 'PROVED'
+                self.assertNotEqual(tqft.numerical_predictions(report)['status'], 'available')
+                result = finite_quantity_comparison('tee_gamma', report, 0., model, qualification_branch=branch)
+                self.assertEqual(result['status'], 'prediction_unavailable')
 
     def output(self, name):
         return self.root/(self._testMethodName+'-'+name)
@@ -1165,6 +1382,19 @@ class QualificationReceivingTest(unittest.TestCase):
         changed['data']['mapping_class_actions_complete'] = False
         changed['data']['maps']['S']['11']['odd'] = {'status': 'UNRESOLVED', 'matrix': None,
             'reason': 'Injected producer nonresult, not a scientific negative.'}
+        preview = tqft.numerical_predictions(changed)
+        self.assertEqual(preview['status'], 'available')
+        self.assertIsNone(preview['maps']['S']['11']['odd']['matrix'])
+        self.assertEqual(preview['torus_ground_space']['sectors']['11']['dimensions']['odd'], 2)
+        for part in ('counts', 'target', 'matrix'):
+            malformed = deepcopy(changed)
+            if part == 'counts':
+                malformed['data']['sectors']['11']['dimensions']['odd'] = 0
+            elif part == 'target':
+                malformed['data']['maps']['T']['00']['target_sector'] = '00'
+            else:
+                malformed['data']['maps']['S']['11']['odd']['matrix'] = []
+            self.assertEqual(tqft.numerical_predictions(malformed)['status'], 'unavailable')
         self.assertEqual(select_branch(changed, 'spin_torus')['status'], changed['status'])
         result = selected_quantity_comparison('spin_mapping_class', changed, s,
             qualification_branch='spin_torus', correspondence=correspondence)
@@ -1525,9 +1755,10 @@ class QualificationReceivingTest(unittest.TestCase):
                     args['comparisons'][1]['evidence_resources'] = [alternative['resource']]
                     with self.assertRaisesRegex(WorkerRefused, 'Equal measured coarse'):
                         worker.dispatch('target-comparison.assess', args)
-                    args['comparisons'][1]['evidence_resources'].append(request['observation'])
-                    with self.assertRaisesRegex(WorkerRefused, 'Equal measured coarse'):
-                        worker.dispatch('target-comparison.assess', args)
+                    for duplicate in (request['observation'], 'inputs/alternative.json'):
+                        args['comparisons'][1]['evidence_resources'] = [alternative['resource'], duplicate]
+                        with self.assertRaisesRegex(WorkerRefused, 'Equal measured coarse'):
+                            worker.dispatch('target-comparison.assess', args)
                     self.assertIsNone(worker.comparison_session.ledger['assessment'])
                 # A different prediction permits a scoped comparison, but does
                 # not certify the supplied physical hypothesis or a phase.

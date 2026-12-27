@@ -742,6 +742,25 @@ Keep the exact `--direct` output for the lattice task. The numerical view
 provides no certified rounding bounds. A conversion failure returns
 `unavailable` without changing the exact decision.
 
+For a parent with a chosen minimal modular extension, use the two
+retained proofs and a JSON file containing the extension's `fermion`
+label and the complete parent-to-extension `embedding` in the same fusion
+bases. For example, a two-label parent embedded as `0` and `e12` can have
+`{"fermion":"e12","embedding":{"0":"0","e12":"e12"}}`.
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m autotqft.evidence.tqft "$AUTOTQFT_WORK/parent" \
+  --spin-extension "$AUTOTQFT_WORK/extension" \
+  --spin-selection "$AUTOTQFT_WORK/selection.json" --numerical
+```
+
+Omit `--numerical` to retain the exact spin report. Here `--gram` or
+`--properties` applies to the extension. A spin selection is separate
+from `--direct`. A numerical spin report includes both proof references,
+the chosen fermion, the embedding and the sector bases. Read each
+`maps[operation][source_sector]` using its reported target. A missing
+odd R–R map leaves the parity counts and the proved blocks usable.
+
 To inspect all branches, including the state sum for a fusion category,
 use the full report.
 
@@ -779,17 +798,40 @@ power or period. A selected extension uses `spin_torus.observables`.
 | Ground space | Closed surfaces indexed by genus | Unpunctured torus with explicit spin and parity choice |
 | Vacuum-disk entropy offset γ | ln D | ln(D/√2) counting the local fermion in D |
 
+For the given braiding, forward S uses the normalized quantum trace of
+double braiding the dual of the row label with the column label. Inverse
+means the inverse of this matrix. On fermion orbits, multiply the
+representative block of the normalized premodular S by √2. The direct
+report records the convention in `physical_scope.S` and the numerical
+view in `S_convention`. For non-self-dual labels the choice of dual
+can change the complex entries.
+
 For a fermionic torus compare `closed_surface_dimension` with, for example,
 `spin_surface={"sector":"00","parity":"even","physical_interpretation":"Both cycles antiperiodic, even parity."}`.
 The first and second digits select the boundary conditions on the two
 cycles (0 antiperiodic, 1 periodic). For r local-fermion orbits the total
 is r in each structure. The 00, 01 and 10 sectors have r even and zero
 odd ground states. Use only `total` in 11 unless a selected extension
-supplies the split. These are topological-limit predictions. For a total
-across parities, the spectrum must support the ordered prefix at the predicted
-dimension and an exterior gap estimate. Otherwise the comparison returns
-`observation_unavailable` and retains `predicted_dimension` without using it
-to distinguish theories. This check also applies to retained comparisons.
+supplies the split. These are topological-limit predictions.
+
+For every positive predicted dimension q, a finite comparison needs the
+ordered lowest q levels and an estimate of the gap to the next level in
+the requested space. A total across parities requires global ordering.
+For `even` or `odd`, use the corresponding sector and state the physical
+correspondence. The comparison rejects a conflicting parity label and
+does not certify an inferred correspondence. A prediction of zero has
+no spectral prefix to test. Without the required observations the result
+retains `predicted_dimension` and reports `observation_unavailable`.
+For a size series, two predictions can be distinguished by their dimensions
+only at an instance supporting both prefixes. The same requirements apply
+when reopening a claim of discrimination. An estimated finite gap alone
+does not identify a ground manifold or a phase.
+
+For a disk entropy comparison, inspect the subtraction for each state.
+The measurement can finish even if parity is unresolved in every state.
+In that case the comparison retains the predicted γ and returns
+`observation_unavailable`. An entropy difference can discriminate between
+predictions only on a state with a finite estimate in both comparisons.
 
 If the identity metric fails on a braided input, the interpreter tries a
 diagonal metric and then, for fusion multiplicities, reconstructs full
@@ -797,9 +839,11 @@ Gram matrices when linear constraints determine them up to scale.
 Inspect `checks.diagonal_metric` and `checks.full_metric` for the attempts
 made. A successful reconstruction includes the exact `gram` witness.
 An inconclusive search leaves unitarizability unresolved unless an
-independent argument settles it. For example, a pointed category retains
+independent argument settles it. A rejected candidate leaves automatic
+metric reconstruction available. For example, a pointed category retains
 its unitarizability proof even if `checks.supplied_metric` rejects a
-proposed Gram matrix. To test a known witness directly, pass
+proposed Gram matrix. The direct report preserves the independent
+decision and reason in `unitarizable`. To test a known witness directly, pass
 `gram=blocks` or `--gram blocks.json`.
 Each key `a|b|c` names a positive-multiplicity fusion channel and its value
 is a square array of exact coordinates of size `N_ab^c`. Include all unit
@@ -826,7 +870,11 @@ changed witness is not accepted as original property evidence.
 
 The report distinguishes original anyon data from a state-sum theory with bulk
 Z(C), and separates nonunitary mathematical TQFT from physical realization.
-Fermionic data do not select a spin extension. See the
+For N/F/R outside the unitary physical scope, inspect the direct result's
+`mathematical_assessment` for the original branch conclusions. For example,
+Yang–Lee can have a proved modular branch and an obstruction to unitarity.
+The full qualification retains the mathematical data. A timeout cannot
+establish such an obstruction. Fermionic data do not select a spin extension. See the
 [exact decisions and remaining limits](design/categorical-refinement-profiles.md#category-level-topological-qualification).
 
 In `method-development` and `free-exploration`, the agent can pass the
@@ -850,9 +898,14 @@ The Worker verifies the retained report on every read and returns
 count refer to the rendered JSON at `binding_path`. Further pages reuse
 successful conversions while the original report bytes match.
 Python callers can pass the result
-of `interpret(root)` or `qualify(root)` to
-`autotqft.evidence.tqft.numerical_predictions(report)`.
-Use the exact view for a separately selected spin extension.
+of `interpret(root)`, `qualify(root)` or `qualify_spin(...)` to
+`autotqft.evidence.tqft.numerical_predictions(report)`. With `field=...`,
+an absent field on an interpreted report returns `status="unavailable"`.
+During conversion the exact root order is computed once per minimal
+polynomial. Each distinct indexed root still has to round-trip exactly.
+For a selected extension, `torus_ground_space` contains the parity
+counts, `sector_bases` gives the coordinates and `maps` gives the S and T
+blocks. Check the status of the requested parity block before use.
 
 When a task calls for a single physical interpretation, select the
 `unitary-braided@v1` profile in `interpret_retained_category`, the lattice
@@ -894,8 +947,11 @@ content digest and selected category binding. Choose either reuse or a fresh
 calculation for each scope. Both are opt-in. The lattice and comparison agents
 can locate the predictions through `tqft_predictions` in `describe`.
 An interpretation must carry the selected category and presentation references
-and meet the supplied-report requirements to appear in this index. Other
-research notes remain available for reading.
+and meet the supplied-report requirements. The index, named comparisons
+and reopened comparisons use the same input checks. Both agents reuse the
+index while paging through a fixed task. Other research notes remain
+readable. An independent alternative can use a `reference` with its own
+category and presentation bindings.
 An operational nonresult or unresolved
 branch remains available research context and does not reject the category.
 Already produced reports can be supplied through the existing typed `resources`
@@ -938,7 +994,11 @@ The comparison never fills a missing absolute
 lift from a congruence. Missing measured quantities remain missing.
 On the same observation, a prediction of 14/5 modulo 8 also predicts
 3/10 modulo 1/2. Agreement with the former cannot exclude the latter.
-Citing the raw observation alongside its comparison adds no independent evidence.
+Likewise, spin residues modulo one determine their residues modulo one half
+in the declared measurement order and orientation.
+Repeating a comparison's observation, prediction or hypothesis as an
+evidence citation adds no independent measurement. A second name for the
+same frozen bytes preserves the measurement at each selected path.
 Final assessments compare only the predictions actually tested, in the selected
 observational paths and declared conventions. Equal predictions, including
 congruent residues, cannot distinguish alternatives; unavailable portions of a

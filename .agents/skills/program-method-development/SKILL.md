@@ -94,7 +94,11 @@ reproduction and data-delivery objectives are not discovery failures.
    `qualify_tqft` separately with
    `spin={extension_id,fermion,embedding}` using a second retained N/F/R proof,
    its fermion label and the complete parent-to-extension label map in the
-   same fusion bases. Check parity and individual map statuses.
+   same fusion bases. In the numerical view select
+   `["torus_ground_space","sectors","11","dimensions"]` for R–R parity or
+   `["maps","T","00"]` for T from the doubly antiperiodic sector. Check
+   the target sector, `sector_bases` and each map status. Use the
+   `index.spin_torus.observables` paths for exact evidence.
 5. Call `autotqft_method_development_feedback` with `name` for complete outcome
    counts and a page of experiments/comparisons. `start` defaults to 1 and
    `limit` to 16 (maximum 32); each collection's `*_page` reports its total and

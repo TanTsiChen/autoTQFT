@@ -49,8 +49,48 @@ def report_index(report):
     return view
 
 
+def _spin_fields(report, matrix, entropy_prediction, scalar):
+    """Render maps between named spin sectors. Keep even and odd proofs independent."""
+    from copy import deepcopy
+    from autotqft.verification.qualification import check_spin_data, ribbon_s_convention
+    data = report["data"]
+    check_spin_data(data, report["embedding"].values() if "embedding" in report else None)
+    fermion = selected_fermion(report)
+
+    def torus():
+        return {**{k: data[k] for k in ("genus", "surface_assumptions", "spin_convention")},
+                "sectors": {s: {k: deepcopy(row[k]) for k in ("spin_structure", "dimensions")}
+                            for s, row in data["sectors"].items()}}
+
+    def maps():
+        result = deepcopy(data["maps"])
+        for operations in result.values():
+            for row in operations.values():
+                for parity in ("even", "odd"):
+                    block = row[parity]
+                    block["matrix"] = matrix(block["matrix"]) if block["status"] == "PROVED" else None
+        return result
+
+    def bases():
+        return {s: {"odd": deepcopy(row["odd_basis"]),
+                    "even": [[{**term, "coefficient": scalar(term["coefficient"])} for term in vector]
+                             for vector in row["even_basis"]]} for s, row in data["sectors"].items()}
+
+    return {
+        "type": lambda: "fermionic_spin_torus", "basis": lambda: "spin_sectors",
+        "fermion": lambda: fermion, "torus_ground_space": torus,
+        "sector_bases": bases, "maps": maps,
+        "mapping_class_actions_complete": lambda: data["mapping_class_actions_complete"],
+        "sector_basis_convention": lambda: data["sector_basis_convention"],
+        "S_convention": lambda: ("Even blocks restrict the extension S. " + ribbon_s_convention("simple_objects")
+                                 + " Odd R-R uses the fermion-punctured S in the stated basis."),
+        "T_convention": lambda: data["T_convention"],
+        "topological_entanglement_entropy": entropy_prediction,
+    }
+
+
 def numerical_predictions(report, *, field=None):
-    """Render the direct predictions of interpret() or qualify() for numerical use.
+    """Render the physical predictions of interpret(), qualify() or qualify_spin().
 
     The caller owns the original report. Rendering neither authenticates arbitrary
     input nor replaces the exact report in a lattice task.
@@ -62,17 +102,26 @@ def numerical_predictions(report, *, field=None):
     from sympy import log
     from autotqft.backends import exact_algebraic
     from autotqft.verification.tqft import GENERAL_PROFILE, direct_observables
+    from autotqft.verification.qualification import check_direct_predictions
 
     view = {"view": "numerical", "floating_point_certified": False}
-    if report.get("scope") == "selected_spin_torus":
-        return {**view, "status": "unsupported", "reason": "Use the exact view for a selected spin extension."}
-    direct = report if report.get("profile") == GENERAL_PROFILE else direct_observables(
-        report, include_twist_matrix=field in (None, "topological_T", "topological_T_squared"))
-    if direct["status"] != "interpreted":
-        return {**view, "status": direct["status"], "reason": direct["reason"]}
-    scope, data = direct["physical_scope"], direct["derived_data"]
-    fermionic = scope["basis"] == "fermion_orbits"
-    block = data["reduced"] if fermionic else data
+    spin = report.get("scope") == "selected_spin_torus"
+    if spin:
+        if report.get("status") != "evaluated":
+            return {**view, "status": "unresolved", "fermion": selected_fermion(report),
+                    "reason": report.get("reason") or "Spin refinement did not complete."}
+        data = report["data"]
+    else:
+        direct = report if report.get("profile") == GENERAL_PROFILE else direct_observables(
+            report, include_twist_matrix=field in (None, "topological_T", "topological_T_squared"))
+        if direct["status"] != "interpreted":
+            return {**view, **{k: direct[k] for k in ("status", "reason", "mathematical_assessment") if k in direct}}
+        if direct is report:
+            try:
+                check_direct_predictions(direct)
+            except ValueError as error:
+                return {**view, "status": "unavailable", "reason": str(error)}
+        scope, data = direct["physical_scope"], direct["derived_data"]
     decode = exact_algebraic.LiteralDecoder()
 
     @cache
@@ -100,10 +149,15 @@ def numerical_predictions(report, *, field=None):
             raise ValueError("Missing positive argument for the vacuum-disk entropy.")
         return {**entropy, "gamma_nats": real(log(argument))}
 
-    try:
-        twist_matrix = "topological_T_squared" if fermionic else "topological_T"
+    def scalar(value):
+        z = number(decode(value))
+        return {"real": z.real, "imaginary": z.imag}
+
+    def bulk_fields(scope):
+        from autotqft.verification.qualification import modular_block, ribbon_s_convention
+        fermionic = scope["basis"] == "fermion_orbits"
+        block, _, twist_matrix = modular_block(data, scope["basis"])
         spins = "topological_spins_mod_half" if fermionic else "topological_spins_mod_1"
-        charge = "chiral_central_charge_mod_half" if fermionic else "chiral_central_charge_mod_8"
         fields = {
             "type": lambda: scope["type"],
             "basis": lambda: scope["basis"],
@@ -115,10 +169,11 @@ def numerical_predictions(report, *, field=None):
             "total_quantum_dimension": lambda: real(decode(block["total_quantum_dimension"])),
             "topological_entanglement_entropy": entropy_prediction,
         }
+        fields["S_convention"] = lambda: ribbon_s_convention(scope["basis"])
+        if fermionic:
+            fields["T_squared_convention"] = lambda: scope["T_squared"]
         if block.get(spins) is not None:
             fields[spins] = lambda: [real(decode(v)) if v is not None else None for v in block[spins]]
-        if data.get(charge) is not None:
-            fields[charge] = lambda: real(decode(data[charge]))
         if fermionic:
             fields.update(representatives=lambda: list(block["representatives"]),
                           fermion_pairs=lambda: deepcopy(data["fermion_pairs"]),
@@ -128,6 +183,18 @@ def numerical_predictions(report, *, field=None):
         else:
             fields.update(labels=lambda: list(data["labels"]), T_convention=lambda: data["T_convention"],
                           closed_surface_ground_space=lambda: deepcopy(data["closed_surface_ground_space"]))
+        return fields
+
+    try:
+        fields = _spin_fields(report, matrix, entropy_prediction, scalar) if spin else bulk_fields(scope)
+        charge = ("chiral_central_charge_mod_half" if not spin and scope["basis"] == "fermion_orbits"
+                  else "chiral_central_charge_mod_8")
+        if data.get(charge) is not None:
+            fields[charge] = lambda: real(decode(data[charge]))
+        if field is not None and (not isinstance(field, str) or
+                                  field not in view and field != "status" and field not in fields):
+            return {**view, "status": "unavailable",
+                    "reason": "The requested field is absent from these numerical predictions."}
         return {**view, "status": "available",
                 **{name: render() for name, render in fields.items() if field is None or field == name}}
     except (ArithmeticError, KeyError, TypeError, ValueError,
@@ -255,7 +322,9 @@ def main(argv=None):
     parser.add_argument("--direct", action="store_true",
                         help="Identify the given bulk anyon theory and return its physical predictions.")
     parser.add_argument("--numerical", action="store_true",
-                        help="Show the direct physical predictions in double precision for inspection.")
+                        help="Show physical predictions in double precision for inspection.")
+    parser.add_argument("--spin-extension", type=Path, help="Retained modular extension of this parent")
+    parser.add_argument("--spin-selection", type=Path, help="JSON containing fermion and embedding in the extension")
     metric = parser.add_mutually_exclusive_group()
     metric.add_argument("--properties", type=Path, help="Optional original property record; reuses only its proved metric")
     metric.add_argument("--gram", type=Path, help="Exact fusion-space Gram blocks, keyed by a|b|c")
@@ -266,13 +335,25 @@ def main(argv=None):
     gram = None if args.gram is None else JSON.loads_source_json(FILES.read_regular(args.gram, "Gram blocks"))
     if args.gram is not None and not isinstance(gram, dict):
         parser.error("--gram requires an object keyed by a|b|c")
-    operation = interpret if args.direct or args.numerical else qualify
-    result = operation(args.category, properties=properties, gram=gram, seconds=args.seconds,
-        progress=lambda event: print(json.dumps(event, ensure_ascii=True), file=sys.stderr, flush=True))
+    def progress(event):
+        print(json.dumps(event, ensure_ascii=True), file=sys.stderr, flush=True)
+
+    if args.spin_extension is not None or args.spin_selection is not None:
+        if args.direct or args.spin_extension is None or args.spin_selection is None:
+            parser.error("Use --spin-extension and --spin-selection together, without --direct.")
+        selection = JSON.loads_source_json(FILES.read_regular(args.spin_selection, "spin selection"))
+        if not isinstance(selection, dict) or set(selection) != {"fermion", "embedding"}:
+            parser.error("Spin selection requires exactly fermion and embedding.")
+        result = qualify_spin(args.category, args.spin_extension, **selection,
+                              extension_properties=properties, extension_gram=gram,
+                              seconds=args.seconds, progress=progress)
+    else:
+        operation = interpret if args.direct or args.numerical else qualify
+        result = operation(args.category, properties=properties, gram=gram, seconds=args.seconds, progress=progress)
     if args.numerical:
-        result = {**numerical_predictions(result),
-                  "retained_result_reference": result["retained_result_reference"],
-                  "complete_presentation_reference": result["complete_presentation_reference"]}
+        keys = ("retained_result_reference", "complete_presentation_reference", "extension_result_reference",
+                "extension_presentation_reference", "requested_fermion", "embedding")
+        result = {**numerical_predictions(result), **{key: result[key] for key in keys if key in result}}
     print(json.dumps(result, ensure_ascii=True, allow_nan=False))
     return 0 if result["status"] in ("evaluated", "interpreted", "available", "inapplicable") else 2
 

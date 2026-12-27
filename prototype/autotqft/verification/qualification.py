@@ -18,9 +18,132 @@ from autotqft.verification.environment import scrub_source_blind
 
 
 GENERAL_PROFILE = "unitary-braided@v1"
+DIRECT_BRANCHES = {
+    "bosonic_modular": ("bosonic_unitary_modular", "simple_objects"),
+    "fermionic_anyon": ("fermionic_super_modular", "fermion_orbits"),
+}
+TORUS_STRUCTURES = ("00", "01", "10", "11")
 
 
-def observable_index(data, base, *, basis):
+def check_torus_counts(torus, rank, *, selected=False):
+    """Check the denominator and the information supplied by the chosen spin data."""
+    if (not isinstance(torus, dict) or torus.get("genus") != 1 or
+            not isinstance(torus.get("sectors"), dict) or set(torus["sectors"]) != set(TORUS_STRUCTURES)
+            or type(rank) is not int or rank <= 0):
+        raise ValueError("Expected four spin structures on the torus and a positive number of fermion orbits.")
+    for key, sector in torus["sectors"].items():
+        counts = sector.get("dimensions") if isinstance(sector, dict) else None
+        if (not isinstance(counts, dict) or any(type(n) is not int or n < 0 for n in counts.values())
+                or counts.get("total") != rank):
+            raise ValueError("Each spin structure must have one state per fermion orbit in total.")
+        if key == "11" and not selected:
+            if set(counts) != {"total"}:
+                raise ValueError("The intrinsic theory alone does not select the R-R parity split.")
+        elif (set(counts) != {"even", "odd", "total"} or counts["even"] + counts["odd"] != rank
+              or (key != "11" and counts["odd"] != 0)):
+            raise ValueError("The parity dimensions disagree with the spin structure or the total dimension.")
+
+
+def check_spin_data(data, parent_labels=None):
+    """Tie selected torus dimensions to the fermion centralizer and its vortices."""
+    labels = data.get("centralizer_labels") if isinstance(data, dict) else None
+    if (not isinstance(labels, list) or not all(isinstance(a, str) for a in labels)
+            or len(labels) != len(set(labels)) or len(labels) % 2 or data.get("fermion") not in labels
+            or (parent_labels is not None and set(labels) != set(parent_labels))
+            or not isinstance(data.get("checks"), dict)
+            or any(data["checks"].get(key) is not True for key in (
+                "fermion_involution", "parent_is_full_centralizer", "minimal_extension_dimension"))):
+        raise ValueError("Expected the selected fermion and the full embedded centralizer.")
+    check_torus_counts(data, len(labels) // 2, selected=True)
+    rr = data["sectors"]["11"]["dimensions"]
+    for key, parity in (("vortex_pairs", "even"), ("fixed_vortices", "odd")):
+        if not isinstance(data.get(key), list) or len(data[key]) != rr[parity]:
+            raise ValueError("The R-R parity dimensions disagree with the selected extension.")
+    for sector, row in data["sectors"].items():
+        if row.get("spin_structure") != [int(d) for d in sector]:
+            raise ValueError("Inconsistent torus spin-structure labels.")
+        for parity in ("even", "odd"):
+            basis = row.get(parity + "_basis")
+            if not isinstance(basis, list) or len(basis) != row["dimensions"][parity]:
+                raise ValueError("The spin-sector basis disagrees with its parity dimension.")
+    _check_spin_maps(data)
+
+
+def _check_spin_maps(data):
+    """Rows refer to the target spin structure, columns to the source."""
+    complete = True
+    maps = data.get("maps")
+    if not isinstance(maps, dict) or set(maps) != {"S", "T"}:
+        raise ValueError("Expected S and T sector maps.")
+    for operation, rows in maps.items():
+        if not isinstance(rows, dict) or set(rows) != set(TORUS_STRUCTURES):
+            raise ValueError("Expected a map status for every spin structure.")
+        for source, row in rows.items():
+            a, b = map(int, source)
+            target = source[::-1] if operation == "S" else f"{a}{(a+b+1)%2}"
+            if (not isinstance(row, dict) or row.get("source_sector") != source
+                    or row.get("target_sector") != target or row.get("parity_preserved") is not True):
+                raise ValueError("A modular map has inconsistent spin sectors or parity.")
+            for parity in ("even", "odd"):
+                block = row.get(parity)
+                if not isinstance(block, dict) or block.get("status") not in ("PROVED", "UNRESOLVED"):
+                    raise ValueError("Missing spin map decision.")
+                matrix = block.get("matrix")
+                if block["status"] == "UNRESOLVED":
+                    complete = False
+                    if matrix is not None:
+                        raise ValueError("An unresolved sector cannot supply a matrix.")
+                    continue
+                nr = data["sectors"][target]["dimensions"][parity]
+                nc = data["sectors"][source]["dimensions"][parity]
+                if (not isinstance(matrix, list) or len(matrix) != nr
+                        or any(not isinstance(line, list) or len(line) != nc for line in matrix)):
+                    raise ValueError("The spin map dimensions disagree with the indicated bases.")
+    if data.get("mapping_class_actions_complete") is not complete:
+        raise ValueError("Inconsistent aggregate status for the spin-sector maps.")
+
+
+def modular_block(data, basis):
+    """The physical matrix block in the producer's basis, never the singular parent S."""
+    if basis == "fermion_orbits":
+        return data.get("reduced"), "twist_squares", "topological_T_squared"
+    if basis == "simple_objects":
+        return data, "twists", "topological_T"
+    raise ValueError("Unknown modular basis.")
+
+
+def checked_modular_rank(data, basis):
+    """Read a producer's exact checks and shape. This does not re-prove modularity."""
+    if not isinstance(data, dict):
+        raise ValueError("Missing modular data.")
+    block, diagonal, _ = modular_block(data, basis)
+    if (not isinstance(block, dict) or not isinstance(block.get("checks"), dict)
+            or block["checks"].get("S_unitarity") is not True
+            or block["checks"].get("positive_dimensions") is False):
+        raise ValueError("The exact unitary modular data for this branch are incomplete.")
+    matrix, entries = block.get("normalized_S"), block.get(diagonal)
+    if (not isinstance(entries, list) or not entries or not isinstance(matrix, list)
+            or len(matrix) != len(entries)
+            or any(not isinstance(line, list) or len(line) != len(entries) for line in matrix)):
+        raise ValueError("Expected equally sized S and twist data in the selected basis.")
+    rank = len(entries)
+    if basis == "fermion_orbits" and "torus_ground_space" in data:
+        check_torus_counts(data["torus_ground_space"], rank)
+    return rank
+
+
+def ribbon_s_convention(basis):
+    """Orientation used by Verify.ribbon_S_matrix for the given braiding."""
+    orientation = ("Forward S uses the normalized quantum trace of the double braiding "
+                   "of dual(a) with b, with a the row label and b the column label. "
+                   "Inverse means the inverse of this S.")
+    if basis == "fermion_orbits":
+        return (orientation + " The unitary orbit S is sqrt(2) times the representative "
+                "block of the normalized premodular S.")
+    return orientation
+
+
+def observable_index(data, base, *, basis, s_convention=None):
     """Paths to available predictions in an original, interpreted report."""
     out = {}
 
@@ -37,6 +160,8 @@ def observable_index(data, base, *, basis):
         path = base + (["reduced"] if fermionic else [])
         if isinstance(block, dict):
             point("S", block, path, "normalized_S", basis=basis)
+            if "S" in out and s_convention:
+                out["S"]["convention"] = s_convention
             point("twists", block, path, "twist_squares" if fermionic else "twists", power=2 if fermionic else 1)
             point("topological_spins", block, path, "topological_spins_mod_half" if fermionic
                   else "topological_spins_mod_1", period=0.5 if fermionic else 1)
@@ -69,6 +194,81 @@ def closed_surface_predictions(data):
             "assumptions": "A gapped topological regime on a closed connected oriented vacuum surface without punctures, boundaries or defects; not exact finite-lattice degeneracy."}
 
 
+def check_direct_predictions(report, presentation=None):
+    """Check the general producer's recorded premises and coordinates, without rerunning Julia."""
+    scope, data, checks = (report.get(k) for k in ("physical_scope", "derived_data", "checks"))
+    if (not all(isinstance(x, dict) for x in (scope, data, checks))
+            or (scope.get("type"), scope.get("basis")) not in DIRECT_BRANCHES.values()
+            or scope.get("subject") != "given_braiding" or scope.get("spacetime_dimension") != "2+1"):
+        raise ValueError("Missing or inconsistent physical scope for the supplied braiding.")
+    conventions = [ribbon_s_convention(scope["basis"])]
+    if scope["basis"] == "fermion_orbits":
+        conventions.append("Unitary S in the fermion-orbit basis. Full premodular S separately retained.")
+    if "S" in scope and scope["S"] not in conventions:
+        raise ValueError("Unexpected orientation for the supplied S matrix.")
+    # Older direct reports omit this independent decision but include the branch's exact checks.
+    if "unitarizable" in report and (not isinstance(report["unitarizable"], dict)
+                                     or report["unitarizable"].get("value") is not True):
+        raise ValueError("A direct physical prediction contradicts the recorded unitarity decision.")
+    check_bulk_data(data, scope["basis"], checks, presentation, expanded=True)
+
+
+def check_bulk_data(data, basis, checks, presentation=None, *, expanded=False):
+    """Common consistency checks on the producer's exact data and its physical projection."""
+    rank = checked_modular_rank(data, basis)
+    if (not isinstance(checks, dict) or not isinstance(checks.get("ribbon"), dict)
+            or checks["ribbon"].get("outcome") != "PROVED" or checks.get("pseudo_unitary") is not True):
+        raise ValueError("Missing checked ribbon data for the supplied unitary braiding.")
+    labels, unit = data.get("labels"), data.get("unit")
+    if (not isinstance(labels, list) or not all(isinstance(a, str) for a in labels)
+            or len(labels) != len(set(labels)) or unit not in labels or
+            (presentation is not None and (presentation.get("labels") != labels or
+             presentation.get("unit", unit) != unit))):
+        raise ValueError("The physical basis differs from the selected category.")
+    block, diagonal, matrix = modular_block(data, basis)
+    center, coordinates = [unit], labels
+    if basis == "fermion_orbits":
+        pairs = data.get("fermion_pairs")
+        center.append(data.get("local_fermion"))
+        coordinates = block.get("representatives")
+        if (not isinstance(pairs, list) or not pairs or
+                any(not isinstance(pair, list) or len(pair) != 2 for pair in pairs)
+                or not all(isinstance(a, str) for pair in pairs for a in pair)
+                or sorted(a for pair in pairs for a in pair) != sorted(labels)
+                or pairs[0] != center or [pair[0] for pair in pairs] != coordinates
+                or data.get("spin_TQFT") != "not_selected"
+                or not isinstance(checks.get("fermion_orbits"), dict)
+                or checks["fermion_orbits"].get("outcome") != "PROVED"):
+            raise ValueError("Inconsistent local fermion or orbit basis.")
+    else:
+        counts = data.get("closed_surface_dimensions")
+        if (not isinstance(data.get("T_convention"), str) or not isinstance(counts, list)
+                or counts[:2] != [{"rat": [1, 1]}, {"rat": [rank, 1]}]):
+            raise ValueError("Expected a twist convention and the sphere and torus dimensions.")
+        if ("closed_surface_ground_space" in data and
+                data["closed_surface_ground_space"] != closed_surface_predictions(data)):
+            raise ValueError("The closed-surface dimensions disagree with the exact predictions.")
+    transparent = checks.get("transparent_simple_objects")
+    vacuum_required = expanded or basis == "fermion_orbits"
+    if (not isinstance(transparent, list) or not all(isinstance(a, str) for a in transparent)
+            or sorted(transparent) != sorted(center) or transparent != data.get("transparent_simple_objects")
+            or len(coordinates) != rank or (vacuum_required and block.get("vacuum_index") != coordinates.index(unit))
+            or block["checks"].get("positive_dimensions") is not True):
+        raise ValueError("The transparent sector or modular coordinates disagree with the direct scope.")
+    if matrix in block:
+        rows = block[matrix]
+        if (not isinstance(rows, list) or len(rows) != rank or
+                any(not isinstance(row, list) or len(row) != rank or any(
+                    v != (block[diagonal][i] if i == j else {"rat": [0, 1]}) for j, v in enumerate(row))
+                    for i, row in enumerate(rows))):
+            raise ValueError("The twist matrix disagrees with its exact diagonal.")
+    entropy = data.get("topological_entanglement_entropy")
+    if entropy is not None and (not isinstance(entropy, dict) or entropy.get("gamma_nats") !=
+                                {"log_base": "e", "argument": block.get("total_quantum_dimension")}):
+        raise ValueError("The vacuum-disk entropy must use the physical total quantum dimension.")
+    return rank
+
+
 def direct_interpretation(report):
     """Identify the physical data of the supplied braiding in a producer report.
 
@@ -83,42 +283,37 @@ def direct_interpretation(report):
     if report.get("status") != "evaluated":
         return unavailable("unresolved", report.get("reason") or "Qualification did not complete.")
     unitarizable = report.get("unitarizable", {})
+    if not isinstance(unitarizable, dict):
+        return unavailable("unresolved", "Incomplete unitarity decision.")
     if unitarizable.get("value") is False:
         return unavailable("inapplicable", unitarizable.get("reason") or
                            "The category admits no unitary structure.")
     branches = report["interpretations"]
-    names = ("bosonic_modular", "fermionic_anyon")
-    positive = [name for name in names if branches[name]["status"] == "PROVED"]
-    if all(branches[name]["status"] == "DISPROVED" for name in names):
+    positive = [name for name in DIRECT_BRANCHES if branches[name]["status"] == "PROVED"]
+    if all(branches[name]["status"] == "DISPROVED" for name in DIRECT_BRANCHES):
         return unavailable("inapplicable", "The transparent sector is neither trivial nor sVec.")
     if len(positive) != 1:
         return unavailable("unresolved", "No unique direct modular or super-modular interpretation was established.")
     name, = positive
     row = branches[name]
     if row.get("unitary") is not True:
-        metric = report.get("checks", {}).get("supplied_metric", {})
         return unavailable("inapplicable" if row.get("unitary") is False else "unresolved",
-                           metric.get("reason") or unitarizable.get("reason")
-                           or "A compatible positive metric was not established.")
-    fermionic = name == "fermionic_anyon"
-    data = row.get("data") if isinstance(row.get("data"), dict) else {}
-    modular = data.get("reduced") if fermionic else data
-    diagonal = "twist_squares" if fermionic else "twists"
-    if (row.get("subject") != "given_braiding" or not isinstance(modular, dict)
-            or not isinstance(modular.get("checks"), dict) or modular["checks"].get("S_unitarity") is not True):
-        return unavailable("unresolved", "The exact unitary modular data for this branch are incomplete.")
-    matrix, entries = modular.get("normalized_S"), modular.get(diagonal)
-    if (not isinstance(entries, list) or not entries or not isinstance(matrix, list)
-            or len(matrix) != len(entries)
-            or any(not isinstance(line, list) or len(line) != len(entries) for line in matrix)):
-        return unavailable("unresolved", "The exact unitary modular data for this branch are incomplete.")
-    basis = "fermion_orbits" if fermionic else "simple_objects"
-    observables = observable_index(data, ["interpretations", name, "data"], basis=basis)
+                           unitarizable.get("reason") or "A compatible positive metric was not established.")
+    if row.get("subject") != "given_braiding" or unitarizable.get("value") is not True:
+        return unavailable("unresolved", "The unitary conclusion for the supplied braiding is incomplete.")
+    theory, basis = DIRECT_BRANCHES[name]
+    data = row.get("data")
+    try:
+        rank = check_bulk_data(data, basis, report.get("checks"))
+    except ValueError as error:
+        return unavailable("unresolved", str(error))
+    observables = observable_index(data, ["interpretations", name, "data"], basis=basis,
+                                   s_convention=ribbon_s_convention(basis))
     return {"status": "interpreted", "branch": name,
-            "type": "fermionic_super_modular" if fermionic else "bosonic_unitary_modular",
+            "type": theory,
             "basis": basis, "observables": observables,
-            "matrix_dimension": len(entries), "S_path": observables["S"]["path"],
-            "T_squared_diagonal_path" if fermionic else "T_diagonal_path": observables["twists"]["path"]}
+            "matrix_dimension": rank, "S_path": observables["S"]["path"],
+            "T_squared_diagonal_path" if basis == "fermion_orbits" else "T_diagonal_path": observables["twists"]["path"]}
 
 
 def check_spin_embedding(parent, extension, embedding):
@@ -289,6 +484,8 @@ def _qualify(spec, *, braided, metric_check, gram, seconds, progress, spin_selec
                      (type(result.get("data")) is not dict or
                       result["data"].get("fermion") != proposal["requested_fermion"]))):
                 raise ValueError("unusable spin qualification result")
+            if result["status"] == "evaluated":
+                check_spin_data(result["data"], spin_selection["parent_labels"])
         elif (result.get("status") != "evaluated" or
                 set(result.get("interpretations", {})) != {"state_sum", "bosonic_modular", "fermionic_anyon"}):
             raise ValueError("unusable qualification result")

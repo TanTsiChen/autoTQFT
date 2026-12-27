@@ -158,6 +158,44 @@ The result names the original property reference, and no metric algebra is
 repeated. Direct mathematical callers owe that same positive premise, just as
 they owe the original coherence proof; their argument is not new proof admission.
 
+### From a verified braiding to a numerical test
+
+The question for `unitary-braided@v1` is whether the **given** braiding
+describes a unitary bulk anyon theory in 2+1 dimensions. Keep four decisions
+separate throughout an investigation.
+
+1. The retained proof establishes the mathematical input. Qualification
+   keeps the spherical, ribbon, modular and metric results separately.
+   A bad candidate metric can fail while an independent positive witness
+   succeeds. A proven obstruction to unitarity excludes this physical
+   interpretation. The original category and its mathematical predictions
+   remain available, including for Yang–Lee.
+2. The direct interpretation checks the subject, the transparent sector,
+   a positive unitary decision and the exact modular checks. A calculation
+   that stops before establishing a premise stays unresolved. The
+   Drinfeld centre and any selected modular extension have their own
+   subjects. Neither can supply missing predictions for the given braiding.
+3. The exact physical predictions determine what can be displayed,
+   compared and passed to the lattice researcher. The same selection
+   applies to a direct report and to an explicitly requested qualification
+   branch. Preserve the original basis, orientation and normalization.
+   On a fermionic torus retain the spin structure and parity of each
+   dimension. A selected extension supplies extra sector data. In
+   particular, distinct extensions of sVec can change the parity of the
+   single R–R state without changing the bulk anyons.
+4. A finite test requires an observation in the declared space. Keep
+   missing theory, missing observations and failed arithmetic distinct.
+   Use the same measured coordinates when freezing and reopening an
+   exclusion. Counting another citation of a prediction or an observation
+   cannot change a conclusion. A successful finite comparison alone does
+   not certify a phase.
+
+Test these boundaries together. Check pointed and nonpointed models,
+non-self-dual labels, a change of fusion basis, split and nonsplit fermionic
+theories, and different extensions of the same parent. Use independent
+expected phases, dimensions and entropies, then check that deliberately
+insufficient spectra and mismatched theory inputs fail at the proper boundary.
+
 ### Recovering a positive metric
 
 For a nonpointed N/F/R presentation whose identity metric fails, the

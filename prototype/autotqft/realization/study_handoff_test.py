@@ -1112,6 +1112,7 @@ class StudyHandoffTest(unittest.TestCase):
             category["construction_context"] = {"subject": expected if matches else {**expected, "sha256": "9"*64}}
             files = {entry["name"]: (entry["kind"], inputs[entry["name"]]) for entry in manifest["files"]}
             files["category.json"] = ("category", json_text(category).encode())
+            files["independent.json"] = ("reference", inputs["interpretation.json"])
             index = json.loads(inputs["handoff.json"])
             index["category_binding"] = binding(files["category.json"][1])
             files["handoff.json"] = ("reference", json_text(index).encode())
@@ -1120,8 +1121,15 @@ class StudyHandoffTest(unittest.TestCase):
             worker = Worker(run, "target-comparison", comparison_task=task)
             session = worker.comparison_session
             key = "inputs/" + session.index["numerical_resources"]["runs/p0001/prefixes.json"]["name"]
-            result = worker.dispatch("target-comparison.compare_quantity", {
-                "quantity": "closed_surface_dimension", "observation": key, "prediction": "inputs/interpretation.json"})
+            request = {"quantity": "closed_surface_dimension", "observation": key,
+                       "prediction": "inputs/interpretation.json"}
+            if not matches:
+                with self.assertRaisesRegex(WorkerRefused, "must bind the selected"):
+                    worker.dispatch("target-comparison.compare_quantity", request)
+                self.assertEqual(session.ledger["quantity_comparisons"], [])
+                # The same data can still describe an explicitly separate hypothesis.
+                request["prediction"] = "inputs/independent.json"
+            result = worker.dispatch("target-comparison.compare_quantity", request)
             self.assertEqual(json.loads(session.resources[result["resource"]])["targets_selected_category"], matches)
 
     def test_equal_coarse_predictions_do_not_distinguish_categories(self):

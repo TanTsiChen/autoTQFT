@@ -132,6 +132,9 @@ def check_supplied_interpretation(raw, category):
         # Exact theory predictions stay exact. Operational diagnostics and
         # descriptive metadata are not mathematical coefficients.
         reject_floats(document["derived_data"])
+        if document["profile"] == MATH.GENERAL_PROFILE:
+            from autotqft.verification.qualification import check_direct_predictions
+            check_direct_predictions(document, category["complete_presentation"])
     elif document.get("derived_data") is not None:
         raise ValueError("An unavailable interpretation cannot supply positive derived predictions.")
     return document

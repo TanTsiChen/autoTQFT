@@ -1428,7 +1428,9 @@ def reopen_comparison(run):
         raise ValueError("A frozen comparison with its original input is required.")
     raw = read_file(root, ledger["assessment"]["resource"], ledger["assessment"])
     assessment, index = json.loads(raw), json.loads(inputs["handoff.json"])
-    from autotqft.realization.comparison_program import CITATION_KINDS, SUMMARY
+    from autotqft.realization.comparison_program import (
+        CITATION_KINDS, SUMMARY, check_retained_discrimination, discrimination_citations)
+    from autotqft.realization.tqft_qualification import PredictionSources
     if "summary" in assessment and not jsonschema.Draft202012Validator(SUMMARY).is_valid(assessment["summary"]):
         raise ValueError("Invalid candidate evidence summary.")
     if (assessment["role"] != "target_aware_comparison" or
@@ -1449,6 +1451,10 @@ def reopen_comparison(run):
         array_refs.extend(experiment_reference('history/s%04d/' % ordinal, ref)
                           for ordinal, study in enumerate(history['studies'], 1) for ref in study['raw_arrays'])
     quantity_files = {}
+    predictions = PredictionSources(kinds, resources)
+    checked_predictions = set()
+    citations = discrimination_citations(assessment)
+    comparisons = {}
     quantities = ledger.get("quantity_comparisons", [])
     if assessment.get("quantity_comparisons", []) != quantities:
         raise ValueError("The assessment must preserve every derived quantity comparison.")
@@ -1463,6 +1469,13 @@ def reopen_comparison(run):
             if (kinds.get(cited["resource"]) not in allowed or
                     binding(resources[cited["resource"]]) != {k: cited[k] for k in ("sha256", "byte_count")}):
                 raise ValueError("A quantity comparison lost its original input binding.")
+        source = quantity['prediction']['resource']
+        branch = quantity.get('request', {}).get('qualification_branch')
+        if (source, branch) not in checked_predictions:
+            predictions.read(source, branch=branch)
+            checked_predictions.add((source, branch))
+        if citations is not None and ref['resource'] in citations:
+            comparisons[ref['resource']] = quantity
         for dependency in quantity["data_dependencies"].values():
             if dependency in array_refs:
                 # The comparison cannot read raw arrays. The original numerical
@@ -1488,6 +1501,8 @@ def reopen_comparison(run):
         if ref["resource"] not in resources or binding(resources[ref["resource"]]) != {
                 k: ref[k] for k in ("sha256", "byte_count")}:
             raise ValueError("A registered analysis or tested hypothesis lost its input binding.")
+    if citations is not None:
+        check_retained_discrimination(assessment, comparisons, kinds, resources)
     return {"manifest": manifest, "inputs": inputs, "index": index,
             "quantity_files": quantity_files,
             "assessment": assessment, "assessment_raw": raw,

@@ -310,6 +310,56 @@ function metric_candidate(labels, unit, N, F, R; shapes=nothing, progress=nothin
     Dict((a,b,c)=>diagonal_matrix([weight(a,b,c,i) for i in 1:N[(a,b,c)]]) for (a,b,c) in channels)
 end
 
+"""Check one proposed Gram form and independently settle existence when possible."""
+function qualify_metric!(result,labels,unit,N,F,R,gram;progress=nothing)
+    checks = result["checks"]
+    function check_form(key,form; retain=false)
+        outcome,reason = Verify.verify_compatible_unitary_witness_v2(
+            labels,unit,N,F,form; RM=R,progress=progress)
+        row = Dict{String,Any}("outcome"=>string(outcome),"reason"=>reason)
+        if retain
+            row["gram"] = Dict(join(k,"|")=>[[G[i,j] for j in 1:ncols(G)] for i in 1:nrows(G)]
+                               for (k,G) in form)
+        end
+        checks[key] = row
+        if outcome == :PROVED && result["unitarizable"]["value"] === nothing
+            result["unitarizable"] = decision(true,"complete positive metric and F/R isometries ($key)")
+        end
+        outcome
+    end
+    gram === nothing || check_form("supplied_metric",gram)
+    # A pointedness proof or a positive supplied form already settles existence.
+    result["unitarizable"]["value"] === nothing || return
+    identity = Dict(k=>identity_matrix(Q,m) for (k,m) in N if m > 0)
+    if gram == identity
+        checks["identity_metric"] = checks["supplied_metric"]
+        failed = checks["identity_metric"]["outcome"] == "DISPROVED"
+    else
+        failed = check_form("identity_metric",identity) == :DISPROVED
+    end
+    if failed && R !== nothing
+        keys4 = metric_block_keys(labels,unit,N,F)
+        for mode in ("diagonal","full")
+            mode == "full" && !any(>(1),values(N)) && break
+            proposal = Verify._observed_exact_operation(progress,uppercase(mode)*"_METRIC_PROPOSAL") do
+                shapes = mode == "full" ? metric_shapes(labels,unit,N,F,R;progress=progress,keys4=keys4) : nothing
+                mode == "full" && shapes === nothing && return nothing
+                metric_candidate(labels,unit,N,F,R;shapes=shapes,progress=progress,keys4=keys4)
+            end
+            if proposal === nothing
+                checks[mode*"_metric"] = Dict("outcome"=>"UNRESOLVED",
+                    "reason"=>"No compatible $mode witness found in the supplied fusion bases.")
+                continue
+            end
+            check_form(mode*"_metric",proposal;retain=true) == :PROVED && return
+        end
+    end
+    if result["unitarizable"]["value"] === nothing
+        result["unitarizable"] = decision(nothing,
+            "No tested metric established unitarity. Other positive metrics remain undecided.")
+    end
+end
+
 """Intrinsic predictions on a closed, unpunctured torus in a spin realization."""
 function fermionic_observables!(data; progress=nothing)
     # scientific-ref: Delmastro_Gaiotto_Gomis_spin_count@arxiv_2101_02218v3
@@ -395,39 +445,8 @@ function qualify(labels, unit, N, F, R; metric_check=nothing, gram=nothing, prog
         # not an identity-metric test in a possibly nonorthonormal gauge.
         result["unitarizable"] = decision(true,"pointed complex fusion category admits a unitary structure")
     end
-    # Test a supplied metric even when pointedness already settles existence.
-    # A rejected candidate cannot invalidate an independent proof.
-    if metric_check === nothing && pseudo && (gram !== nothing || result["unitarizable"]["value"] === nothing)
-        identity = gram === nothing
-        candidate = identity ? Dict(k=>identity_matrix(Q,m) for (k,m) in N if m > 0) : gram
-        metric = Verify.verify_compatible_unitary_witness_v2(labels,unit,N,F,candidate; RM=R,progress=progress)
-        result["checks"][identity ? "identity_metric" : "supplied_metric"] =
-            Dict("outcome"=>string(metric[1]),"reason"=>metric[2])
-        if identity && R !== nothing && metric[1] == :DISPROVED
-            keys4 = metric_block_keys(labels,unit,N,F)
-            for mode in ("diagonal","full")
-                mode == "full" && !any(>(1),values(N)) && break
-                proposal = Verify._observed_exact_operation(progress,uppercase(mode)*"_METRIC_PROPOSAL") do
-                    shapes = mode == "full" ? metric_shapes(labels,unit,N,F,R;progress=progress,keys4=keys4) : nothing
-                    mode == "full" && shapes === nothing && return nothing
-                    metric_candidate(labels,unit,N,F,R;shapes=shapes,progress=progress,keys4=keys4)
-                end
-                if proposal === nothing
-                    result["checks"][mode*"_metric"] = Dict("outcome"=>"UNRESOLVED",
-                        "reason"=>"No compatible $mode witness found in the supplied fusion bases.")
-                    continue
-                end
-                metric = Verify.verify_compatible_unitary_witness_v2(labels,unit,N,F,proposal; RM=R,progress=progress)
-                result["checks"][mode*"_metric"] = Dict("outcome"=>string(metric[1]), "reason"=>metric[2],
-                    "gram"=>Dict(join(k,"|")=>[[G[i,j] for j in 1:ncols(G)] for i in 1:nrows(G)] for (k,G) in proposal))
-                metric[1] == :PROVED && break
-            end
-        end
-        if result["unitarizable"]["value"] === nothing
-            result["unitarizable"] = decision(metric[1] == :PROVED ? true : nothing,
-                metric[1] == :PROVED ? "complete positive metric and F/R isometries" :
-                "The tested metric did not establish unitarity. Other positive metrics remain undecided.")
-        end
+    if metric_check === nothing && pseudo
+        qualify_metric!(result,labels,unit,N,F,R,gram;progress=progress)
     end
     branches["state_sum"]["data"] = Dict(
         "input_labels"=>labels, "input_quantum_dimensions"=>[d[a] for a in labels],

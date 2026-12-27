@@ -130,13 +130,16 @@ class QualificationBoundaryTest(unittest.TestCase):
 
     def test_numerical_view_requires_unitarity_and_retains_the_exact_decision(self):
         value = {"rat": [1, 1]}
-        data = {"labels": ["1"], "unit": "1", "checks": {"S_unitarity": True},
+        data = {"labels": ["1"], "unit": "1", "checks": {"S_unitarity": True, "positive_dimensions": True},
+                "transparent_simple_objects": ["1"],
                 "normalized_S": [[value]], "twists": [value], "T_convention": "diag(twists)",
                 "quantum_dimensions": [value], "total_quantum_dimension": value,
                 "closed_surface_dimensions": [value, value],
                 "topological_entanglement_entropy": {"gamma_nats": {"argument": value, "log_base": "e"}}}
         branch = {"subject": "given_braiding", "status": "PROVED", "unitary": None, "data": data}
         report = {"status": "evaluated", "scope": "fixed_NF_and_given_braiding",
+                  "checks": {"ribbon": {"outcome": "PROVED"}, "pseudo_unitary": True,
+                             "transparent_simple_objects": ["1"]}, "unitarizable": {"value": True},
                   "interpretations": {"bosonic_modular": branch, "fermionic_anyon": {"status": "DISPROVED"}}}
         for metric, reason in ((None, "unresolved"), (False, "inapplicable")):
             branch["unitary"] = metric
@@ -151,6 +154,11 @@ class QualificationBoundaryTest(unittest.TestCase):
         self.assertEqual(MATH.direct_interpretation(report)["status"], "interpreted")
         preview = tqft.numerical_predictions(report)
         self.assertEqual(preview["status"], "available")
+        self.assertIn("dual(a)", preview["S_convention"])
+        for absent in ("chiral_central_charge_mod_half", "topological_T_squared", "missing"):
+            unavailable = tqft.numerical_predictions(report, field=absent)
+            self.assertEqual(unavailable["status"], "unavailable")
+            self.assertNotIn(absent, unavailable)
         for field, expected in preview.items():
             self.assertEqual(tqft.numerical_predictions(report, field=field)[field], expected)
         data["normalized_S"][0][0] = {"rat": [7, 19]}
@@ -164,10 +172,39 @@ class QualificationBoundaryTest(unittest.TestCase):
         preview["labels"].clear()
         self.assertEqual(data["labels"], ["1"])
 
+    def test_literal_order_is_shared_only_within_one_matrix_read(self):
+        from autotqft.backends import exact_algebraic as alg
+        literals = [{"coeffs": [1, 1, 1], "root_index": i, "root_order": alg.ROOT_ORDER} for i in (1, 2)]
+        with patch.object(alg, "canonical_exact_roots", wraps=alg.canonical_exact_roots) as order:
+            for count in (1, 2):
+                decoder = alg.LiteralDecoder()
+                low, high = map(decoder, literals)
+                self.assertLess(complex(low).imag, 0)
+                self.assertGreater(complex(high).imag, 0)
+                self.assertEqual(order.call_count, count)
+                with self.assertRaises(ValueError):
+                    decoder({**literals[0], "root_index": 3})
+        self.assertEqual([alg.serialize(v) for v in (low, high)], literals)
+
 
 @unittest.skipUnless(os.environ.get("JULIA_BIN") and os.environ.get("JULIA_VERIFY_PROJECT"),
                      "native runtime not configured")
 class NativeQualificationTest(unittest.TestCase):
+    def test_direct_pointed_theorem_survives_rejected_gram(self):
+        spec = semion()
+        gram = identity_gram(spec)
+        gram['x|x|1'][0][0] = {'rat': [-1, 1]}
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            RECORD.retain(check(spec, braided=True), root/RECORD.FILE)
+            direct = tqft.interpret(root, gram=gram, seconds=180)
+        self.assertEqual(direct['status'], 'interpreted')
+        self.assertEqual(direct['checks']['supplied_metric']['outcome'], 'DISPROVED')
+        self.assertIs(direct['unitarizable']['value'], True)
+        self.assertIn('pointed', direct['unitarizable']['reason'])
+        self.assertEqual(direct['supplied_witness']['gram'], gram)
+        self.assertEqual(direct['physical_scope']['S'], tqft.numerical_predictions(direct)['S_convention'])
+
     def test_original_positive_metric_is_reused_without_native_metric_replay(self):
         spec = json.loads((Path(__file__).resolve().parents[2] /
                            "fixtures/mult_control_a4.spec.json").read_bytes())
@@ -376,7 +413,11 @@ class NativeQualificationTest(unittest.TestCase):
             for mode in ("--direct", "--numerical"):
                 with patch.object(MATH, "qualify", return_value=result), redirect_stdout(StringIO()) as out:
                     self.assertEqual(tqft.main([str(root), mode]), 0)
-                self.assertEqual(json.loads(out.getvalue())["status"], "inapplicable")
+                negative = json.loads(out.getvalue())
+                self.assertEqual(negative["status"], "inapplicable")
+                assessment = negative["mathematical_assessment"]
+                self.assertIs(assessment["unitarizable"]["value"], False)
+                self.assertEqual(assessment["branches"]["fermionic_anyon"]["status"], "UNRESOLVED")
         self.assertEqual(result["status"],"evaluated",result)
         self.assertIs(result["unitarizable"]["value"],False)
         direct = tqft.report_index(result)["direct"]

@@ -244,8 +244,10 @@ def qualify_tqft(params, worker, program):
     index = tqft.report_index(result)
     usage = ("Read index.direct.observables or index.spin_torus.observables using read_tqft. "
              "For fermions specify torus spin structure and parity. Resolving periodic-periodic parity needs extra data.")
-    if index.get("direct", {}).get("status") == "interpreted":
+    if spin is not None or index.get("direct", {}).get("status") == "interpreted":
         usage += " For numerical values use read_tqft with view=numerical and json_path=[]."
+        if spin is not None:
+            usage += " Read torus_ground_space for parity counts and maps for spin-sector S and T."
     return {"authority": AUTHORITY, **entry, "index": index, "usage": usage}
 
 
@@ -274,7 +276,7 @@ def _numerical_view(worker, source, field):
 @parameters({"type": "object", "additionalProperties": False, "required": ["ordinal", "json_path"],
              "properties": {"ordinal": {"type": "integer", "minimum": 1},
                             "view": {"type": "string", "enum": ["exact", "numerical"],
-                                     "description": "Defaults to the exact report. Numerical shows direct predictions only."},
+                                     "description": "Defaults to exact. Numerical shows direct or selected spin predictions."},
                             "offset": {"type": "integer", "minimum": 0},
                             "characters": {"type": "integer", "minimum": 1},
                             "json_path": {**JSON_SELECTION,

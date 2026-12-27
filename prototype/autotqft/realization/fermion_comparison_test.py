@@ -212,7 +212,8 @@ class FermionOrbitComparisonTest(unittest.TestCase):
         self.assertEqual(result['status'], 'unresolved')
         self.assertEqual(result['quantities']['s']['status'], 'dimension_mismatch')
         from autotqft.backends import exact_algebraic
-        with patch.object(exact_algebraic, 'decode', side_effect=exact_algebraic.ProductExactAlgebraicOperationalUnavailable('control')):
+        with patch.object(exact_algebraic.LiteralDecoder, '__call__',
+                          side_effect=exact_algebraic.ProductExactAlgebraicOperationalUnavailable('control')):
             result = compare(target, s=s, correspondence=self.correspondence(target))
         self.assertEqual(result['quantities']['s']['status'], 'prediction_unavailable')
 

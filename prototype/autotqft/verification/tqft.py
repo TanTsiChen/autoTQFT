@@ -73,6 +73,8 @@ def physical_predictions(spec, subject, report):
         raise ValueError("The native qualification returned a different basis.")
     result = {"profile": GENERAL_PROFILE, **predictions,
               "checks": report.get("checks", {}), "limitations": report.get("limitations", [])}
+    if "unitarizable" in report:
+        result["unitarizable"] = report["unitarizable"]
     if "supplied_gram" in report:
         result["supplied_witness"] = {"complete_presentation_reference": subject, "gram": report["supplied_gram"]}
     return result
@@ -82,23 +84,30 @@ def direct_observables(report, *, include_twist_matrix=True):
     """Select the same exact data for physical interpretation and numerical display."""
     decision = qualification.direct_interpretation(report)
     result = {"status": decision["status"], "reason": decision.get("reason"), "derived_data": None}
+    if decision["status"] == "unsupported":
+        return result
     if decision["status"] != "interpreted":
+        # Keep proved mathematical statements usable outside the unitary physical profile.
+        result["mathematical_assessment"] = {
+            "scope": report.get("scope"), "status": report.get("status"),
+            "unitarizable": report.get("unitarizable"), "spherical": report.get("spherical"),
+            "branches": {name: {k: row[k] for k in ("subject", "status", "unitary", "reason") if k in row}
+                         for name, row in report.get("interpretations", {}).items()}}
         return result
     data = dict(report["interpretations"][decision["branch"]]["data"])
     scope = {"type": decision["type"], "spacetime_dimension": "2+1",
-             "subject": "given_braiding", "basis": decision["basis"]}
+             "subject": "given_braiding", "basis": decision["basis"],
+             "S": qualification.ribbon_s_convention(decision["basis"])}
     if decision["branch"] == "bosonic_modular":
         data["vacuum_index"] = data["labels"].index(data["unit"])
         data["closed_surface_ground_space"] = qualification.closed_surface_predictions(data)
-        block, diagonal, matrix = data, "twists", "topological_T"
         scope["T"] = data["T_convention"]
     else:
         data["reduced"] = dict(data["reduced"])
-        block, diagonal, matrix = data["reduced"], "twist_squares", "topological_T_squared"
-        scope["S"] = "Unitary S in the fermion-orbit basis. Full premodular S separately retained."
         scope["T_squared"] = "Squared twists on fermion orbits. No spin extension selected."
         scope["modular_spin_structure"] = "Antiperiodic along both cycles of the torus."
     if include_twist_matrix:
+        block, diagonal, matrix = qualification.modular_block(data, decision["basis"])
         block[matrix] = [[value if i == j else {"rat": [0, 1]} for j in range(len(block[diagonal]))]
                          for i, value in enumerate(block[diagonal])]
     reject_floats(data)

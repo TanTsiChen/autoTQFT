@@ -64,10 +64,11 @@ SPIN_MAP_CORRESPONDENCE = {'type': 'object', 'properties': {
     'required': ['operation', 'direction', 'source_sector', 'target_sector', 'parity',
                  'source_indices', 'target_indices', 'coordinates', 'physical_interpretation'],
     'additionalProperties': False}
+SPIN_PERIODS = (1, 0.5)
 SPIN_RESIDUE_CORRESPONDENCE = {'type': 'object', 'properties': {
     'target_indices': {**MODULAR_CORRESPONDENCE['properties']['target_indices'],
         'description': 'Original object or orbit index for each measured spin residue.'},
-    'period': {'type': 'number', 'enum': [1, 0.5]}, 'direction': {'type': 'string', 'enum': ['forward', 'inverse']},
+    'period': {'type': 'number', 'enum': list(SPIN_PERIODS)}, 'direction': {'type': 'string', 'enum': ['forward', 'inverse']},
     'physical_interpretation': TEXT},
     'required': ['target_indices', 'period', 'direction', 'physical_interpretation'],
     'additionalProperties': False}
@@ -149,6 +150,9 @@ class Session:
             self.store("inputs/" + name, inputs.selected(name))
         self.store("inputs/inputs.json", raw_manifest)
         self.index = index
+        from autotqft.realization.tqft_qualification import PredictionSources
+        self.predictions = PredictionSources(self.kinds, self.resources)
+        self.inputs = {"inputs/" + e["name"]: e for e in manifest["files"]}
         self.ledger = {"input_binding": binding(raw_manifest), "assessment": None, "quantity_comparisons": []}
 
     def store(self, key, raw):
@@ -180,11 +184,11 @@ def analysis_resources(session):
 @verb()
 def describe(params, session):
     """List target, proposal and frozen numerical resources; expose no numerical execution tools."""
-    from autotqft.realization.tqft_qualification import prediction_index
+    from autotqft.realization.lattice_task import resource_description
     return {"role": "target_aware_comparison", "resources": [
-        {"resource": key, "kind": session.kinds.get(key, "comparison_record"), **binding(raw)}
+        resource_description(key, raw, session.inputs, session.kinds.get(key, "comparison_record"))
         for key, raw in session.resources.items()],
-        "tqft_predictions": prediction_index(session.kinds, session.resources),
+        "tqft_predictions": session.predictions.index(),
         "assessment_frozen": session.ledger["assessment"] is not None,
         "registered_analysis_resources": analysis_resources(session),
         "attempts": deepcopy(session.index["numerical"]["attempts"]),
@@ -244,17 +248,68 @@ def full_space_spectral_scope(observation):
             sector.get('scoped_dimension') == dimension)
 
 
-def _supports_total(analysis, q):
-    """Require ordered finite evidence at the predicted prefix, including its exterior gap."""
-    return (isinstance(analysis, dict) and analysis.get("q") == q
-            and analysis.get("status") == "finite_spectral_estimates_available")
+def _spectral_scope_issue(observation, parity):
+    """A declared parity correspondence does not require ordering the other sector."""
+    observed = observation.get("sector", {}).get("parity")
+    if observed in ("even", "odd", "total") and observed != parity:
+        return "global_sector_ordering_unavailable" if parity == "total" else "parity_mismatch"
+    if parity == "total" and not full_space_spectral_scope(observation):
+        return "global_sector_ordering_unavailable"
+    return None
 
 
-def _has_total_spectrum(points, q):
-    return any(_supports_total(p.get("hypothesis_analysis"), q) for p in points)
+def _has_gap_estimate(interval):
+    return (isinstance(interval, (list, tuple)) and len(interval) == 2
+            and all(type(x) in (int, float) and math.isfinite(x) for x in interval)
+            and interval[0] <= interval[1])
 
 
-def spectral_hypothesis(q, observation, *, geometry_supported):
+def _dimension_evidence(value):
+    """Supported finite prefixes, by instance. Recheck retained records before discrimination."""
+    q = value.get('predicted_dimension')
+    if type(q) is not int or q <= 0:
+        return {}
+    surface = value.get('request', {}).get('spin_surface') or value.get('spin_surface') or {}
+    parity = surface.get('parity', 'total')
+    if value.get('geometry_supported') is False or (
+            parity == 'total' and value.get('global_sector_ordering_available') is False):
+        return {}
+    supported = {}
+    for point in value.get('hypothesis_series', [value]):
+        plan = point.get('plan')
+        if 'hypothesis_series' in value and (not isinstance(plan, str) or not plan):
+            continue
+        analysis = point.get('hypothesis_analysis')
+        if (not isinstance(analysis, dict) or analysis.get('q') != q or
+                analysis.get('status') != 'finite_spectral_estimates_available' or
+                analysis.get('ordered_prefix_supported') is False or
+                not _has_gap_estimate(analysis.get('gap_interval_estimate')) or
+                _spectral_scope_issue(analysis, parity)):
+            continue
+        supported[plan] = q
+    return supported
+
+
+def _dimension_comparison(value):
+    """Keep theory and every diagnostic, including when no measured prefix tests the prediction."""
+    if value.get('status') != 'prediction_unavailable':
+        value['status'] = 'compared' if _dimension_evidence(value) else 'observation_unavailable'
+    return value
+
+
+def _entropy_evidence(value):
+    """Only states with a finite subtraction can test the predicted vacuum-disk offset."""
+    def finite(v):
+        return type(v) in (int, float) and math.isfinite(v)
+
+    expected = value.get("predicted_gamma_nats")
+    if not finite(expected):
+        return {}
+    return {row["state_index"]: expected for row in value.get("states", [])
+            if finite(row.get("observed_gamma_nats")) and finite(row.get("difference_nats"))}
+
+
+def spectral_hypothesis(q, observation, *, geometry_supported, parity='total'):
     """Describe a proposed multiplicity on frozen spectra, independently of probe allocation.
 
     A target supplies a question, not ordered-index coverage or a ground-space
@@ -267,14 +322,15 @@ def spectral_hypothesis(q, observation, *, geometry_supported):
     gap = row.get("gap_assessment", {})
     interval = gap.get("gap_interval_estimate")
     ordered = gap.get("spectral_prefix_supported") is True
-    global_space = full_space_spectral_scope(observation)
+    scope_issue = _spectral_scope_issue(observation, parity)
     status = ("geometry_unsupported" if not geometry_supported else
-              "global_sector_ordering_unavailable" if not global_space else
+              "zero_dimension_has_no_spectral_prefix" if q == 0 else
+              scope_issue if scope_issue else
               "prefix_not_returned" if not rows or row.get('evidence') == 'insufficient_returned_levels' else
               "ordered_spectrum_unresolved" if not ordered else
-              "exterior_gap_unavailable" if interval is None else
+              "exterior_gap_unavailable" if not _has_gap_estimate(interval) else
               "finite_spectral_estimates_available")
-    return {"q": q, "status": status,
+    return {"q": q, "status": status, "ordered_prefix_supported": ordered,
             **{key: deepcopy(observation[key]) for key in ('sector', 'prefix_basis', 'coverage')
                if key in observation},
             **({"gap_assessment_source": observation["gap_assessment_source"]}
@@ -390,13 +446,7 @@ def fermion_orbit_comparison(prediction, *, s=None, twist_squares=None,
         result['predicted_vacuum_column'] = order.index(vacuum)
     if not observed:
         return {**result, 'status': 'observation_unavailable'}
-    converted = {}
-
-    def number(value):
-        key = json.dumps(value, sort_keys=True)
-        if key not in converted:
-            converted[key] = complex(value) if type(value) is int else complex(exact_algebraic.decode(value))
-        return converted[key]
+    number = _theory_numbers()
 
     for key, value in observed.items():
         row = result['quantities'][key]
@@ -472,17 +522,17 @@ def _prediction_parts(prediction, qualification_branch=None):
     if (selected['report_status'] != 'evaluated' or selected['status'] != 'PROVED' or
             selected['unitary'] is not True):
         return None, selected
-    original = prediction['interpretations'][qualification_branch]['data']
-    data = deepcopy(original)
-    if qualification_branch != 'bosonic_modular':
-        return data, {**selected, 'type': {'fermionic_anyon': 'fermionic_super_modular',
-                                         'state_sum': 'bosonic_Drinfeld_center'}[qualification_branch]}
-    data['vacuum_index'] = data['labels'].index(data['unit'])
-    from autotqft.verification.qualification import closed_surface_predictions
-    data['closed_surface_ground_space'] = closed_surface_predictions(data)
-    return data, {**selected, 'type': 'bosonic_unitary_modular',
-        'S': 'The producer normalized_S in original label order; retain its braiding convention.',
-        'T': 'Vacuum-relative twists; no selected absolute framing phase or central-charge lift.'}
+    if qualification_branch == 'state_sum':
+        data = prediction['interpretations'][qualification_branch]['data']
+        return deepcopy(data), {**selected, 'type': 'bosonic_Drinfeld_center'}
+    # Selection names a mathematical branch. The direct interpretation
+    # decides whether this exact branch also supplies physical predictions.
+    from autotqft.verification import qualification, tqft
+    result = tqft.direct_observables(prediction, include_twist_matrix=False)
+    scope = result.get('physical_scope', {})
+    if scope.get('type') != qualification.DIRECT_BRANCHES[qualification_branch][0]:
+        return None, {**selected, 'reason': result.get('reason') or 'No matching physical interpretation.'}
+    return deepcopy(result['derived_data']), {**selected, **scope}
 
 
 def modular_quantity_comparison(prediction, observation, *, correspondence=None, tolerance=None,
@@ -515,15 +565,7 @@ def modular_quantity_comparison(prediction, observation, *, correspondence=None,
     q = len(labels)
     if type(vacuum) is not int or not 0 <= vacuum < q:
         raise ValueError('The prediction must identify its vacuum label.')
-    # Repeated exact entries share a conversion within this operation only.
-    converted = {}
-    def number(value):
-        key = json.dumps(value, sort_keys=True)
-        if key not in converted:
-            if isinstance(value, dict) and set(value) == {'rational'}:
-                value = {'rat': value['rational']}  # Retained strict-V4 public encoding.
-            converted[key] = complex(value) if type(value) is int else complex(exact_algebraic.decode(value))
-        return converted[key]
+    number = _theory_numbers()
     try:
         expected_s = np.asarray([[number(v) for v in row] for row in data['normalized_S']], dtype=np.complex128)
         expected_t = np.asarray([number(v) for v in data['twists']], dtype=np.complex128)
@@ -625,19 +667,27 @@ def _periodic_residue(value, period):
     return residue-period if residue >= period/2 else residue
 
 
-def _charge_coordinates(path, value, period):
-    """Include exactly the coarser charge constraints implied on this measured path."""
-    coordinates = {(path, None): value} if period is None else {}
-    for _, modulus in CHARGE_CONVENTIONS.values():
+def _residue_coordinates(path, values, period, periods):
+    """Include all implied coarser residues in the same measured order."""
+    coordinates = {(path, None): tuple(values)} if period is None else {}
+    for modulus in periods:
         if modulus is not None and (period is None or Fraction(period) % Fraction(modulus) == 0):
-            coordinates[path, modulus] = _periodic_residue(value, modulus)
+            coordinates[path, modulus] = tuple(_periodic_residue(v, modulus) for v in values)
     return coordinates
 
 
-def _theory_scalar(value):
+def _theory_scalar(value, decode):
     if isinstance(value, dict) and set(value) == {'rational'}:
         value = {'rat': value['rational']}
-    return value if type(value) is int else exact_algebraic.decode(value)
+    return value if type(value) is int else decode(value)
+
+
+def _theory_numbers():
+    """Share root order and binary64 conversion within one comparison."""
+    from functools import cache
+    decode = exact_algebraic.LiteralDecoder()
+    convert = cache(complex)
+    return lambda value: convert(_theory_scalar(value, decode))
 
 
 def _selected_scalar_prediction(quantity, data, correspondence):
@@ -663,9 +713,10 @@ def _selected_scalar_prediction(quantity, data, correspondence):
             raise ValueError('Spin residues do not match their original labels.')
         values = [source[key][int(i)] for i in order]
         inverse = correspondence['direction'] == 'inverse'
+    decode = exact_algebraic.LiteralDecoder()
     selected = []
     for value in values:
-        exact = _theory_scalar(value)
+        exact = _theory_scalar(value, decode)
         selected.append(-exact if inverse else exact)
     return selected, period
 
@@ -675,7 +726,8 @@ def _spin_map_identity(value):
     import sympy
     correspondence = value['correspondence']
     block = value['prediction_map'][correspondence['parity']]['matrix']
-    matrix = sympy.Matrix([[_theory_scalar(v) for v in row] for row in block])
+    decode = exact_algebraic.LiteralDecoder()
+    matrix = sympy.Matrix([[_theory_scalar(v, decode) for v in row] for row in block])
     if correspondence['direction'] == 'inverse':
         matrix = matrix.inv(method='DM')
     matrix = matrix.extract([int(i) for i in correspondence['target_indices']],
@@ -750,8 +802,7 @@ def selected_quantity_comparison(quantity, prediction, observation, *, qualifica
     if correspondence is None:
         return {**result, 'status': 'correspondence_unresolved'}
 
-    def number(value):
-        return complex(_theory_scalar(value))
+    number = _theory_numbers()
 
     period = None
     try:
@@ -895,19 +946,15 @@ def finite_quantity_comparison(quantity, prediction, observation, model, *, genu
                          if observation.get("candidate_q") is not None else None),
                          "equals_predicted_dimension": q == examples[0],
                          "gap_assessment": deepcopy(gap)})
-        global_ordering = full_space_spectral_scope(observation)
-        analysis = spectral_hypothesis(examples[0], observation, geometry_supported=geometry)
-        status = "compared"
-        if (spin_surface is not None and spin_surface["parity"] == "total"
-                and not _supports_total(analysis, examples[0])):
-            status = "observation_unavailable"
-            result["reason"] = "The spectrum does not establish the ordered prefix for this total across parities."
-        return {**result, "status": status, "genus": genus, "predicted_dimension": examples[0],
+        analysis = spectral_hypothesis(examples[0], observation, geometry_supported=geometry,
+                                       parity=spin_surface["parity"] if spin_surface else "total")
+        global_ordering = full_space_spectral_scope(observation) and analysis['ordered_prefix_supported']
+        return _dimension_comparison({**result, "genus": genus, "predicted_dimension": examples[0],
                 "prediction_assumptions": predicted.get("assumptions"),
                 "geometry_supported": geometry, "global_sector_ordering_available": global_ordering,
                 "prefixes": rows, "ground_state_degeneracy": observation.get("ground_state_degeneracy"),
                 "hypothesis_analysis": analysis,
-                "limitation": "All returned prefixes remain visible; the blind allocation heuristic is not a multiplicity test. No ground-state degeneracy is inferred. Sphere/higher-genus comparison and global ordering from one conserved sector are unsupported."}
+                "limitation": "All returned prefixes remain visible. No ground-state degeneracy is inferred. A selected sector does not establish global ordering or a physical parity assignment."})
     if quantity != "tee_gamma":
         raise ValueError("Unknown finite quantity comparison.")
     if spin_surface is not None:
@@ -943,18 +990,20 @@ def finite_quantity_comparison(quantity, prediction, observation, model, *, genu
     if observation.get("request", {}).get("kind") != "tee":
         raise ValueError("TEE comparison requires a recorded entropy subtraction, not ordinary entanglement entropy.")
     measured = observation.get("result", {})
+    result.update(predicted_gamma_nats=expected, prediction_assumptions=predicted.get("assumptions"),
+                  entropy_convention=predicted.get("entropy_convention"), floating_point_certified=False)
     if observation.get("status") != "computed" or measured.get("status") != "computed":
         return {**result, "status": "observation_unavailable", "observed_status": observation.get("status")}
     rows = []
     for state in measured["states"]:
         value = state["gamma_estimate_nats"]
-        available = value is not None and math.isfinite(value)
+        available = (state.get("status", "computed") == "computed" and
+                     type(value) in (float, int) and math.isfinite(value))
         rows.append({"state_index": state["state_index"], "observed_gamma_nats": value,
             "difference_nats": value-expected if available else None})
-    return {**result, "status": "compared", "predicted_gamma_nats": expected,
-            "prediction_assumptions": predicted.get("assumptions"), "entropy_convention": predicted.get("entropy_convention"),
-            "floating_point_certified": False,
-            "states": rows, "geometry_obligation": measured.get("geometry_obligation"),
+    result["states"] = rows
+    return {**result, "status": "compared" if _entropy_evidence(result) else "observation_unavailable",
+            "geometry_obligation": measured.get("geometry_obligation"),
             "thermodynamic_gamma": measured.get("thermodynamic_gamma"),
             "limitation": "Finite measured differences only; assess state refinement, region geometry and finite-size effects from the numerical evidence. Equal gamma distinguishes only total quantum dimension."}
 
@@ -997,16 +1046,9 @@ def compare_quantity(params, session):
             or session.kinds.get(observation) not in {"blind_feedback", "numerical_evidence"}):
         raise ValueError("Select a supplied interpretation and an original frozen numerical resource.")
     mapping = session.index["numerical_resources"]
-    predicted = json.loads(session.resources[prediction])
-    category = json.loads(session.resources["inputs/category.json"])
     qualification_branch = params.get('qualification_branch')
-    if session.kinds.get(prediction) == 'topological_qualification' or qualification_branch is not None:
-        from autotqft.realization.tqft_qualification import check_qualification
-        check_qualification(session.resources[prediction], category)
-        if qualification_branch is None:
-            raise ValueError('Select the original qualification branch explicitly.')
-    if not predicted.get('complete_presentation_reference') or not predicted.get('retained_result_reference'):
-        raise ValueError('The prediction must retain its category association; it is not an arbitrary expected value.')
+    predicted = session.predictions.read(prediction, branch=qualification_branch)
+    category = session.predictions.category
     if params['quantity'] in SELECTED_QUANTITIES:
         from autotqft.evidence.exact_json import loads_source_json
         original = loads_source_json(session.resources[observation], allow_float=True)
@@ -1133,17 +1175,13 @@ def compare_quantity(params, session):
             dependencies[key + ":model"] = model_ref
             dependencies.update({key + ":" + k: source[k]
                                  for k in ("arrays", "summary", "prefixes", "sector_analysis") if k in source})
-        # Keep coverage local to each size. A restricted spectrum does not
-        # become a measurement of the total by being listed first or last.
-        status = view["status"]
-        if params.get("spin_surface", {}).get("parity") == "total" and status != "prediction_unavailable":
-            status = ("compared" if _has_total_spectrum(points, view["predicted_dimension"])
-                      else "observation_unavailable")
-        result = {"quantity": params["quantity"], "status": status, "hypothesis_series": points,
+        result = _dimension_comparison({"quantity": params["quantity"], "status": view["status"],
+            "hypothesis_series": points,
+            **{k: view[k] for k in ("spin_surface", "spin_convention", "parity_correspondence") if k in view},
             "predicted_dimension": view.get("predicted_dimension"), "genus": params.get("genus", 1),
             "prediction_assumptions": view.get("prediction_assumptions"),
             "original_size_request": deepcopy(study["request"]), "ground_state_degeneracy": None, "bulk_gap": None,
-            "scientific_scope": "Hypothesis-conditioned finite spectra for every instance in the frozen size study; no new fit, geometry-family identification or phase inference. All competing prefixes remain in their original bound catalogues."}
+            "scientific_scope": "Hypothesis-conditioned finite spectra for every instance in the frozen size study; no new fit, geometry-family identification or phase inference. All competing prefixes remain in their original bound catalogues."})
     elif sources and (len(sources) == 1 or params['quantity'] != 'closed_surface_dimension'):
         source = sources[0]
         result = finite_quantity_comparison(params["quantity"], predicted, json.loads(session.resources[observation]),
@@ -1266,7 +1304,7 @@ def check_summary(summary, rows, selected):
 
 def assessment_facts(params, session):
     """Require recorded objects behind strong labels, without grading physics."""
-    axes, rows = params["summary"]["assessment"], params["comparisons"]
+    rows = params["comparisons"]
     actual = {ref['resource'] for ref in analysis_resources(session)}
     supplied = {'inputs/'+ref['name'] for original, ref in session.index['numerical_resources'].items()
                 if original.startswith(('inputs/', 'history/'))}
@@ -1308,26 +1346,72 @@ def assessment_facts(params, session):
         tested.append({**alternative, 'origin': alternative.get('origin', 'unknown'),
             'registered_analyses': registered_alternative,
             "hypothesis_resource": {"resource": key, **binding(session.resources[key])}})
-    alternative_indices = {i for item in tested for i in item['comparison_indices']}
-    target_indices = [i for i, row in enumerate(rows) if i not in alternative_indices or
-                      any(session.kinds.get(key) in {'category', 'physical_interpretation', 'topological_qualification'}
-                          for key in row['target_resources'])]
+    target_indices = _target_indices(rows, tested, session.kinds)
     if not target_indices:
         raise ValueError('The original target requires its own comparison rows.')
     check_summary(params['summary'], [rows[i] for i in target_indices], selected)
-    # Apply the same discrimination check to each hypothesis. The tested set
-    # is this comparison only, never every possible TQFT or physical mechanism.
-    hypotheses = [{'summary': params['summary'], 'comparison_indices': target_indices,
-                   'result': 'disfavored' if axes['direction'] == 'DISFAVORS_TARGET' else 'unresolved'}, *tested]
-    quantities = {ref['resource']: json.loads(session.resources[ref['resource']])
-                  for ref in session.ledger['quantity_comparisons']}
+    citations = discrimination_citations(params)
+    if citations is not None:
+        quantities = {ref['resource']: json.loads(session.resources[ref['resource']])
+                      for ref in session.ledger['quantity_comparisons'] if ref['resource'] in citations}
+        _check_discrimination(params['summary'], rows, tested, target_indices, quantities, session.resources, session.kinds)
+    return {"registered_analyses": selected, 'target_comparison_indices': target_indices,
+            "tested_alternatives": tested}
+
+
+def _target_indices(rows, tested, kinds):
+    alternative_indices = {i for item in tested for i in item['comparison_indices']}
+    return [i for i, row in enumerate(rows) if i not in alternative_indices or
+            any(kinds.get(key) in {'category', 'physical_interpretation', 'topological_qualification'}
+                for key in row['target_resources'])]
+
+
+def discrimination_citations(record):
+    """Only cited comparisons can support a claim. None means no such claim was made."""
+    if any(item.get('summary', {}).get('assessment', {}).get('discrimination') ==
+           'DISTINGUISHES_TARGET_WITHIN_TESTED_SET'
+           for item in (record, *record.get('tested_alternatives', []))):
+        return {ref if isinstance(ref, str) else ref['resource']
+                for row in record['comparisons'] for ref in row['evidence_resources']}
+    return None
+
+
+def check_retained_discrimination(record, quantities, kinds, resources):
+    """Apply the same evidence requirements after checking the original citations."""
+    rows = [{**row, **{field: [ref['resource'] for ref in row[field]] for field in CITATION_KINDS}}
+            for row in record['comparisons']]
+    tested = record.get('tested_alternatives', [])
+    _check_discrimination(record['summary'], rows, tested, _target_indices(rows, tested, kinds),
+                          quantities, resources, kinds)
+
+
+def _independent_observations(rows, quantities, resources, kinds):
+    """Find additional measurements, excluding every input to an already cited comparison."""
+    sources = {key for row in rows for key in row['target_resources']}
+    sources.update(value[field]['resource'] for value in quantities.values()
+                   for field in ('prediction', 'observation') if field in value)
+    extra = {key for row in rows for key in row['evidence_resources']
+             if key not in quantities and key not in sources and kinds.get(key) in ('numerical_evidence', 'blind_feedback')}
+    if not extra:
+        return set()
+    # A handoff may rename a numerical dependency or bind the same bytes twice.
+    duplicates = {binding(resources[key])['sha256'] for key in sources if key in resources}
+    duplicates.update(ref['sha256'] for value in quantities.values()
+                      for ref in value.get('data_dependencies', {}).values())
+    return {key for key in extra if binding(resources[key])['sha256'] not in duplicates}
+
+
+def _check_discrimination(summary, rows, tested, target_indices, quantities, resources, kinds):
+    """Check only the stated hypotheses and the coordinates actually measured."""
+    direction = summary['assessment']['direction']
+    hypotheses = [{'summary': summary, 'comparison_indices': target_indices,
+                   'result': 'disfavored' if direction == 'DISFAVORS_TARGET' else 'unresolved'}, *tested]
+
+    independent = _independent_observations(rows, quantities, resources, kinds)
 
     def evidence_for(item):
         cited = {key for i in item['comparison_indices'] for key in rows[int(i)]['evidence_resources']}
-        # The frozen observation is already evidence for its comparison.
-        # Citing it again adds no independent measurement.
-        bound = {quantities[key]['observation']['resource'] for key in cited & quantities.keys()}
-        return cited - bound
+        return cited & (quantities.keys() | independent)
 
     original_predictions = {}
 
@@ -1349,16 +1433,9 @@ def assessment_facts(params, session):
         if value['status'] not in {'compared', 'compared_conditionally'}:
             return {}
         if value['quantity'] == 'closed_surface_dimension':
-            # Older comparisons could say "compared" even for an unobserved q.
-            surface = request.get('spin_surface') or value.get('spin_surface') or {}
-            if surface.get('parity') == 'total':
-                if value.get('global_sector_ordering_available') is False:
-                    return {}
-                if not _has_total_spectrum(value.get('hypothesis_series', [value]), value['predicted_dimension']):
-                    return {}
-            return {(): value['predicted_dimension']}
+            return _dimension_evidence(value)
         if value['quantity'] == 'tee_gamma':
-            return {(): value['predicted_gamma_nats']}
+            return _entropy_evidence(value)
         period, predicted = value['comparison_period'], value['predicted']
         if value['quantity'] == 'spin_mapping_class':
             predicted = _spin_map_identity(value)
@@ -1366,12 +1443,12 @@ def assessment_facts(params, session):
             source = (value['prediction']['resource'], request.get('qualification_branch'))
             if source not in original_predictions:
                 original_predictions[source] = _prediction_parts(
-                    json.loads(session.resources[source[0]]), source[1])[0]
-            exact, _ = _selected_scalar_prediction(value['quantity'], original_predictions[source],
-                                                   value['correspondence'])
-            if value['quantity'] == 'chiral_central_charge':
-                return _charge_coordinates(path, exact[0], period)
-            predicted = [[_periodic_residue(v, period)] for v in exact]
+                    json.loads(resources[source[0]]), source[1])[0]
+            exact, period = _selected_scalar_prediction(value['quantity'], original_predictions[source],
+                                                        value['correspondence'])
+            periods = (SPIN_PERIODS if value['quantity'] == 'topological_spins' else
+                       [modulus for _, modulus in CHARGE_CONVENTIONS.values()])
+            return _residue_coordinates(path, exact, period, periods)
         # Operation/sector/parity are hypotheses about these same measured
         # entries, not independent observations. Keep them in the original
         # result, without granting their names discrimination power here.
@@ -1385,7 +1462,10 @@ def assessment_facts(params, session):
             value = quantities[key]
             if key not in prediction_views:
                 prediction_views[key] = compared_predictions(value)
-            group = (value['quantity'], value['observation']['resource'])
+            # An alias of a frozen file supplies the same measurement at the
+            # same path. Retain distinct paths within that file as before.
+            observation = value['observation']
+            group = (value['quantity'], observation.get('sha256', observation['resource']))
             groups.setdefault(group, []).append({(*group, field): predicted
                 for field, predicted in prediction_views[key].items()})
         views = []
@@ -1421,7 +1501,7 @@ def assessment_facts(params, session):
             raise ValueError('Distinguishing a target requires explicit tested alternatives and their scoped exclusions.')
         cited = evidence_for(hypothesis)
         focal = cited_predictions(cited)
-        if cited and cited <= quantities.keys() and not any(focal):
+        if cited <= quantities.keys() and not any(focal):
             raise ValueError('Equal measured coarse predictions or unavailable comparisons do not distinguish the supplied alternatives.')
 
         def covered_by_target(record):
@@ -1429,7 +1509,10 @@ def assessment_facts(params, session):
             # Compatible partial calls can cover them together. An original
             # joint view conflicting on any shared coordinate contributes none
             # of that view, so different correspondences are not spliced.
-            covered = set()
+            # In a size series a dimension can distinguish two theories only
+            # at an instance supporting both proposed prefixes.
+            covered = {key for key in record if key[0] in ('closed_surface_dimension', 'tee_gamma')
+                       and not any(key in target for target in focal)}
             for target in focal:
                 shared = record.keys() & target.keys()
                 if all(record[key] == target[key] for key in shared):
@@ -1438,12 +1521,10 @@ def assessment_facts(params, session):
 
         for item in competitors:
             evidence = evidence_for(item)
-            if evidence and evidence <= quantities.keys():
+            if evidence <= quantities.keys():
                 alternative = cited_predictions(evidence, alternative=True)
                 if all(covered_by_target(record) for record in alternative):
                     raise ValueError('Equal measured coarse predictions or unavailable comparisons do not distinguish the supplied alternatives.')
-    return {"registered_analyses": selected, 'target_comparison_indices': target_indices,
-            "tested_alternatives": tested}
 
 
 @verb({"summary": SUMMARY, "comparisons": {"type": "array", "items": CLAIM, "minItems": 1},

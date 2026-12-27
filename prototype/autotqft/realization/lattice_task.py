@@ -60,6 +60,14 @@ def binding(raw):
     return {"sha256": hashlib.sha256(raw).hexdigest(), "byte_count": len(raw)}
 
 
+def resource_description(key, raw, inputs, default_kind):
+    """Use the manifest binding checked at task intake for immutable inputs."""
+    if key in inputs:
+        entry = inputs[key]
+        return {"resource": key, **{name: entry[name] for name in ("kind", "sha256", "byte_count")}}
+    return {"resource": key, "kind": default_kind, **binding(raw)}
+
+
 def reference_name(resource, raw, *, prefix):
     """Preserve an original research payload as text, PDF or opaque binary.
 

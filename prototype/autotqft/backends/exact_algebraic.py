@@ -678,12 +678,18 @@ def decode(value: dict[str, Any], *, generator=None) -> sympy.Expr:
     validate_literal(value)
     if "rat" in value:
         return sympy.Rational(*value["rat"])
+    return _decode_indexed(value, functools.cache(canonical_exact_roots))
+
+
+def _decode_indexed(value, ordered_roots):
     polynomial = sympy.Poly(
         list(reversed(value["coeffs"])), _X, domain=sympy.ZZ)
-    roots = canonical_exact_roots(polynomial)
+    # Reuse only the ordering. Serialization must still recover the minimal
+    # polynomial and prove the selected root's index independently.
+    roots = ordered_roots(polynomial)
     index = value["root_index"]
     selected = roots[index - 1]
-    if serialize(selected) != value:
+    if _serialize(selected, field=None, ordered_roots=ordered_roots) != value:
         _reject("exact algebraic value is not canonically indexed")
     return selected
 
@@ -706,6 +712,7 @@ class LiteralDecoder:
         self.generator = deepcopy(generator)
         self.root = None
         self.values = {}
+        self._ordered_roots = functools.cache(canonical_exact_roots)
 
     def __call__(self, value):
         validate_literal(value, generator=self.generator)
@@ -717,11 +724,13 @@ class LiteralDecoder:
         if key not in self.values:
             if "coordinates" in value:
                 if self.root is None:
-                    self.root = decode(self.generator)
+                    self.root = _decode_indexed(self.generator, self._ordered_roots)
                 result = sympy.S.Zero
                 for pair in reversed(value["coordinates"]):
                     result = result * self.root + sympy.Rational(*pair)
                 self.values[key] = sympy.expand(result)
+            elif "coeffs" in value:
+                self.values[key] = _decode_indexed(value, self._ordered_roots)
             else:
                 self.values[key] = decode(value)
         return self.values[key]
@@ -779,6 +788,10 @@ def _cyclotomic_field_root_index(field, value, polynomial):
 
 def serialize(value: Any, *, field=None) -> dict[str, Any]:
     """Canonical exact literal, retaining supplied fixed-field coordinates."""
+    return _serialize(value, field=field, ordered_roots=canonical_exact_roots)
+
+
+def _serialize(value, *, field, ordered_roots):
     if field is not None:
         if isinstance(value, (bool, float, complex)) or (
                 isinstance(value, sympy.Basic) and value.has(sympy.Float)):
@@ -805,7 +818,7 @@ def serialize(value: Any, *, field=None) -> dict[str, Any]:
     except (NotImplementedError, sympy.PolynomialError, TypeError, ValueError) as exc:
         raise ProductExactAlgebraicOperationalUnavailable(
             "exact cyclotomic root ordering is unavailable") from exc
-    roots = canonical_exact_roots(polynomial) if match is None else []
+    roots = ordered_roots(polynomial) if match is None else []
     comparison_value = value.as_expr() if value.is_AlgebraicNumber else value
     try:
         # The exact irreducible minimal polynomial has distinct roots in

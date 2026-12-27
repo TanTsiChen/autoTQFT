@@ -96,6 +96,9 @@ class Session(lattice_research.ResearchRecords):
             self._store("inputs/" + name, inputs.selected(name))
         self._store("inputs/inputs.json", raw_manifest)
         self.manifest = manifest
+        from autotqft.realization.tqft_qualification import PredictionSources
+        self.inputs = {"inputs/" + e["name"]: e for e in manifest["files"]}
+        self.predictions = PredictionSources({k: e["kind"] for k, e in self.inputs.items()}, self.resources)
         # The index is an optional lookup, not a prerequisite to research.
         # Original task bytes are already bound; parse a catalogue only on use.
         self.catalogues = {'inputs/'+entry['name']: None
@@ -263,9 +266,7 @@ def describe(params, session):
     resource locator; read its selected JSON fields rather than expanding every
     historical material on each resource page.
     """
-    from autotqft.realization.lattice_task import read_research_feedback
-    from autotqft.realization.tqft_qualification import prediction_index
-    kinds = {"inputs/" + e["name"]: e["kind"] for e in session.manifest["files"]}
+    from autotqft.realization.lattice_task import read_research_feedback, resource_description
     resources = list(session.resources.items())
     feedback = read_research_feedback(session.resources)
     if feedback is not None:
@@ -278,9 +279,10 @@ def describe(params, session):
     end = min(len(resources), offset + params.get("count", 25))
     return {
         "role": "lattice_proposer", "coordinate": "lattice",
-        "tqft_predictions": prediction_index(kinds, session.resources),
-        "resources": [{"resource": key, "kind": kinds.get(key, "research_material" if key.startswith("research/") else "proposal_record"),
-                       **binding(raw)} for key, raw in resources[offset:end]],
+        "tqft_predictions": session.predictions.index(),
+        "resources": [resource_description(key, raw, session.inputs,
+                         "research_material" if key.startswith("research/") else "proposal_record")
+                      for key, raw in resources[offset:end]],
         "total_resources": len(resources), "offset": offset,
         "next_offset": end if end < len(resources) else None,
         "drafts": sorted(session.drafts),

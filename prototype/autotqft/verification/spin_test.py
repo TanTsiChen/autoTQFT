@@ -133,6 +133,19 @@ class NativeSpinTest(unittest.TestCase):
             self.assertEqual(result["requested_fermion"], fermion)
             self.assertEqual(result["data"]["fermion"], fermion)
             self.assertEqual(result["embedding"],embedding)
+            if result["data"]["fermion"] == "e12":
+                from contextlib import redirect_stdout
+                from io import StringIO
+                with patch.object(tqft, "qualify_spin", return_value=result) as native, \
+                        patch("autotqft.evidence.files.read_regular", return_value=json.dumps(
+                            {"fermion": fermion, "embedding": embedding}).encode()), redirect_stdout(StringIO()) as out:
+                    code = tqft.main([str(root/"parent"), "--spin-extension", str(root/"extension"),
+                                      "--spin-selection", "selection.json", "--numerical"])
+                self.assertEqual(code, 0)
+                self.assertEqual(native.call_args.kwargs["embedding"], embedding)
+                cli = json.loads(out.getvalue())
+                self.assertEqual(cli["extension_result_reference"], result["extension_result_reference"])
+                self.assertEqual(cli["requested_fermion"], fermion)
             self.assertNotEqual(result["retained_result_reference"],result["extension_result_reference"])
             self.assertEqual(before,{str(p.relative_to(root)):p.read_bytes() for p in root.rglob("*") if p.is_file()})
             self.assertTrue(any(e["phase"] == "SPIN_TORUS_MAPS" and e.get("state") == "RETURNED" for e in events),events)
@@ -140,6 +153,24 @@ class NativeSpinTest(unittest.TestCase):
                 self.assertTrue(any(e["phase"] == "SPIN_PUNCTURED_MAPS" and e.get("state") == "RETURNED" for e in events),events)
             # The derived report is ordinary JSON; no original source is rewritten.
             self.assertEqual(json.loads(json.dumps(result)),result)
+            view = tqft.numerical_predictions(result)
+            self.assertEqual(view["status"], "available", view.get("reason"))
+            self.assertEqual(view["fermion"], fermion)
+            self.assertEqual(view["maps"]["T"]["00"]["target_sector"], "01")
+            for s, sector in result["data"]["sectors"].items():
+                self.assertEqual(view["torus_ground_space"]["sectors"][s]["dimensions"], sector["dimensions"])
+                for op in ("S", "T"):
+                    for parity in ("even", "odd"):
+                        block = view["maps"][op][s][parity]
+                        self.assertEqual(block["status"], result["data"]["maps"][op][s][parity]["status"])
+                        if block["status"] == "PROVED":
+                            self.assertEqual(len(block["matrix"]["real"]), sector["dimensions"][parity])
+                        else:
+                            self.assertIsNone(block["matrix"])
+            with patch("autotqft.backends.exact_algebraic.LiteralDecoder.__call__",
+                       side_effect=AssertionError("No matrix conversion for a parity query")):
+                counts = tqft.numerical_predictions(result, field="torus_ground_space")
+                self.assertEqual(counts["torus_ground_space"], view["torus_ground_space"])
             return result["data"]
 
     def test_toric_extension_gives_four_even_lines_and_sector_changing_T(self):

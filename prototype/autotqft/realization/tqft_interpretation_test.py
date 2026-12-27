@@ -1067,16 +1067,27 @@ class GeneralInterpretationTest(unittest.TestCase):
         for name, subject in [('bosonic_modular', 'bosonic_unitary_modular'),
                               ('fermionic_anyon', 'fermionic_super_modular')]:
             other = 'fermionic_anyon' if name == 'bosonic_modular' else 'bosonic_modular'
-            data = {'normalized_S': [[1]], 'checks': {'S_unitarity': True}}
+            data = {'normalized_S': [[1]], 'checks': {'S_unitarity': True, 'positive_dimensions': True}}
             if name == 'fermionic_anyon':
-                data = {'reduced': {**data, 'twist_squares': [1]}}
+                data = {'labels':['1','f'], 'local_fermion':'f', 'spin_TQFT':'not_selected',
+                        'fermion_pairs':[['1','f']], 'reduced': {**data, 'twist_squares': [1],
+                            'representatives':['1'], 'vacuum_index':0}}
             else:
-                data['twists'] = [1]
+                data.update(labels=['1'], twists=[1], T_convention='diag(twists)',
+                            closed_surface_dimensions=[{'rat':[1,1]}, {'rat':[1,1]}])
+            data.update(unit='1', transparent_simple_objects=data['labels'])
             branch = {'status':'PROVED', 'unitary': True, 'subject':'given_braiding', 'data':data}
             report = {'status':'evaluated', 'scope':'fixed_NF_and_given_braiding',
+                      'unitarizable':{'value':True}, 'checks':{'ribbon':{'outcome':'PROVED'},
+                          'pseudo_unitary':True, 'transparent_simple_objects':data['labels'],
+                          'fermion_orbits':{'outcome':'PROVED'}},
                       'interpretations': {name:branch, other:{'status':'DISPROVED'},
                                           'state_sum':{'status':'PROVED','unitary':True}}}
             self.assertEqual(qualification.direct_interpretation(report)['type'], subject)
+            for key in ('checks', 'unitarizable'):
+                incomplete = deepcopy(report)
+                del incomplete[key]
+                self.assertEqual(qualification.direct_interpretation(incomplete)['status'], 'unresolved')
             for matrix in ([[1, 0]], [[1], [0]], [1], None):
                 candidate = deepcopy(report)
                 block = candidate['interpretations'][name]['data']

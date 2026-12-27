@@ -103,10 +103,19 @@ report includes total counts for all four torus sectors. Sectors 00, 01 and
 10 have even ground states. Use only the total for 11 unless a selected
 extension supplies the parity split. Never compare that total with a
 single-parity spectrum. Interpret each count in the topological limit.
+For a positive predicted count q inspect the ordered first q levels and
+the gap estimate to the next state in that space. To discriminate by
+different q values in a size series, check both at a common instance.
+An unavailable prefix or zero predicted count supplies no such test.
+For disk entropy, check the state-level γ estimates. A completed subtraction
+can have no usable states when their fermion parity is unresolved.
 
 Spin residues specify period one or one half; they are not twist phases.
 Use `congruence_mod_half` for the intrinsic fermionic charge and
 `congruence_mod_8` for a modular theory or selected extension.
+Compare claims on the same measurement at their stated precisions.
+For example, 14/5 modulo 8 already implies 3/10 modulo 1/2. Citing the
+observation or the prediction again supplies no independent evidence.
 An unavailable absolute lift remains unavailable even when the
 congruence matches. Conditional vacuum-disk TEE retains its entropy and geometry
 assumptions; it is not an arbitrary region entropy. Preserve operational

@@ -224,8 +224,8 @@ def read_task(root, *, role="lattice_proposer"):
         raise ValueError("A category input and research brief are required.")
     for name, kind in kinds.items():
         if kind == 'topological_qualification':
-            from autotqft.realization.tqft_qualification import check_qualification
-            check_qualification(files[name], json.loads(files['category.json']))
+            from autotqft.realization.tqft_qualification import read_bound_result
+            read_bound_result(files[name], json.loads(files['category.json']))
     research_policy(manifest, files)
     research_preference(manifest, files)
     return manifest, files, raw_manifest
@@ -284,20 +284,15 @@ def inherited_context(context, *, current=None):
     """
     if current is not None:
         category = json.loads(materials.data(context['category.json'][1]))
-        original_interpretations = {materials.data(raw) for kind, raw in context.values()
-                                    if kind == 'physical_interpretation'}
         for name, (kind, raw) in current.items():
             if kind not in STANDING_CONTEXT:
                 raise ValueError('Current context contains only standing lattice research inputs.')
             if kind == 'category' and (name != 'category.json' or
                     materials.data(raw) != materials.data(context['category.json'][1])):
                 raise ValueError('Current research context cannot change the candidate category.')
-            if kind == 'physical_interpretation' and materials.data(raw) not in original_interpretations:
-                from autotqft.realization.tqft_interpretation import check_supplied_interpretation
-                check_supplied_interpretation(materials.data(raw), category)
             if kind == 'topological_qualification':
-                from autotqft.realization.tqft_qualification import check_qualification
-                check_qualification(materials.data(raw), category)
+                from autotqft.realization.tqft_qualification import read_bound_result
+                read_bound_result(materials.data(raw), category)
     standing = {name for name, (kind, _) in context.items() if kind in STANDING_CONTEXT}
     if 'construction-context.json' in context:
         standing.add('construction-context.json')
@@ -418,6 +413,9 @@ def prepare_lattice_task(output, *, category_root, brief, interpretation=None,
     owning stage; snapshot integrity does not qualify that stage's science
     or assert that its original execution was target blind.
     """
+    resources = tuple(resources)
+    if any(kind == "topological_qualification" for _, kind, _ in resources):
+        raise ValueError("Computed TQFT results come from --qualify or an original --tqft-report, not supplied JSON.")
     if interpretation is not None and interpretation_profile is not None:
         raise ValueError("Select a supplied interpretation or an implemented profile, not both.")
     if type(qualify) is not bool or qualification_seconds is not None and not qualify:
@@ -435,7 +433,7 @@ def prepare_lattice_task(output, *, category_root, brief, interpretation=None,
     from autotqft.evidence.category_properties import PropertyRecord
     properties = (PropertyRecord.load(category_properties if isinstance(category_properties, bytes)
                   else Path(category_properties).read_bytes()) if category_properties is not None else None)
-    if qualify or spin_extension_root is not None:
+    if qualify or spin_extension_root is not None or interpretation_profile == GENERAL_PROFILE:
         from autotqft.evidence import tqft
         category, retained_bytes, checked = read_category_snapshot(category_root, properties=properties)
     else:
@@ -474,38 +472,43 @@ def prepare_lattice_task(output, *, category_root, brief, interpretation=None,
         print(json_text(event), file=sys.stderr, flush=True)
 
     qualified = None
-    if interpretation_profile is not None:
-        from autotqft.realization.tqft_interpretation import (
-            InterpretationUnavailable, interpret_category_input, interpret_task_qualification)
-        options = {}
-        if native_profile:
-            from autotqft.evidence.exact_json import loads_source_json
-            raw = None
-            if interpretation_witness is not None:
-                raw = (interpretation_witness if isinstance(interpretation_witness, bytes) else
-                       Path(interpretation_witness).read_bytes())
-            options = {"witness": loads_source_json(raw, allow_float=True) if raw is not None else None,
-                       "seconds": interpretation_seconds, "progress": progress}
-        if (qualify and interpretation_profile == GENERAL_PROFILE and interpretation_witness is None
-                and category['presentation_summary']['completeness'] == 'complete_N_F_R'
-                and interpretation_seconds == qualification_seconds and type(interpretation_seconds) is not bool):
-            qualified = tqft.qualify_checked(checked, properties=properties, seconds=qualification_seconds, progress=progress)
-            interpreted = interpret_task_qualification(category, qualified)
-        else:
-            interpreted = interpret_category_input(category, profile=interpretation_profile,
-                                                  properties=properties, **options)
+    if interpretation_profile == GENERAL_PROFILE:
+        from autotqft.evidence.exact_json import loads_source_json
+        from autotqft.realization.tqft_interpretation import InterpretationUnavailable
+        from autotqft.verification.tqft import direct_observables
+        gram = None
+        if interpretation_witness is not None:
+            raw = interpretation_witness if isinstance(interpretation_witness, bytes) else Path(interpretation_witness).read_bytes()
+            witness = loads_source_json(raw)
+            if (not isinstance(witness, dict) or set(witness) != {"complete_presentation_reference", "gram"} or
+                    witness["complete_presentation_reference"] != category["construction_context"]["subject"]):
+                raise ValueError("The Gram witness must name the selected complete presentation.")
+            gram = witness["gram"]
+        if (qualification_seconds is not None and interpretation_seconds is not None
+                and qualification_seconds != interpretation_seconds):
+            raise ValueError("One interpretation calculation uses one time allowance.")
+        seconds = interpretation_seconds if interpretation_seconds is not None else qualification_seconds
+        qualified = tqft.qualify_checked(checked, properties=properties, gram=gram,
+                                        seconds=seconds, progress=progress)
+        if qualified["physical"]["status"] != "interpreted" and not allow_uninterpreted:
+            raise InterpretationUnavailable(direct_observables(qualified))
+        qualify = True
+    elif interpretation_profile is not None:
+        from autotqft.realization.tqft_interpretation import InterpretationUnavailable, interpret_category_input
+        from autotqft.evidence.exact_json import loads_source_json
+        raw = None if interpretation_witness is None else (
+            interpretation_witness if isinstance(interpretation_witness, bytes) else Path(interpretation_witness).read_bytes())
+        options = ({"witness": loads_source_json(raw, allow_float=True) if raw is not None else None,
+                    "seconds": interpretation_seconds, "progress": progress} if native_profile else {})
+        interpreted = interpret_category_input(category, profile=interpretation_profile,
+                                               properties=properties, **options)
         if interpreted["status"] != "interpreted" and not allow_uninterpreted:
             raise InterpretationUnavailable(interpreted)
-        if native_profile and raw is not None and 'supplied_witness' not in interpreted:
-            # Nonresults must retain the supplied research input too; positive
-            # results already contain it in the producer's existing artifact.
+        if raw is not None and "supplied_witness" not in interpreted:
             selected.append(("interpretation-witness.json", "reference", raw))
-        selected.append(("interpretation.json", "physical_interpretation",
-                         json_text(interpreted).encode("utf-8")))
+        selected.append(("interpretation.json", "topological_qualification", json_text(interpreted).encode()))
     if interpretation is not None:
-        from autotqft.realization.tqft_interpretation import check_supplied_interpretation
         interpretation = interpretation if isinstance(interpretation, bytes) else Path(interpretation).read_bytes()
-        check_supplied_interpretation(interpretation, category)
         selected.append(("interpretation.json", "physical_interpretation", interpretation))
     if tqft_reports:
         from autotqft.realization.tqft_qualification import worker_report

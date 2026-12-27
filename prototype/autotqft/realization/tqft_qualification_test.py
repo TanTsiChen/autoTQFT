@@ -20,7 +20,7 @@ from autotqft.evidence import category_record as RECORD, tqft
 from autotqft.verification.category_test import c2, check
 from autotqft.verification.properties_test import semion
 from autotqft.realization import lattice_task, research_loop, study_handoff
-from autotqft.realization.tqft_qualification import check_qualification, select_branch
+from autotqft.realization.tqft_qualification import read_bound_result, select_branch
 from autotqft.realization.comparison_program import finite_quantity_comparison, selected_quantity_comparison
 from autotqft.realization.research_question import validate_research
 from autotqft.dshworker import Worker, WorkerRefused
@@ -58,11 +58,12 @@ class SuppliedInterpretationCompatibilityTest(unittest.TestCase):
             'limitations': 'No physical realization claim.', 'next_questions': 'None for this interface control.'})
         numerical.checkpoint()
 
-    def comparison(self, prediction, resources=()):
+    def comparison(self, prediction, resources=(), *, note=False):
         root = Path(tempfile.mkdtemp(dir=self.root))
         raw = json.dumps(prediction).encode()
         lattice_task.prepare_lattice_task(root/'task', category_root=self.category, brief=self.brief,
-                                         interpretation=raw, resources=resources)
+                                         interpretation=raw if note else None,
+                                         resources=resources if note else [*resources, ('hypothesis.json', 'reference', raw)])
         author = Worker(root/'proposal', 'lattice-proposal', root/'task')
         self.addCleanup(author.close)
         if resources:
@@ -72,8 +73,13 @@ class SuppliedInterpretationCompatibilityTest(unittest.TestCase):
         author.dispatch('lattice-proposal.propose', {'model': 'model.json', 'source': 'source.md',
                                                   'assembly_notes': ['No topological realization claim.']})
         author.checkpoint()
-        study_handoff.prepare_comparison_task(root/'cmp-input', proposal_run=root/'proposal', revision='r0001',
+        study_handoff.prepare_comparison_task(root/'base-comparison', proposal_run=root/'proposal', revision='r0001',
             category_root=self.category, numerical_run=self.root/'numerical')
+        manifest, inputs, _ = lattice_task.read_task(root/'base-comparison', role='target_comparison')
+        files = {e['name']: (e['kind'], inputs.selected(e['name'])) for e in manifest['files']}
+        if not note:
+            files['hypothesis.json'] = ('reference', raw)
+        lattice_task.freeze_task(root/'cmp-input', role='target_comparison', files=files)
         worker = Worker(root/'comparison', 'target-comparison', comparison_task=root/'cmp-input')
         self.addCleanup(worker.close)
         if resources:
@@ -81,20 +87,20 @@ class SuppliedInterpretationCompatibilityTest(unittest.TestCase):
         session = worker.comparison_session
         observation = 'inputs/'+session.index['numerical_resources']['runs/p0001/prefixes.json']['name']
         request = {'quantity': 'closed_surface_dimension', 'observation': observation,
-                   'prediction': 'inputs/interpretation.json'}
-        self.assertEqual(bytes(session.resources['inputs/interpretation.json']), raw)
+                   'prediction': 'inputs/interpretation.json' if note else 'inputs/hypothesis.json'}
+        self.assertEqual(bytes(session.resources[request['prediction']]), raw)
         return worker, request, raw
 
     def check_interpretation_resources(self, worker, program):
         response = worker.dispatch(program + '.describe', {})
-        self.assertIn('inputs/general.json', response['tqft_predictions'])
+        self.assertEqual(response['tqft_predictions'], {})
         response['tqft_predictions'].clear()
         with patch('autotqft.realization.tqft_qualification.loads_source_json',
                    side_effect=AssertionError('reparsed a bound input while paging')):
             for page in range(3):
                 params = {'offset': page, 'count': 1} if program == 'lattice-proposal' else {}
                 repeated = worker.dispatch(program + '.describe', params)
-                self.assertIn('inputs/general.json', repeated['tqft_predictions'])
+                self.assertEqual(repeated['tqft_predictions'], {})
         response = repeated
         for name in ('unbound', 'wrong-category', 'no-checks', 'assertion', 'malformed'):
             key = 'inputs/' + name + '.json'
@@ -121,46 +127,50 @@ class SuppliedInterpretationCompatibilityTest(unittest.TestCase):
             resource('wrong-category', {**report, **note, 'retained_result_reference': {}}),
             resource('no-checks', {**report, **note, 'checks': {}}),
             resource('assertion', {**report, **note, 'checks': {'ribbon': {'outcome': 'PROVED'}}}),
-            resource('malformed', {**report, 'status': []})])
+            resource('malformed', {**report, 'status': []})], note=True)
         for name in ('no-checks', 'assertion', 'wrong-category', 'malformed', 'unbound'):
             with self.subTest(note=name), self.assertRaises(WorkerRefused):
                 worker.dispatch('target-comparison.compare_quantity',
                                 {**request, 'prediction': 'inputs/' + name + '.json'})
         self.assertEqual(worker.comparison_session.ledger['quantity_comparisons'], [])
 
-    def test_general_task_shares_only_identical_qualification_requests(self):
+
+    def test_general_task_records_one_calculation_and_one_result(self):
         from autotqft.verification import qualification
         from autotqft.verification.tqft import GENERAL_PROFILE
         from autotqft.verification.properties_test import identity_gram
         witness = json.dumps({'complete_presentation_reference': self.prediction['complete_presentation_reference'],
                               'gram': identity_gram(semion())}).encode()
-        for options, count in (({}, 1), ({'interpretation_seconds': 2, 'qualification_seconds': 2}, 1),
-                               ({'interpretation_seconds': 2, 'qualification_seconds': 3}, 2),
-                               ({'interpretation_witness': witness}, 2)):
+        for options in ({}, {'interpretation_seconds': 2, 'qualification_seconds': 2},
+                        {'interpretation_witness': witness}):
             task = Path(tempfile.mkdtemp(dir=self.root))/'task'
             with self.subTest(options=options), patch.object(qualification.julia_process,
                     'configured_julia_command', side_effect=TimeoutError('expired')) as launch:
                 lattice_task.prepare_lattice_task(task, category_root=self.category, brief=self.brief,
                     interpretation_profile=GENERAL_PROFILE, qualify=True, allow_uninterpreted=True, **options)
-                self.assertEqual(launch.call_count, count)
+                self.assertEqual(launch.call_count, 1)
                 _, files, _ = lattice_task.read_task(task)
-                for name in ('qualification.json', 'interpretation.json'):
-                    report = json.loads(files[name])
-                    self.assertEqual(report['status'], 'unresolved')
-                    self.assertIn('timed out', report['reason'])
-                self.assertNotIn('supplied_gram', json.loads(files['qualification.json']))
+                self.assertNotIn('interpretation.json', files)
+                report = json.loads(files['qualification.json'])
+                self.assertEqual(report['physical']['status'], 'unresolved')
+                self.assertIn('timed out', report['reason'])
+                self.assertEqual('supplied_gram' in report, 'interpretation_witness' in options)
+        with self.assertRaisesRegex(ValueError, 'one time allowance'):
+            lattice_task.prepare_lattice_task(self.root/'conflict-task', category_root=self.category, brief=self.brief,
+                interpretation_profile=GENERAL_PROFILE, qualify=True, interpretation_seconds=2,
+                qualification_seconds=3)
 
-    def test_public_supplied_scope_metadata_remains_an_ordinary_interpretation(self):
-        with patch.object(tqft, 'qualify', side_effect=AssertionError('No optional qualification requested')):
+
+    def test_supplied_reports_are_readable_notes_not_computed_predictions(self):
+        with patch.object(tqft, 'qualify', side_effect=AssertionError('No computation requested')):
             for scope in self.scopes:
                 with self.subTest(scope=scope):
                     prediction = {**deepcopy(self.prediction), 'scope': scope}
-                    worker, request, raw = self.comparison(prediction)
-                    answer = worker.dispatch('target-comparison.compare_quantity', request)
-                    result = json.loads(worker.comparison_session.resources[answer['resource']])
-                    self.assertEqual((result['status'], result['predicted_dimension']), ('compared', 2))
-                    self.assertNotIn('qualification_selection', result)
+                    worker, request, raw = self.comparison(prediction, note=True)
                     self.assertEqual(bytes(worker.comparison_session.resources[request['prediction']]), raw)
+                    self.assertEqual(worker.dispatch('target-comparison.describe', {})['tqft_predictions'], {})
+                    with self.assertRaises(WorkerRefused):
+                        worker.dispatch('target-comparison.compare_quantity', request)
 
     def test_parity_selection_does_not_extend_the_observed_spectrum(self):
         # Conditional input for this transport test. Only four levels were returned.
@@ -265,6 +275,29 @@ class SuppliedInterpretationCompatibilityTest(unittest.TestCase):
 
 
 class ComparisonArithmeticTest(unittest.TestCase):
+    def test_measurement_and_analysis_select_observables_not_metadata(self):
+        from autotqft.realization.comparison_program import _selected_observation
+        matrix = {'real': [[1.]], 'imag': [[0.]]}
+        candidate = {'status': 'computed_conditional', 'vacuum_column': 0, 'S': matrix}
+        measured = {'status': 'computed', 'request': {'kind': 'mapping_class'},
+                    'result': {'status': 'conditional_candidates', 'candidates': [candidate]}}
+        analysis = {'modular_interpretations': [
+            {'source_status': 'computed_conditional', 'S': matrix,
+             'vacuum_column': 0, 'measurement': {'byte_count': 100}}]}
+        for document, resource, path in (
+                (measured, 'measurements/m0001.json', ['result', 'candidates', 0, 'S']),
+                (analysis, 'analysis.json', ['modular_interpretations', 0, 'S'])):
+            request = {'quantity': 'fermion_orbit_data', 'observation_paths': {'s': path}}
+            self.assertEqual(_selected_observation(document, request, resource), {'s': matrix})
+            for bad in (path[:-1] + ['vacuum_column'], path[:-1] + ['measurement', 'byte_count'], path):
+                with self.assertRaises(ValueError):
+                    _selected_observation(document, {'quantity': 'chiral_central_charge',
+                                                     'observation_path': bad}, resource)
+        measured['result']['candidates'][0]['status'] = 'finite_decomposition_only'
+        with self.assertRaises(ValueError):
+            _selected_observation(measured, {'quantity': 'fermion_orbit_data',
+                'observation_paths': {'s': ['result', 'candidates', 0, 'S']}}, 'measurements/m0001.json')
+
     def test_extracted_observation_must_come_from_the_computed_result(self):
         from autotqft.realization.comparison_program import _selected_observation
         document = {'status': 'computed', 'request': {'q': 4},
@@ -312,10 +345,24 @@ class PredictionViewAssessmentTest(unittest.TestCase):
             ('inputs/interpretation.json', 'inputs/alternative.json'), values)]
         resources = {key: json.dumps(value).encode() for key, value in zip(keys, values)}
         resources.update(originals)
+        # Explicit subjects for these arithmetic controls. Filenames and
+        # comparison summaries must never choose the target category.
+        subject = {'retained_result_reference': {'control': 'target'},
+                   'complete_presentation_reference': {'control': 'target-presentation'}}
+        resources['inputs/category.json'] = json.dumps({
+            'retained_result_reference': subject['retained_result_reference'],
+            'construction_context': {'subject': subject['complete_presentation_reference']}}).encode()
+        for name in ('inputs/interpretation.json', 'inputs/alternative.json'):
+            prediction = json.loads(resources.get(name, b'{}'))
+            prediction.update(subject if name.endswith('/interpretation.json') else {
+                'retained_result_reference': {'control': 'alternative'},
+                'complete_presentation_reference': {'control': 'alternative-presentation'}})
+            resources[name] = json.dumps(prediction).encode()
         session = SimpleNamespace(index={'numerical_resources': {}, 'numerical': {}},
-            resources=resources, kinds={'one-measurement':'numerical_evidence', 'other-measurement':'numerical_evidence',
+            resources=resources, kinds={'inputs/category.json': 'category',
+                                        'one-measurement':'numerical_evidence', 'other-measurement':'numerical_evidence',
                                         'copied':'numerical_evidence', 'repeated-theory':'reference',
-                                        'inputs/interpretation.json': 'physical_interpretation',
+                                        'inputs/interpretation.json': 'topological_qualification',
                                         'inputs/alternative.json': 'reference'},
             ledger={'quantity_comparisons': [{'resource': key} for key in keys]})
         args = comparison_args()
@@ -555,6 +602,28 @@ class PredictionViewAssessmentTest(unittest.TestCase):
                         with self.assertRaisesRegex(ValueError, 'Equal measured coarse'):
                             self.assess_pair([good[1], bad], originals, retained=retained)
 
+    def test_historical_prefix_eligibility_comes_from_bound_spectrum(self):
+        from autotqft.realization.comparison_program import _dimension_evidence
+        spectrum = {'prefixes': [{'q': 2, 'gap_assessment': {
+            'spectral_prefix_supported': True, 'gap_interval_estimate': [3., 3.]}}]}
+        raw = json.dumps(spectrum).encode()
+        ref = {'resource': 'runs/p0001/prefixes.json', **lattice_task.binding(raw)}
+        historical = {'quantity': 'closed_surface_dimension', 'predicted_dimension': 2,
+            'observation': {'resource': 'inputs/prefixes.json', **lattice_task.binding(raw)},
+            'data_dependencies': {'prefixes': ref},
+            'hypothesis_analysis': {'q': 2, 'status': 'finite_spectral_estimates_available',
+                                    'gap_interval_estimate': [3., 3.]}}
+        resources = {'inputs/prefixes.json': raw}
+        self.assertEqual(_dimension_evidence(historical, resources), {None: 2})
+        self.assertEqual(_dimension_evidence(historical, {}), {})
+        parity = {**historical, 'spin_surface': {'sector': '00', 'parity': 'even'}}
+        self.assertEqual(_dimension_evidence(parity, resources), {})
+        spectrum['prefixes'][0]['gap_assessment']['spectral_prefix_supported'] = False
+        changed = json.dumps(spectrum).encode()
+        historical['observation'].update(lattice_task.binding(changed))
+        historical['data_dependencies']['prefixes'].update(lattice_task.binding(changed))
+        self.assertEqual(_dimension_evidence(historical, {'inputs/prefixes.json': changed}), {})
+
     def test_disk_entropy_needs_a_common_measured_state(self):
         def compare(total, state):
             prediction = {'status': 'interpreted', 'derived_data': {'topological_entanglement_entropy':
@@ -621,6 +690,8 @@ class PredictionViewAssessmentTest(unittest.TestCase):
                    'inputs/alternative.json': 'reference'},
             ledger={'quantity_comparisons': [{'resource': key} for key in keys]})
         session.resources['inputs/alternative.json'] = b'{}'
+        from autotqft.realization.study_handoff_test import bind_comparison_control
+        bind_comparison_control(session)
         args = comparison_args()
         args['comparisons'][0]['relation'] = 'compatible'
         args['comparisons'].append({**deepcopy(args['comparisons'][0]), 'relation': 'tension',
@@ -762,13 +833,13 @@ class AgentQualificationTest(unittest.TestCase):
                 raw = bytes(files['spin.json'])
                 saved.add(raw)
                 category = json.loads(files['category.json'])
-                report = check_qualification(raw, category)
+                report = read_bound_result(raw, category)
                 self.assertEqual(report['status'], 'unresolved')
                 self.assertEqual(tqft.report_index(report)['spin_torus']['fermion'], label)
         self.assertEqual(len(saved), 3)
         conflict = dict(report, status='evaluated', data={'fermion': 'e1'})
         with self.assertRaisesRegex(ValueError, 'fermion'):
-            check_qualification(json.dumps(conflict).encode(), category)
+            tqft.report_index(conflict)
 
     def test_numerical_paging_rechecks_the_source_and_reuses_only_successful_views(self):
         from autotqft.verification import qualification
@@ -1033,13 +1104,14 @@ class QualificationReceivingTest(unittest.TestCase):
                     raise AssertionError(proof.checks)
                 RECORD.retain(proof, destination/RECORD.FILE)
             cls.originals[name] = {p.name: p.read_bytes() for p in category.iterdir() if p.is_file()}
-            report = tqft.qualify_spin(category, extension_root, fermion=fermion,
-                embedding={label: label for label in labels}, seconds=180)
-            if report['status'] != 'evaluated':
-                raise AssertionError(report)
+            selection = cls.root/(name+'-selection.json')
+            selection.write_text(json.dumps({'fermion': fermion, 'embedding': {label: label for label in labels}}))
             task = cls.root/(name+'-task')
             lattice_task.prepare_lattice_task(task, category_root=category, brief=cls.brief,
-                resources=[('spin.json', 'topological_qualification', json.dumps(report).encode())])
+                spin_extension_root=extension_root, spin_selection=selection, spin_seconds=180)
+            report = json.loads(lattice_task.read_task(task)[1]['spin.json'])
+            if report['status'] != 'evaluated':
+                raise AssertionError(report)
             cls.tasks[name], cls.spin_reports[name] = task, report
 
     def test_bulk_predictions_match_independent_modular_and_entropy_formulas(self):
@@ -1078,117 +1150,51 @@ class QualificationReceivingTest(unittest.TestCase):
                         if sector != '11':
                             expected.update(even=len(S), odd=0)
                         self.assertEqual(row['dimensions'], expected)
-                    invalid = deepcopy(direct)
-                    invalid['derived_data']['torus_ground_space']['sectors']['11']['dimensions'].update(
-                        even=len(S), odd=0)
-                    self.assertEqual(tqft.numerical_predictions(invalid)['status'], 'unavailable')
                 else:
                     for example in view['closed_surface_ground_space']['examples']:
                         self.assertEqual(example['dimension'], len(S)**example['genus'])
 
-    def test_explicit_branch_cannot_override_a_missing_physical_premise(self):
-        model = {'instance': {'shape': [2, 2], 'periodic': [True, True]}}
-        for name, branch in [('bosonic', 'bosonic_modular'), ('fermionic', 'fermionic_anyon')]:
-            for defect in ('metric', 'modular', 'nonunique'):
-                report = deepcopy(self.reports[name])
-                data = report['interpretations'][branch]['data']
-                if defect == 'metric':
-                    report['unitarizable']['value'] = False
-                elif defect == 'modular':
-                    data.get('reduced', data)['checks']['S_unitarity'] = False
-                else:
-                    for key in ('bosonic_modular', 'fermionic_anyon'):
-                        report['interpretations'][key]['status'] = 'PROVED'
-                self.assertNotEqual(tqft.numerical_predictions(report)['status'], 'available')
-                result = finite_quantity_comparison('tee_gamma', report, 0., model, qualification_branch=branch)
-                self.assertEqual(result['status'], 'prediction_unavailable')
 
-    def test_positive_given_braiding_cannot_be_rebound_to_a_fusion_only_input(self):
-        from autotqft.realization.tqft_interpretation import interpret_task_qualification
+    def test_notes_cannot_replace_the_computation_or_select_its_input(self):
         from autotqft.realization.tqft_qualification import PredictionSources
-        category = json.loads(lattice_task.read_task(self.tasks['bosonic'])[1]['category.json'])
         fusion = lattice_task.read_task(self.tasks['fusion'])[1]['category.json']
-        claim = interpret_task_qualification(category, self.reports['bosonic'])
-        rebound = deepcopy(self.reports['bosonic'])
+        claim = deepcopy(self.reports['bosonic'])
         for field in ('retained_result_reference', 'complete_presentation_reference'):
             claim[field] = self.reports['fusion'][field]
-            rebound[field] = claim[field]
-        with self.assertRaisesRegex(ValueError, 'complete N/F/R'):
-            interpret_task_qualification(json.loads(fusion), rebound)
         raw = json.dumps(claim).encode()
-        with self.assertRaisesRegex(ValueError, 'complete N/F/R'):
-            lattice_task.prepare_lattice_task(self.output('nf'), category_root=self.root/'fusion-category',
-                                             brief=self.brief, interpretation=raw)
+        task = self.output('nf-note')
+        lattice_task.prepare_lattice_task(task, category_root=self.root/'fusion-category',
+                                         brief=self.brief, interpretation=raw)
         sources = PredictionSources({'category': 'category', 'note': 'physical_interpretation'},
                                     {'category': fusion, 'note': raw})
         self.assertEqual(sources.index(), {})
-        with self.assertRaisesRegex(ValueError, 'complete N/F/R'):
+        with self.assertRaisesRegex(ValueError, 'computed TQFT'):
             sources.read('note')
-        references = PredictionSources({'category': 'category', 'alternative': 'reference'},
-                                       {'category': fusion, 'alternative': raw})
-        with self.assertRaisesRegex(ValueError, 'complete N/F/R'):
-            references.read('alternative')
+        with self.assertRaisesRegex(ValueError, 'not supplied JSON'):
+            lattice_task.prepare_lattice_task(self.output('forged-result'),
+                category_root=self.root/'fusion-category', brief=self.brief,
+                resources=[('claim.json', 'topological_qualification', raw)])
+        self.assertEqual(self.reports['fusion']['physical']['status'], 'unsupported')
         self.assertEqual(sources.resources['note'], raw)
-        unsupported = json.dumps({**claim, 'status': 'unsupported', 'derived_data': None}).encode()
-        self.assertEqual(PredictionSources(sources.kinds, {'category': fusion, 'note': unsupported})
-                         .read('note')['status'], 'unsupported')
 
-    def test_orbit_data_survive_an_unproved_or_inconsistent_charge(self):
-        from autotqft.realization.tqft_interpretation import interpret_task_qualification
+    def test_results_are_read_without_repeating_the_mathematical_decision(self):
         from autotqft.realization.tqft_qualification import PredictionSources
-        correspondence = {'meaning': 'congruence_mod_half', 'orientation': 'forward',
-                          'physical_interpretation': 'Exact congruence control.'}
-        field = 'chiral_central_charge_mod_half'
-        for name in ('abelian', 'fermionic'):
-            original = self.reports[name]
-            raw = lattice_task.read_task(self.tasks[name])[1]['category.json']
-            category = json.loads(raw)
-            for outcome in (None, 'UNRESOLVED', 'PROVED'):
-                with self.subTest(name=name, outcome=outcome):
-                    report = deepcopy(original)
-                    data = report['interpretations']['fermionic_anyon']['data']
-                    checks = data['reduced']['checks']
-                    if outcome is None:
-                        del checks['central_charge']
-                    else:
-                        checks['central_charge']['outcome'] = outcome
-                    # Even a PROVED phase cannot certify a different residue.
-                    data[field] = {'rat': [1, 4]}
-                    direct = interpret_task_qualification(category, report)
-                    self.assertNotIn(field, direct['derived_data'])
-                    direct['derived_data'][field] = data[field]
-                    sources = PredictionSources(
-                        {'category': 'category', 'direct': 'physical_interpretation', 'raw': 'topological_qualification'},
-                        {'category': raw, 'direct': json.dumps(direct).encode(), 'raw': json.dumps(report).encode()})
-                    index = sources.index()
-                    for view in (index['direct'], index['raw']['direct']):
-                        self.assertIn('S', view['observables'])
-                        self.assertNotIn('chiral_central_charge', view['observables'])
-                    self.assertNotIn(field, sources.read('direct')['derived_data'])
-                    for prediction, branch in ((report, 'fermionic_anyon'), (direct, None)):
-                        numeric = tqft.numerical_predictions(prediction)
-                        self.assertIn('topological_T_squared', numeric)
-                        self.assertNotIn(field, numeric)
-                        self.assertEqual(tqft.numerical_predictions(prediction, field=field)['status'], 'unavailable')
-                        comparison = selected_quantity_comparison('chiral_central_charge', prediction, .25,
-                            qualification_branch=branch, correspondence=correspondence)
-                        self.assertEqual(comparison['status'], 'prediction_unavailable')
-                    self.assertEqual(data[field], {'rat': [1, 4]})
+        from autotqft.verification import qualification
+        for name in ('bosonic', 'abelian', 'fermionic', 'thirds', 'thirds_mirror', 'nonunitary'):
+            with self.subTest(theory=name):
+                manifest, files, _ = lattice_task.read_task(self.tasks[name])
+                sources = PredictionSources({e['name']: e['kind'] for e in manifest['files']}, files)
+                with patch.object(qualification, 'physical_decision', side_effect=AssertionError('reclassified a result')):
+                    read = sources.read('qualification.json')
+                    self.assertEqual(read, self.reports[name])
+                    self.assertEqual(sources.index()['qualification.json']['direct'], read['physical'])
+                    preview = tqft.numerical_predictions(read)
+                    self.assertEqual(preview['status'], 'inapplicable' if name == 'nonunitary' else 'available')
+                self.assertIn('unitarizable', read)
+        for report in self.spin_reports.values():
+            self.assertTrue(report['extension_unitarizable']['value'])
+            self.assertEqual(tqft.numerical_predictions(report)['status'], 'available')
 
-    def test_spin_extension_verdict_agrees_with_the_selected_sector_report(self):
-        for name, report in self.spin_reports.items():
-            category = json.loads(lattice_task.read_task(self.tasks[name])[1]['category.json'])
-            changed = {**report, 'extension_unitarizable': {'value': False, 'reason': 'contrary control'},
-                       'extension_modular_status': 'PROVED'}
-            with self.assertRaisesRegex(ValueError, 'unitary modular extension'):
-                check_qualification(json.dumps(changed).encode(), category)
-            with self.assertRaisesRegex(ValueError, 'unitary modular extension'):
-                select_branch(changed, 'spin_torus')
-            self.assertEqual(tqft.numerical_predictions(changed)['status'], 'unavailable')
-            if 'extension_checks' in report:
-                partial = {**report, 'extension_checks': {}}
-                with self.assertRaisesRegex(ValueError, 'unitary modular extension'):
-                    select_branch(partial, 'spin_torus')
 
     def output(self, name):
         return self.root/(self._testMethodName+'-'+name)
@@ -1247,8 +1253,8 @@ class QualificationReceivingTest(unittest.TestCase):
         model = {'instance': {'shape': [2, 2], 'periodic': [True, True]}}
         observation = {'prefixes': [], 'candidate_q': []}
         report = self.reports['bosonic']
-        with self.assertRaisesRegex(ValueError, 'branch explicitly'):
-            finite_quantity_comparison('closed_surface_dimension', report, observation, model)
+        automatic = finite_quantity_comparison('closed_surface_dimension', report, observation, model)
+        self.assertEqual(automatic['predicted_dimension'], 2)
         result = finite_quantity_comparison('closed_surface_dimension', report, observation, model,
                                              qualification_branch='bosonic_modular')
         self.assertEqual(result['predicted_dimension'], 2)
@@ -1339,10 +1345,8 @@ class QualificationReceivingTest(unittest.TestCase):
         observation = 'inputs/'+session.index['numerical_resources'][run['prefixes']['resource']]['name']
         request = {'quantity': 'closed_surface_dimension', 'prediction': 'inputs/qualification.json',
                    'observation': observation, 'qualification_branch': 'bosonic_modular'}
-        with self.assertRaisesRegex(WorkerRefused, 'branch explicitly'):
-            comparison.dispatch('target-comparison.compare_quantity',
-                                {key: value for key, value in request.items() if key != 'qualification_branch'})
-        answer = comparison.dispatch('target-comparison.compare_quantity', request)
+        answer = comparison.dispatch('target-comparison.compare_quantity',
+            {key: value for key, value in request.items() if key != 'qualification_branch'})
         record = json.loads(session.resources[answer['resource']])
         self.assertEqual(record['predicted_dimension'], 2)
         self.assertEqual(record['qualification_selection']['subject'], 'given_braiding')
@@ -1416,21 +1420,31 @@ class QualificationReceivingTest(unittest.TestCase):
         self.assertEqual(result['status'], 'feedback_ready', result)
         self.assertEqual(observed, ['numerical', 'comparison', 'feedback'])
 
-    def test_binding_subject_metric_and_exact_data_must_survive(self):
+
+    def test_binding_and_original_result_bytes_must_survive(self):
         _, files, _ = lattice_task.read_task(self.tasks['bosonic'])
         category = json.loads(files['category.json'])
         report = self.reports['bosonic']
         for field in ['retained_result_reference', 'complete_presentation_reference']:
             changed = deepcopy(report); changed[field] = {}
             with self.assertRaises(ValueError):
-                check_qualification(json.dumps(changed).encode(), category)
-        for change in ['subject', 'metric', 'float']:
-            changed = deepcopy(report)
-            if change == 'subject': changed['interpretations']['bosonic_modular']['subject'] = 'Drinfeld_center_of_input'
-            elif change == 'metric': changed['metric_property_reference'] = {'sha256': 'wrong'}
-            else: changed['interpretations']['bosonic_modular']['data']['quantum_dimensions'][0] = 1.0
+                read_bound_result(json.dumps(changed).encode(), category)
+        # Any modification is rejected by the existing original-resource binding,
+        # regardless of whether it changes metadata, an exact coefficient or a decision.
+        task = self.output('byte-integrity')
+        manifest = lattice_task.freeze_task(task, role='lattice_proposer',
+            files={key: (next(e['kind'] for e in lattice_task.read_task(self.tasks['bosonic'])[0]['files']
+                             if e['name'] == key), files[key]) for key in ('category.json', 'brief.md', 'qualification.json')})
+        from autotqft.lattice.materials_test import fixture_file
+        path = fixture_file(task/'qualification.json')
+        original = path.read_bytes()
+        for field in ('unitarizable', 'checks', 'physical'):
+            changed = deepcopy(report); changed[field] = {}
+            path.write_bytes(json.dumps(changed).encode())
             with self.assertRaises(ValueError):
-                check_qualification(json.dumps(changed).encode(), category)
+                lattice_task.read_task(task)
+            path.write_bytes(original)
+        self.assertEqual(lattice_task.read_task(task)[1]['qualification.json'], original)
 
     def test_nonpointed_orbit_data_and_spin_residues_use_original_coordinates(self):
         import math
@@ -1514,15 +1528,6 @@ class QualificationReceivingTest(unittest.TestCase):
         self.assertEqual(preview['status'], 'available')
         self.assertIsNone(preview['maps']['S']['11']['odd']['matrix'])
         self.assertEqual(preview['torus_ground_space']['sectors']['11']['dimensions']['odd'], 2)
-        for part in ('counts', 'target', 'matrix'):
-            malformed = deepcopy(changed)
-            if part == 'counts':
-                malformed['data']['sectors']['11']['dimensions']['odd'] = 0
-            elif part == 'target':
-                malformed['data']['maps']['T']['00']['target_sector'] = '00'
-            else:
-                malformed['data']['maps']['S']['11']['odd']['matrix'] = []
-            self.assertEqual(tqft.numerical_predictions(malformed)['status'], 'unavailable')
         self.assertEqual(select_branch(changed, 'spin_torus')['status'], changed['status'])
         result = selected_quantity_comparison('spin_mapping_class', changed, s,
             qualification_branch='spin_torus', correspondence=correspondence)
@@ -1570,10 +1575,10 @@ class QualificationReceivingTest(unittest.TestCase):
         name = 'spin_nonabelian'
         _, files, _ = lattice_task.read_task(self.tasks[name])
         category, report = json.loads(files['category.json']), self.spin_reports[name]
-        for field in ['retained_result_reference', 'extension_result_reference', 'embedding']:
+        for field in ['retained_result_reference', 'complete_presentation_reference']:
             changed = deepcopy(report); changed[field] = {}
             with self.subTest(field=field), self.assertRaises(ValueError):
-                check_qualification(json.dumps(changed).encode(), category)
+                read_bound_result(json.dumps(changed).encode(), category)
         run = self.output('spin-research')
         worker = Worker(run, 'lattice-proposal', self.tasks[name]); self.addCleanup(worker.close)
         worker.dispatch('lattice-proposal.decide', {'action': 'research', 'reason': 'A physical bridge remains unresolved.',

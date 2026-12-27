@@ -17,7 +17,7 @@ def selected_fermion(report):
 
 def report_index(report):
     """Small navigation view of a derived report. Keep each subject and decision separate."""
-    from autotqft.verification.qualification import check_spin_report, direct_selection, observable_index
+    from autotqft.verification.qualification import direct_selection, observable_index
 
     view = {key: report[key] for key in ("scope", "status", "reason") if key in report}
     if report["scope"] == "selected_spin_torus":
@@ -31,7 +31,6 @@ def report_index(report):
                                   if isinstance(sector, dict) and "dimensions" in sector}
                                  if isinstance(sectors, dict) else {}}
         if report.get("status") == "evaluated" and data:
-            check_spin_report(report, report["embedding"].values() if "embedding" in report else None)
             view["spin_torus"]["observables"] = observable_index(data, ["data"], basis="spin_sectors")
         for key in ("extension_unitarizable", "extension_modular_status", "extension_metric"):
             if key in report:
@@ -60,9 +59,8 @@ def report_index(report):
 def _spin_fields(report, matrix, entropy_prediction, scalar):
     """Render maps between named spin sectors. Keep even and odd proofs independent."""
     from copy import deepcopy
-    from autotqft.verification.qualification import check_spin_report, ribbon_s_convention
+    from autotqft.verification.qualification import ribbon_s_convention
     data = report["data"]
-    check_spin_report(report, report["embedding"].values() if "embedding" in report else None)
     fermion = selected_fermion(report)
 
     def torus():
@@ -110,7 +108,6 @@ def numerical_predictions(report, *, field=None):
     from sympy import log
     from autotqft.backends import exact_algebraic
     from autotqft.verification.tqft import GENERAL_PROFILE, direct_observables
-    from autotqft.verification.qualification import check_direct_predictions
 
     view = {"view": "numerical", "floating_point_certified": False}
     spin = report.get("scope") == "selected_spin_torus"
@@ -124,11 +121,6 @@ def numerical_predictions(report, *, field=None):
             report, include_twist_matrix=field in (None, "topological_T", "topological_T_squared"))
         if direct["status"] != "interpreted":
             return {**view, **{k: direct[k] for k in ("status", "reason", "mathematical_assessment") if k in direct}}
-        if direct is report:
-            try:
-                direct = {**direct, "derived_data": check_direct_predictions(direct)}
-            except ValueError as error:
-                return {**view, "status": "unavailable", "reason": str(error)}
         scope, data = direct["physical_scope"], direct["derived_data"]
     decode = exact_algebraic.LiteralDecoder()
 
@@ -244,7 +236,8 @@ def qualify(retained_root, *, properties=None, gram=None, seconds=None, progress
     """Read the original complete proof once, then qualify its mathematical data.
 
 This returns a derived report, not a new category, scientific DB admission or
-proof of lattice realization. Interpretation selection belongs to its consumer.
+proof of lattice realization. The producer records its direct physical decision;
+consumers can explicitly inspect other mathematical branches.
 An optional original PropertyRecord can supply its already checked metric on
 this exact presentation. Its selected twists are not selected by this operation.
 """

@@ -34,11 +34,14 @@ the measured states; a compact measurement does not imply qualified ground state
 You are target aware. Keep numerical facts and original interpretations unchanged;
 your output is a separate interpretation of the same data, not independent
 confirmation. A valid braided presentation alone does not qualify every
-physical TQFT assumption. State unitary/ribbon, geometry, boundary, sector and
-scale conditions when needed, and identify unmet or unverified prerequisites.
+physical TQFT assumption. Use the interpreter's recorded unitary/ribbon decision
+without redoing that calculation. State geometry, boundary, sector and scale
+conditions when needed, and identify unmet measurement prerequisites.
 
 `compare_quantity` computes a separate retained comparison from an original
-frozen numerical resource and a supplied category-bound interpretation. Use
+frozen numerical resource and the original computed TQFT result, or an explicitly
+separate reference hypothesis. Supplied interpretation notes remain readable
+context; they cannot replace the computed target. Use
 `closed_surface_dimension` for the full finite-prefix catalogue, `tee_gamma`
 for a recorded entropy subtraction, or `modular_data` for an extracted S or
 retained `U*S^-1` decomposition. For modular data, `correspondence.target_indices`
@@ -65,8 +68,8 @@ Inspect `tqft_predictions` in `describe` for the available report paths,
 branch statuses and selected spin sectors. Use the `observables` paths and
 conventions for the physical interpretation or its `direct` entry. Read the relevant data before
 comparing a measured quantity. An original `topological_qualification` can
-supply the prediction. Select
-its `qualification_branch` explicitly. The proved **unitary bosonic** branch
+supply the prediction. Omit `qualification_branch` to use its computed
+direct physical selection; select another branch explicitly when needed. The proved **unitary bosonic** branch
 supplies full modular data, spin residues, central-charge congruence and
 conditional surface/TEE predictions. The unitary `fermionic_anyon` branch can
 supply nonpointed fermion-orbit S/T², spins modulo one half and conditional

@@ -363,6 +363,16 @@ the original category and required extra structure, not an expansion of the
 category proof. The [first-release interpretation boundary](design/category-proposal-input.md#first-release-interpretation-boundary)
 keeps their derivation with theory and observation comparison with full-chain.
 
+For the general unitary interpreter, `verification.qualification` makes the
+physical decision once from the exact native calculation, and saves it under
+`physical` alongside the mathematical branches. `evidence.tqft` retains the
+original input association and exposes direct or numerical views.
+`realization.tqft_qualification.PredictionSources` reads these original results;
+it neither redoes unitary classification nor verifies arbitrary report claims.
+Task preparation runs the calculation or imports a Worker-owned result. Supplied
+interpretation notes remain research context. Comparison owns the separate
+question of whether an observed spectrum or matrix tests the selected prediction.
+
 Optional [category-property supplements](design/categorical-refinement-profiles.md#current-optional-property-supplement)
 reuse exact metric, ribbon and transparency checks through `verification.properties`.
 `evidence.category_properties` binds their results to the original complete proof and

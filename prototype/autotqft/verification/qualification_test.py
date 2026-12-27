@@ -101,10 +101,12 @@ class QualificationBoundaryTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             RECORD.retain(check(c2()), root/RECORD.FILE)
-            report = {"scope":"fixed_NF_and_given_braiding", "status":"evaluated", "interpretations":{
+            report = {"scope":"fixed_NF_and_given_braiding", "status":"evaluated",
+                      "unitarizable":{"value":True, "reason":"A positive metric"}, "reason":"Interrupted calculation", "interpretations":{
                 "state_sum":{"status":"PROVED", "unitary":True, "data":{"bulk_total_quantum_dimension":2}},
                 "bosonic_modular":{"status":"DISPROVED"}, "fermionic_anyon":{"status":"DISPROVED"}}}
             for raw, status in ((report, "inapplicable"), (dict(report, status="unresolved"), "unresolved")):
+                raw = {**raw, "physical": MATH.physical_decision(raw)}
                 with patch.object(MATH, "qualify", return_value=raw) as qualify:
                     result = tqft.interpret(root)
                 qualify.assert_called_once()
@@ -139,14 +141,18 @@ class QualificationBoundaryTest(unittest.TestCase):
         branch = {"subject": "given_braiding", "status": "PROVED", "unitary": None, "data": data}
         report = {"status": "evaluated", "scope": "fixed_NF_and_given_braiding",
                   "checks": {"ribbon": {"outcome": "PROVED"}, "pseudo_unitary": True,
-                             "transparent_simple_objects": ["1"]}, "unitarizable": {"value": True},
+                             "identity_metric": {"outcome": "PROVED"},
+                             "transparent_simple_objects": ["1"]},
+                  "unitarizable": {"value": True, "reason": "Positive metric arithmetic control."},
                   "interpretations": {"bosonic_modular": branch, "fermionic_anyon": {"status": "DISPROVED"}}}
         for metric, reason in ((None, "unresolved"), (False, "inapplicable")):
-            branch["unitary"] = metric
+            report["unitarizable"]["value"] = metric
+            report["physical"] = MATH.physical_decision(report)
             output = tqft.numerical_predictions(report)
             self.assertEqual(output["status"], reason)
             self.assertNotIn("normalized_S", output)
-        branch["unitary"] = True
+        report["unitarizable"]["value"] = True
+        report["physical"] = MATH.physical_decision(report)
         with patch("autotqft.backends.exact_algebraic.decode", side_effect=OverflowError):
             failed = tqft.numerical_predictions(report)
         self.assertEqual(failed["status"], "unavailable")

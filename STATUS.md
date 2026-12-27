@@ -7,6 +7,19 @@ experiment chronology. [Roadmap](docs/ROADMAP.md) owns priority and order;
 remains in the [checkpoint](tasks/checkpoint.json),
 [ledger](tasks/ledger.jsonl) and dated reports.
 
+The deterministic TQFT redesign in [PR #724](https://github.com/TanTsiChen/autoTQFT/pull/724)
+is implemented on its development branch and is not merged. Complete verified
+N/F/R data enter one qualification calculation, which records the direct unitary
+bosonic or fermionic interpretation and its predictions. Readers retain the
+original result and input association without re-deciding its mathematics;
+supplied interpretation files are research notes. Nonunitary results remain
+available as mathematics, and spin/parity predictions retain the distinction
+between intrinsic super-modular data and a selected modular extension.
+The redesign passes 22 native Python qualification tests, 236 Julia assertions,
+31 downstream tests using original computed fixtures, the affected Worker and
+comparison controls, and the common development gate. Publication and PR-head
+review remain separate from merge and scientific phase identification.
+
 The [fixed-source AnyonWiki audit](docs/reports/anyonwiki-current-complete-data-audit-2026-11-05.md)
 is complete for all 989 linked multiplicity-free presentations at ranks one
 through seven: 965 complete candidates pass and 24 presentations fail, with

@@ -719,7 +719,9 @@ On `status="interpreted"`, read `physical_scope.type` and `derived_data`.
 The latter contains the predictions listed below. The matrices are
 `normalized_S` and `topological_T` for bosons, or
 `reduced.normalized_S` and `reduced.topological_T_squared` for fermions.
-The same output can be supplied as `interpretation.json` for lattice research.
+For lattice research, use `--qualify` during task preparation or reuse the
+original theory Worker report with `--tqft-report`. A manually supplied
+`--interpretation` file is research context, not a computed prediction.
 An established obstruction gives `inapplicable`. Insufficient evidence gives
 `unresolved`, and N/F without a braiding gives `unsupported`. In each of
 these cases `derived_data` is null. Direct mode exits with zero for a
@@ -738,7 +740,7 @@ residues when available, and modular matrices. Each complex matrix has
 `representatives` fixes the order of the orbits for both matrices and
 quantum dimensions. The reported total dimension in this basis already
 counts each orbit once. The matrices apply to spin structure 00.
-Keep the exact `--direct` output for the lattice task. The numerical view
+The lattice task retains the original exact qualification result. The numerical view
 provides no certified rounding bounds. A conversion failure returns
 `unavailable` without changing the exact decision.
 
@@ -913,15 +915,15 @@ blocks. Check the status of the requested parity block before use.
 When a task calls for a single physical interpretation, select the
 `unitary-braided@v1` profile in `interpret_retained_category`, the lattice
 task's `--interpretation-profile` or the operator's `interpretation_profile`.
-The same qualification supplies `interpretation.json`. When requesting
-both files for complete N/F/R data, use the same time allowance and omit
-the separate interpretation witness to share one calculation.
+Task preparation saves one `qualification.json` with its `physical` decision
+and exact data. Specifying `--qualify` as well performs the same single
+calculation. If both time allowances are supplied, they must agree.
 An optional witness
 contains `complete_presentation_reference` and `gram`. The existing
 `matrix-supplied-unitary-ribbon@v1` profile still tests selected twists.
 For the general profile compare `modular_data` on the bosonic branch or
 `fermion_orbit_data` on the fermionic branch. Omit `qualification_branch`
-when selecting an interpretation file.
+to use the physical branch selected by the computation.
 
 For a proved unitary modular theory, the bosonic branch lists
 `fermion_centralizers`. For each order-two fermion it gives the simple
@@ -949,23 +951,23 @@ path for each selected report. The reader checks the original ledger entry,
 content digest and selected category binding. Choose either reuse or a fresh
 calculation for each scope. Both are opt-in. The lattice and comparison agents
 can locate the predictions through `tqft_predictions` in `describe`.
-An interpretation must carry the selected category and presentation references
-and meet the supplied-report requirements. The index, named comparisons
-and reopened comparisons use the same input checks. Both agents reuse the
-index while paging through a fixed task. Other research notes remain
-readable. An independent alternative can use a `reference` with its own
-category and presentation bindings.
+The index and comparisons read the original result, with its input association
+and byte integrity checked by the existing record owners. They do not repeat
+mathematical qualification. Both agents reuse the index while paging through a
+fixed task. Other research notes remain readable. An independent alternative
+can use a `reference` to state a conditional theoretical hypothesis.
 An operational nonresult or unresolved
 branch remains available research context and does not reject the category.
-Already produced reports can be supplied through the existing typed `resources`
-argument; their original category/presentation association is checked without
-native work. Continuation, candidate reopening and comparison preserve the
+Use `--tqft-report` to reuse a produced report without native work.
+The `resources` argument cannot declare arbitrary JSON to be a computed TQFT
+result. Saved qualifications predating the recorded `physical` selection remain
+readable, but require recomputation before supplying direct predictions. Continuation, candidate reopening and comparison preserve the
 original bytes. Neither receipt nor a matching binding is a new mathematical
 proof or a physical realization claim.
 
 In `target-comparison.compare_quantity`, select
-`prediction="inputs/qualification.json"` and an explicit
-`qualification_branch`. The proved unitary `bosonic_modular` branch supports
+`prediction="inputs/qualification.json"`. Omit `qualification_branch` to use
+the computed direct physical selection, or name an explicitly different branch. The proved unitary `bosonic_modular` branch supports
 closed-surface dimensions and extracted modular-data comparison under the
 existing finite-size and correspondence conditions. Its conditional vacuum-disk
 TEE descriptor also supports `tee_gamma` comparison under the existing entropy
@@ -3211,8 +3213,8 @@ The direct `lattice_task` command uses
 `--interpretation-profile` for the profile and the same two new flags. The
 operator's `lattice_task` transition accepts `interpretation_profile`,
 `interpretation_witness` and `interpretation_seconds`; file inputs must be
-inside its configured roots. Explicit `--interpretation` output remains a
-separate alternative. Naming the matrix profile alone does not supply its
+inside its configured roots. Explicit `--interpretation` files remain
+research notes. Naming the matrix profile alone does not supply its
 witness. Nonpredictions and their supplied witnesses remain inspectable in
 the prepared research task; a prepared-task continuation does not recompute
 them. Native progress is written to stderr. These inputs are never added to
@@ -3398,12 +3400,13 @@ export PYTHONPATH=prototype
 "$AUTOTQFT_PYTHON" -B -m autotqft.realization.lattice_task \
   --category-root "$AUTOTQFT_RETAINED_CATEGORY" \
   --brief docs/design/examples/first-open-lattice-proposal-task.md \
-  --interpretation "$AUTOTQFT_TARGET_INTERPRETATION" \
+  --qualify \
   --output "$AUTOTQFT_WORK/lattice-task-01"
 ```
 
-`--interpretation` is optional; its declarations retain their original evidence
-status. Add selected UTF-8 text resources with repeated `--reference NAME=FILE`,
+`--qualify` is optional; without it no physical interpretation is inferred.
+Use `--interpretation` for research notes or `--tqft-report` for an original
+computed result. Add selected UTF-8 text resources with repeated `--reference NAME=FILE`,
 `--blind-feedback NAME=FILE`, or `--target-aware-analysis NAME=FILE`. Names are
 flat `.json`, `.md` or `.txt` identifiers. Supply original frozen numerical
 feedback and its separate target-aware assessment when available. The preparer

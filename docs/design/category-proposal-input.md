@@ -576,6 +576,10 @@ Conditional fermionic disk TEE uses one sector per local-fermion orbit.
 The [intrinsic predictions](categorical-refinement-profiles.md#intrinsic-fermionic-predictions)
 include torus counts and a central charge modulo one half. The full spin
 maps and the periodic-periodic parity split require a selected extension.
+The producer records the physical decision once; downstream views read the
+original result. Task preparation computes it with `qualify` or imports the
+original Worker report. A supplied interpretation file is readable research
+context and cannot be promoted to a computed prediction by its JSON fields.
 
 Full-chain owns target exposure, actual consumer preparation, comparison with
 observations and feedback; numerics owns measurements and their uncertainty,

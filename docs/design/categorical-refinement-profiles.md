@@ -160,37 +160,48 @@ they owe the original coherence proof; their argument is not new proof admission
 
 ### From a verified braiding to a numerical test
 
-The question for `unitary-braided@v1` is whether the **given** braiding
-describes a unitary bulk anyon theory in 2+1 dimensions. Keep four decisions
-separate throughout an investigation.
+For a given complete, verified N/F/R, the interpreter has two scientific steps.
 
-1. The retained proof establishes the mathematical input. Qualification
-   keeps the spherical, ribbon, modular and metric results separately.
-   A bad candidate metric can fail while an independent positive witness
-   succeeds. A proven obstruction to unitarity excludes this physical
-   interpretation. The original category and its mathematical predictions
-   remain available, including for Yang–Lee.
-2. The direct interpretation checks the subject, the transparent sector,
-   a positive unitary decision and the exact modular checks. A calculation
-   that stops before establishing a premise stays unresolved. The
-   Drinfeld centre and any selected modular extension have their own
-   subjects. Neither can supply missing predictions for the given braiding.
-3. The exact physical predictions determine what can be displayed,
-   compared and passed to the lattice researcher. The same selection
-   applies to a direct report and to an explicitly requested qualification
-   branch. Preserve the original basis, orientation and normalization.
-   On a fermionic torus retain the spin structure and parity of each
-   dimension. A selected extension supplies extra sector data. In
-   particular, distinct extensions of sVec can change the parity of the
-   single R–R state without changing the bulk anyons.
-4. A finite test requires an observation in the declared space. Keep
-   missing theory, missing observations and failed arithmetic distinct.
-   Use the same measured coordinates when freezing and reopening an
-   exclusion. Counting another citation of a prediction or an observation
-   cannot change a conclusion. A successful finite comparison alone does
-   not certify a phase.
+1. Decide whether the supplied category is unitary with trivial transparent
+   sector (UMTC), or unitary with transparent sector sVec (super-modular).
+   Preserve the actual positive-metric or pointed-theorem evidence, separately
+   from any failed supplied metric. A proved obstruction excludes this unitary
+   interpretation; unfinished calculations stay unresolved. The mathematical
+   category remains available, including nonunitary examples such as Yang–Lee.
+2. Derive the applicable modular data, ground-space dimensions and vacuum-disk
+   topological entanglement entropy from that same qualification. Each optional
+   observable retains its own evidence. In particular, both central-charge
+   congruences must agree with their exact phases, and an unavailable
+   central-charge calculation does not discard proved S, T or dimension data.
 
-Apply the following rules at production, handoff, comparison and replay.
+Qualification may compute modular matrices to test non-degeneracy. The two
+steps describe responsibilities, not a requirement to repeat that arithmetic.
+The producer records the physical selection once in `physical` in the original
+qualification result. Direct and numerical views read that decision and its
+selected data; they never reclassify a serialized report. A Drinfeld centre is a different mathematical construction;
+it cannot supply missing predictions for the given braiding. Full fermionic
+spin-sector maps and the R–R parity split require the separately selected
+extension. Preserve spin structure and parity wherever dimensions are given.
+
+The selected category and presentation define the target throughout the
+numerical investigation. Report filenames, duplicate files and additional
+citations cannot change which theory is being tested. Original mathematical
+evidence remains with the evidence owner; displaying or copying a report does
+not create another category or proof.
+
+Numerical comparison is downstream of these two steps. It needs an actual
+observation of the indicated quantity in the declared physical space. Select
+observable fields from the numerical producer's structure, including valid
+conditional branches; metadata and failed measurements are not observations.
+Use the same original spectral prefix and exterior-gap evidence when comparing
+or reopening an old result. Preserve uncertainty, basis, orientation,
+normalization and finite-size limitations. A finite comparison alone does not
+certify a microscopic phase.
+
+The deterministic producer owns the first three mathematical obligations below.
+The comparison program owns the last two observation obligations. Reading or
+handing off a result checks its original bytes and category association, without
+repeating either the native calculation or its mathematical decision.
 
 | Claim | Required evidence | If the evidence falls short |
 |---|---|---|
@@ -199,6 +210,17 @@ Apply the following rules at production, handoff, comparison and replay.
 | Fermionic central charge modulo one half | A proved congruence with the recorded exact phase for this residue | Omit the charge alone. The orbit matrices have separate checks. |
 | Torus spectral test | Ordered levels through the requested prefix and exterior gap in the declared space | Preserve the prediction. A merged spectrum cannot supply a parity-resolved gap. A restricted spectrum cannot supply the total gap. |
 | Exclusion by comparing predictions | Different predictions on a common measured coordinate of the same physical instance | Track each point of a series by its original measurement. Plans, failure reports and extra citations do not supply the missing comparison. |
+
+The lattice task computes one result with `--qualify`, or reuses an original
+Worker result with `--tqft-report`. The general interpretation profile uses the
+same calculation and saves the same `qualification.json`; asking for both does
+not create two reports. The existing `topological_qualification` resource kind
+belongs to these program-produced results. User-supplied `physical_interpretation`
+files remain readable research notes, even if their JSON resembles a result.
+They cannot enter the prediction index or replace the computed target.
+Independent reference hypotheses remain available for explicitly conditional
+comparisons. An exact copy of a computed report refers to the same result;
+a changed note does not acquire its authority from matching input references.
 
 Test these boundaries together. Check pointed and nonpointed models,
 non-self-dual labels, a change of fusion basis, split and nonsplit fermionic

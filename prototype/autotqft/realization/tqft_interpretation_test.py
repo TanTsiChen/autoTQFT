@@ -270,7 +270,6 @@ class FermionicPointedInterpretationTest(unittest.TestCase):
             before = {p.name: p.read_bytes() for p in retained.iterdir()}
             category = category_input.export_category_input(retained)
             result = owner.interpret_category_input(category, profile=FERMIONIC_POINTED_PROFILE)
-            self.assertEqual(owner.check_supplied_interpretation(json.dumps(result).encode(), category), result)
             brief = root / 'brief.md'; brief.write_text('Inspect the scoped category data; no phase identity is supplied.')
             with patch.object(subprocess, 'Popen', side_effect=AssertionError('receiving launched a backend')):
                 task = root / 'task'
@@ -855,7 +854,6 @@ class MatrixInterpretationTest(unittest.TestCase):
             for key in ('labels', 'unit', 'duals', 'normalized_S', 'twists'):
                 self.assertEqual(result['derived_data'][key], expected[key], key)
             self.assertEqual(result['supplied_witness'], witness)
-            self.assertEqual(owner.check_supplied_interpretation(json.dumps(result).encode(), exported), result)
             self.assertEqual(path.read_bytes(), original)
             self.assertEqual(record.reopen(path).input_bytes, raw)
         # Ordinary JSON transport does not certify approximate witness entries.
@@ -893,7 +891,9 @@ class MatrixInterpretationTest(unittest.TestCase):
             brief = root/'brief.md'; brief.write_text('Research the complete category without inferring extra structure.')
             path = root/'witness.json'; raw = json.dumps(witness).encode(); path.write_bytes(raw)
             for status in ('inapplicable', 'unsupported', 'unresolved'):
-                answer = {'profile': MATRIX_PROFILE, 'status': status, 'derived_data': None}
+                answer = {'profile': MATRIX_PROFILE, 'status': status, 'derived_data': None,
+                          'retained_result_reference': category['retained_result_reference'],
+                          'complete_presentation_reference': category['construction_context']['subject']}
                 with self.subTest(status=status), \
                         patch.object(subprocess, 'Popen', side_effect=AssertionError('task recomputed category')), \
                         patch.object(owner, 'interpret_category_input', return_value=answer) as produce:
@@ -1019,8 +1019,6 @@ class MatrixInterpretationTest(unittest.TestCase):
                     'topological_T','multiplicative_central_charge','chiral_central_charge_mod_8'):
             self.assertEqual(result['derived_data'][key],expected[key],key)
         self.assertEqual(result['supplied_witness'],witness)
-        from autotqft.realization.tqft_interpretation import check_supplied_interpretation
-        self.assertEqual(check_supplied_interpretation(json.dumps(result).encode(),category),result)
         self.assertEqual(sum(e.get('phase')=='UNITARY_METRIC_POSITIVITY' and e.get('state')=='STARTED' for e in events),1)
         self.assertTrue(any(e.get('phase')=='UNITARY_MODULAR_VERLINDE' and e.get('completed')==64 for e in events))
         # These are prequalified mathematical inputs, not fabricated retained proofs.
@@ -1062,47 +1060,33 @@ class GeneralInterpretationTest(unittest.TestCase):
         category_record.retain(proof, root/category_record.FILE)
         return root
 
+
     def test_only_a_complete_proved_unitary_branch_supplies_physical_predictions(self):
         from autotqft.verification import qualification
         for name, subject in [('bosonic_modular', 'bosonic_unitary_modular'),
                               ('fermionic_anyon', 'fermionic_super_modular')]:
             other = 'fermionic_anyon' if name == 'bosonic_modular' else 'bosonic_modular'
-            data = {'normalized_S': [[1]], 'checks': {'S_unitarity': True, 'positive_dimensions': True}}
+            block = {'normalized_S': [[1]], 'twists': [1]}
+            data = {'labels': ['1'], 'unit': '1', **block}
             if name == 'fermionic_anyon':
-                data = {'labels':['1','f'], 'local_fermion':'f', 'spin_TQFT':'not_selected',
-                        'fermion_pairs':[['1','f']], 'reduced': {**data, 'twist_squares': [1],
-                            'representatives':['1'], 'vacuum_index':0}}
-            else:
-                data.update(labels=['1'], twists=[1], T_convention='diag(twists)',
-                            closed_surface_dimensions=[{'rat':[1,1]}, {'rat':[1,1]}])
-            data.update(unit='1', transparent_simple_objects=data['labels'])
-            branch = {'status':'PROVED', 'unitary': True, 'subject':'given_braiding', 'data':data}
-            report = {'status':'evaluated', 'scope':'fixed_NF_and_given_braiding',
-                      'unitarizable':{'value':True}, 'checks':{'ribbon':{'outcome':'PROVED'},
-                          'pseudo_unitary':True, 'transparent_simple_objects':data['labels'],
-                          'fermion_orbits':{'outcome':'PROVED'}},
-                      'interpretations': {name:branch, other:{'status':'DISPROVED'},
-                                          'state_sum':{'status':'PROVED','unitary':True}}}
-            self.assertEqual(qualification.direct_interpretation(report)['type'], subject)
-            for key in ('checks', 'unitarizable'):
-                incomplete = deepcopy(report)
-                del incomplete[key]
-                self.assertEqual(qualification.direct_interpretation(incomplete)['status'], 'unresolved')
-            for matrix in ([[1, 0]], [[1], [0]], [1], None):
+                data = {'labels': ['1','f'], 'unit': '1', 'reduced': {**block, 'twist_squares': [1]}}
+            report = {'status': 'evaluated', 'scope': 'fixed_NF_and_given_braiding',
+                      'unitarizable': {'value': True, 'reason': 'Positive metric policy control.'},
+                      'interpretations': {name: {'status': 'PROVED', 'data': data},
+                                          other: {'status': 'DISPROVED'}}}
+            self.assertEqual(qualification.physical_decision(report)['type'], subject)
+            for metric, expected in ((None, 'unresolved'), (False, 'inapplicable')):
                 candidate = deepcopy(report)
-                block = candidate['interpretations'][name]['data']
-                block.get('reduced', block)['normalized_S'] = matrix
-                self.assertEqual(qualification.direct_interpretation(candidate)['status'], 'unresolved')
-            for change, expected in (({'unitary':None}, 'unresolved'), ({'unitary':False}, 'inapplicable'),
-                                     ({'status':'UNRESOLVED'}, 'unresolved'), ({'data':{}}, 'unresolved'),
-                                     ({'status':'DISPROVED'}, 'inapplicable')):
-                candidate = deepcopy(report)
-                candidate['interpretations'][name].update(change)
-                choice = qualification.direct_interpretation(candidate)
-                self.assertEqual(choice['status'], expected)
-                self.assertNotIn('type', choice)
-            self.assertEqual(qualification.direct_interpretation({**report, 'scope':'fixed_NF'})['status'],
-                             'unsupported')
+                candidate['unitarizable']['value'] = metric
+                self.assertEqual(qualification.physical_decision(candidate)['status'], expected)
+            candidate = deepcopy(report)
+            candidate['interpretations'][name]['status'] = 'UNRESOLVED'
+            self.assertEqual(qualification.physical_decision(candidate)['status'], 'unresolved')
+            candidate['interpretations'][name]['status'] = 'DISPROVED'
+            self.assertEqual(qualification.physical_decision(candidate)['status'], 'inapplicable')
+            self.assertEqual(qualification.physical_decision({**report, 'scope': 'fixed_NF'})['status'], 'unsupported')
+            report['physical'] = qualification.physical_decision(report)
+            self.assertIs(qualification.direct_interpretation(report), report['physical'])
 
     @unittest.skipUnless(os.environ.get('JULIA_BIN') and os.environ.get('JULIA_VERIFY_PROJECT'),
                          'native runtime not configured')
@@ -1128,14 +1112,13 @@ class GeneralInterpretationTest(unittest.TestCase):
             self.assertEqual(reader.call_count, 1)
         manifest, files, _ = lattice_task.read_task(task)
         kinds = {entry['name']:entry['kind'] for entry in manifest['files']}
-        result = json.loads(files['interpretation.json'])
+        self.assertNotIn('interpretation.json', files)
         report = json.loads(files['qualification.json'])
-        self.assertEqual(report['checks'], result['checks'])
-        self.assertEqual(MATH.direct_observables(report)['derived_data'], result['derived_data'])
+        result = MATH.direct_observables(report)
         self.assertEqual(result['physical_scope']['type'], 'fermionic_super_modular')
         self.assertIn('Antiperiodic', result['physical_scope']['modular_spin_structure'])
-        view = prediction_index(kinds, files)['interpretation.json']
-        self.assertEqual(view['reduced_path'], ['derived_data','reduced'])
+        view = prediction_index(kinds, files)['qualification.json']['direct']
+        self.assertEqual(view['S_path'], ['interpretations','fermionic_anyon','data','reduced','normalized_S'])
         self.assertEqual(view['observables']['chiral_central_charge']['meaning'], 'congruence_mod_half')
         data = result['derived_data']
         self.assertEqual(data['local_fermion'], '6')
@@ -1310,7 +1293,6 @@ class TQFTInterpretationTest(unittest.TestCase):
             self.assertEqual(result['derived_data']['labels'], spec['labels'])
             result['diagnostics'] = {'elapsed_seconds': 0.125, 'note': 'e\u0301'}
             encoded = json.dumps(result).encode()
-            self.assertEqual(owner.check_supplied_interpretation(encoded, category), result)
             brief = root / 'brief.md'
             brief.write_text('Inspect supplied category data without inferring physical realization.')
             with patch.object(subprocess, 'Popen', side_effect=AssertionError('receiving recomputed mathematics')):
@@ -1322,15 +1304,6 @@ class TQFTInterpretationTest(unittest.TestCase):
                 self.assertEqual(json.loads(inputs['retained-construction.json'])['information'], information)
             self.assertEqual({p.name: p.read_bytes() for p in retained.iterdir()}, before)
             self.assertEqual(record.reopen(retained / record.FILE).input_bytes, raw)
-            altered = deepcopy(result)
-            altered['derived_data']['twists'][0] = 1.0
-            with self.assertRaises(ValueError):
-                owner.check_supplied_interpretation(json.dumps(altered).encode(), category)
-            altered = dict(result, complete_presentation_reference={})
-            with self.assertRaises(ValueError):
-                owner.check_supplied_interpretation(json.dumps(altered).encode(), category)
-            with self.assertRaises(ValueError):
-                owner.check_supplied_interpretation(b'{"status":"interpreted","status":"unresolved"}', category)
 
     def test_explicit_trivial_multiplicity_indices_preserve_physical_predictions(self):
         from autotqft.evidence.category_contract import validate_complete_spec_v3

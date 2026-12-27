@@ -95,7 +95,9 @@ these are optional ways of examining source material.
 Category completeness and physical interpretation are distinct. Complete N/F
 supplies no braiding; complete N/F/R still needs the stated physical premises.
 An unavailable optional interpretation leaves category research possible.
-Use `describe.tqft_predictions` to locate the selected report. Follow its
+Use `describe.tqft_predictions` to locate the original computed report.
+Supplied interpretation notes are research context, not a replacement for
+that calculation. Follow its
 `data_path` with `read` and use the relevant predictions to motivate the
 model and the observables to measure. In a qualification report, `direct`
 identifies the physical data of the supplied braiding. In an interpreted

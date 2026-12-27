@@ -290,7 +290,36 @@ def _has_gap_estimate(interval):
             and interval[0] <= interval[1])
 
 
-def _dimension_evidence(value):
+def _original_spectral_hypothesis(value, plan, resources):
+    """Recover a finite-prefix claim from its bound spectrum, including older comparisons."""
+    prefix = '' if plan is None else plan + ':'
+    dependencies = value.get('data_dependencies', {})
+    keys = [prefix + name for name in ('prefixes', 'sector_analysis') if prefix + name in dependencies]
+    if len(keys) != 1 or not resources:
+        return None
+    key = keys[0]
+    reference = dependencies[key]
+    observation = value.get('observation', {})
+    source = observation.get('resource') if observation.get('sha256') == reference.get('sha256') else None
+    if source not in resources:
+        handoff = json.loads(resources.get('inputs/handoff.json', b'{}'))
+        entry = handoff.get('numerical_resources', {}).get(reference.get('resource'), {})
+        source = 'inputs/' + entry.get('name', '')
+    if source not in resources or binding(resources[source]) != {
+            k: reference.get(k) for k in ('sha256', 'byte_count')}:
+        return None
+    spectrum = json.loads(resources[source])
+    if key.endswith('sector_analysis'):
+        from autotqft.realization.conserved_sectors import spectral_screen
+        spectrum = spectral_screen(spectrum['result'])
+    surface = value.get('request', {}).get('spin_surface') or value.get('spin_surface') or {}
+    return spectral_hypothesis(value['predicted_dimension'], spectrum,
+        geometry_supported=value.get('geometry_supported', True),
+        parity=surface.get('parity', 'total'),
+        even_product_eigenvalue=surface.get('even_product_eigenvalue'))
+
+
+def _dimension_evidence(value, resources=None):
     """Supported finite prefixes, by instance. Recheck retained records before discrimination."""
     q = value.get('predicted_dimension')
     if type(q) is not int or q <= 0:
@@ -306,6 +335,9 @@ def _dimension_evidence(value):
         if 'hypothesis_series' in value and (not isinstance(plan, str) or not plan):
             continue
         analysis = point.get('hypothesis_analysis')
+        if (isinstance(analysis, dict) and 'ordered_prefix_supported' not in analysis
+                and analysis.get('status') == 'finite_spectral_estimates_available'):
+            analysis = _original_spectral_hypothesis(value, plan, resources)
         if (not isinstance(analysis, dict) or analysis.get('q') != q or
                 analysis.get('status') != 'finite_spectral_estimates_available' or
                 analysis.get('ordered_prefix_supported') is not True or
@@ -437,9 +469,6 @@ def fermion_orbit_comparison(prediction, *, s=None, twist_squares=None,
         'quantities': {key: {'status': 'prediction_unavailable', 'observed': matrix_record(value),
                             'predicted': None, 'difference': None, 'max_entry_discrepancy': None,
                             'within_comparison_tolerance': None} for key, value in observed.items()}}
-    from autotqft.verification.qualification import GENERAL_PROFILE
-    if qualification_branch is None and prediction.get('profile') not in ('pointed-unitary-super-modular@v1', GENERAL_PROFILE):
-        return {**result, 'status': 'prediction_unavailable', 'prediction_status': prediction.get('status')}
     data, conventions = _prediction_parts(prediction, qualification_branch)
     if data is None or conventions.get('type') != 'fermionic_super_modular':
         return {**result, 'status': 'prediction_unavailable', 'prediction_status': prediction.get('status')}
@@ -525,47 +554,36 @@ def fermion_orbit_comparison(prediction, *, s=None, twist_squares=None,
 
 
 def _prediction_parts(prediction, qualification_branch=None):
-    """Read conditional data, preserving a qualification's explicitly chosen subject.
-
-    A local read view is not a new interpretation envelope or proof. In
-    particular no center, nonunitary or premodular branch is coerced into a
-    bosonic unitary theory. Quantity consumers check their own applicability.
-    """
-    if qualification_branch is None:
-        # Supplied interpretations permit arbitrary scope metadata. Their
-        # status owns prediction availability; scope is not a type tag.
-        # The public reader requires a branch for every qualification kind,
-        # including operational nonresults with the shared unresolved status.
-        if prediction.get('status') == 'evaluated':
-            raise ValueError('Choose a qualification branch explicitly for quantity comparison.')
-        from autotqft.verification.qualification import GENERAL_PROFILE, check_direct_predictions
-        if prediction.get('profile') == GENERAL_PROFILE and prediction.get('status') == 'interpreted':
-            return check_direct_predictions(prediction), prediction['physical_scope']
-        return (prediction.get('derived_data', {}) if prediction.get('status') == 'interpreted' else None,
-                prediction.get('physical_scope', {}))
+    """Read the producer's result, or an explicitly supplied reference hypothesis."""
+    if "profile" in prediction or "scope" not in prediction:
+        if qualification_branch is not None:
+            raise ValueError("A direct interpretation has no qualification branch.")
+        return (prediction.get("derived_data") if prediction.get("status") == "interpreted" else None,
+                prediction.get("physical_scope", {}))
     from autotqft.realization.tqft_qualification import select_branch
-    if (prediction.get('status') not in ('evaluated', 'unresolved') or
-            prediction.get('scope') not in ('fixed_NF', 'fixed_NF_and_given_braiding', 'selected_spin_torus')):
-        raise ValueError('A qualification branch needs its original category-level report.')
+    from autotqft.verification.qualification import direct_interpretation
+    if qualification_branch is None:
+        if prediction["scope"] == "selected_spin_torus":
+            qualification_branch = "spin_torus"
+        else:
+            decision = direct_interpretation(prediction)
+            if decision["status"] != "interpreted":
+                return None, decision
+            qualification_branch = decision["branch"]
     selected = select_branch(prediction, qualification_branch)
-    if qualification_branch == 'spin_torus':
-        data = (deepcopy(prediction['data']) if selected['report_status'] == 'evaluated'
-                and selected['unitary'] is True else None)
-        return data, {**selected, 'type': 'fermionic_spin_torus'}
-    if (selected['report_status'] != 'evaluated' or selected['status'] != 'PROVED' or
-            selected['unitary'] is not True):
-        return None, selected
-    if qualification_branch == 'state_sum':
-        data = prediction['interpretations'][qualification_branch]['data']
-        return deepcopy(data), {**selected, 'type': 'bosonic_Drinfeld_center'}
-    # Selection names a mathematical branch. The direct interpretation
-    # decides whether this exact branch also supplies physical predictions.
-    from autotqft.verification import qualification, tqft
-    result = tqft.direct_observables(prediction, include_twist_matrix=False)
-    scope = result.get('physical_scope', {})
-    if scope.get('type') != qualification.DIRECT_BRANCHES[qualification_branch][0]:
-        return None, {**selected, 'reason': result.get('reason') or 'No matching physical interpretation.'}
-    return deepcopy(result['derived_data']), {**selected, **scope}
+    if qualification_branch == "spin_torus":
+        return (prediction.get("data") if prediction["status"] == "evaluated" else None,
+                {**selected, "type": "fermionic_spin_torus"})
+    if qualification_branch == "state_sum":
+        branch = prediction.get("interpretations", {}).get("state_sum", {})
+        return (branch.get("data") if branch.get("status") == "PROVED" and branch.get("unitary") is True else None,
+                {**selected, "type": "bosonic_Drinfeld_center"})
+    from autotqft.verification.tqft import direct_observables
+    decision = direct_interpretation(prediction)
+    if decision.get("branch") != qualification_branch:
+        return None, decision
+    result = direct_observables(prediction, include_twist_matrix=False)
+    return result["derived_data"], {**selected, **result.get("physical_scope", {})}
 
 
 def modular_quantity_comparison(prediction, observation, *, correspondence=None, tolerance=None,
@@ -1062,15 +1080,38 @@ def _selected_observation(document, request, resource):
     else:
         root = None
 
-    def select(path):
+    def select(path, part=None):
         if root and (not path or path[0] != root):
             raise ValueError('Select the measured result within the original numerical resource.')
+        if root:
+            # These fields are the producer's observables. Receipt metadata,
+            # vacuum choices, diagnostics and fit parameters are not measured
+            # central charges or spins simply because they contain numbers.
+            fields = {
+                'fermion_orbit_data': {'S', 'twist_squares'},
+                'spin_mapping_class': {'S', 'matrix', 'holonomy'},
+                'topological_spins': {'spins', 'topological_spins'},
+                'chiral_central_charge': {'chiral_central_charge'},
+            }
+            allowed = fields.get(request.get('quantity'), set().union(*fields.values()))
+            if request.get('quantity') == 'fermion_orbit_data' and part is not None:
+                allowed = {'s': {'S'}, 'twist_squares': {'twist_squares'}}[part]
+            tail = path[1:]
+            if root == 'modular_interpretations':
+                tail = tail[1:] if tail and type(tail[0]) in (int, float) else []
+            elif tail[:1] == ['candidates']:
+                if document.get('request', {}).get('kind') != 'mapping_class':
+                    raise ValueError('Select a candidate from a mapping-class measurement.')
+                tail = tail[2:] if len(tail) > 1 and type(tail[1]) in (int, float) else []
+            if not tail or tail[0] not in allowed:
+                raise ValueError('The selected field is not an extracted observation of this quantity.')
         selected = document
         for step in path:
             if isinstance(selected, dict):
                 status = selected.get('status', selected.get('source_status'))
                 if status is not None and not (isinstance(status, str) and (
-                        status == 'computed' or status.startswith('computed_'))):
+                        status == 'computed' or status.startswith('computed_') or
+                        status == 'conditional_candidates' and step == 'candidates')):
                     raise ValueError('The selected numerical result did not supply a computed observation.')
                 if 'request' in selected and (status != 'computed' or step != 'result'):
                     raise ValueError('Select the computed measurement result.')
@@ -1085,7 +1126,7 @@ def _selected_observation(document, request, resource):
         return selected
 
     paths = request.get('observation_paths')
-    return ({key: select(path) for key, path in paths.items()} if paths is not None else
+    return ({key: select(path, key) for key, path in paths.items()} if paths is not None else
             select(request.get('observation_path', [])))
 
 
@@ -1125,7 +1166,7 @@ def compare_quantity(params, session):
     observation, prediction = params["observation"], params["prediction"]
     if (session.kinds.get(prediction) not in {"physical_interpretation", "topological_qualification", "reference"}
             or session.kinds.get(observation) not in {"blind_feedback", "numerical_evidence"}):
-        raise ValueError("Select a supplied interpretation and an original frozen numerical resource.")
+        raise ValueError("Select a computed TQFT result or reference hypothesis, and an original frozen numerical resource.")
     mapping = session.index["numerical_resources"]
     qualification_branch = params.get('qualification_branch')
     predicted = session.predictions.read(prediction, branch=qualification_branch)
@@ -1300,16 +1341,16 @@ def compare_quantity(params, session):
 def _retain_quantity(params, session, result, predicted, category, dependencies):
     """Use the same original-input ledger and cold reader for every quantity."""
     observation, prediction = params['observation'], params['prediction']
-    qualification_branch = params.get('qualification_branch')
+    qualification_branch = params.get('qualification_branch') or predicted.get('physical', {}).get('branch')
+    if qualification_branch is None and predicted.get('scope') == 'selected_spin_torus':
+        qualification_branch = 'spin_torus'
     if qualification_branch is not None:
         from autotqft.realization.tqft_qualification import select_branch
         result['qualification_selection'] = select_branch(predicted, qualification_branch)
     result.update(request=deepcopy(params),
         observation={"resource": observation, **binding(session.resources[observation])},
         prediction={"resource": prediction, **binding(session.resources[prediction])},
-        targets_selected_category=(predicted["retained_result_reference"] == category.get("retained_result_reference") and
-            predicted["complete_presentation_reference"] == (category.get("construction_context", {}).get("subject") or
-                category.get("retained_result", {}).get("body", {}).get("artifacts", {}).get("complete_presentation"))),
+        targets_selected_category=session.predictions.targets_selected_category(prediction),
         data_dependencies=dependencies,
         qualification="Deterministic comparison of retained quantities; physical interpretation and numerical producer qualification remain separate.")
     ref = session.store("quantities/q%04d.json" % (len(session.ledger["quantity_comparisons"])+1), json_text(result).encode())
@@ -1442,7 +1483,8 @@ def assessment_facts(params, session):
     if citations is not None:
         quantities = {ref['resource']: json.loads(session.resources[ref['resource']])
                       for ref in session.ledger['quantity_comparisons'] if ref['resource'] in citations}
-        _check_discrimination(params['summary'], rows, tested, target_indices, quantities, session.resources, session.kinds)
+        _check_discrimination(params['summary'], rows, tested, target_indices, quantities, session.resources, session.kinds,
+                              predictions=getattr(session, 'predictions', None))
     return {"registered_analyses": selected, 'target_comparison_indices': target_indices,
             "tested_alternatives": tested}
 
@@ -1488,8 +1530,17 @@ def _spectrum_identity(value, plan):
     return model['sha256'], spectra[0]['sha256']
 
 
-def _check_discrimination(summary, rows, tested, target_indices, quantities, resources, kinds):
+def _check_discrimination(summary, rows, tested, target_indices, quantities, resources, kinds, *, predictions=None):
     """Require a usable comparison on each side of an exclusion, including on replay."""
+    from autotqft.realization.tqft_qualification import PredictionSources
+    predictions = predictions or PredictionSources(kinds, resources)
+    subjects = {}
+
+    def targets_original(source):
+        if source not in subjects:
+            subjects[source] = predictions.targets_selected_category(source)
+        return subjects[source]
+
     direction = summary['assessment']['direction']
     hypotheses = [{'summary': summary, 'comparison_indices': target_indices,
                    'result': 'disfavored' if direction == 'DISFAVORS_TARGET' else 'unresolved'}, *tested]
@@ -1509,11 +1560,9 @@ def _check_discrimination(summary, rows, tested, target_indices, quantities, res
                 if source is None:
                     continue
                 if alternative is not None:
-                    if source != alternative:
+                    if resources[source] != resources[alternative]:
                         continue
-                elif (source not in row['target_resources'] and not (
-                        record.get('targets_selected_category') is True and
-                        any(kinds.get(k) == 'category' for k in row['target_resources']))):
+                elif not targets_original(source):
                     continue
                 cited.add(key)
         return cited
@@ -1545,7 +1594,7 @@ def _check_discrimination(summary, rows, tested, target_indices, quantities, res
         if value['status'] not in {'compared', 'compared_conditionally'}:
             return {}
         if value['quantity'] == 'closed_surface_dimension':
-            return _dimension_evidence(value)
+            return _dimension_evidence(value, resources)
         if value['quantity'] == 'tee_gamma':
             return _entropy_evidence(value)
         period, predicted = value['comparison_period'], value['predicted']

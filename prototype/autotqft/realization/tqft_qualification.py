@@ -9,7 +9,7 @@ from copy import deepcopy
 from functools import cached_property
 from pathlib import Path
 
-from autotqft.evidence.exact_json import loads_source_json, reject_floats
+from autotqft.evidence.exact_json import loads_source_json
 
 
 BRANCH_SUBJECTS = {
@@ -38,7 +38,7 @@ def worker_report(path, category):
         raise ValueError("No such TQFT report in the selected run.")
     entry = reports[ordinal-1]
     raw = read_qualification(root, entry, ordinal)
-    report = check_qualification(raw, category)
+    report = read_bound_result(raw, category)
     if (entry.get("result_id") != report["retained_result_reference"]["artifact_id"] or
             entry.get("extension_id") != report.get("extension_result_reference", {}).get("artifact_id") or
             any(entry.get(key) != report[key] for key in ("scope", "status"))):
@@ -71,44 +71,37 @@ class PredictionSources:
 
     def bound_report(self, name):
         """Check the original report against the selected task subject."""
-        from autotqft.realization.tqft_interpretation import check_supplied_interpretation
-
         kind, raw = self.kinds.get(name), self.resources[name]
-        if kind == "physical_interpretation":
-            if not raw.lstrip().startswith(b"{"):
-                raise ValueError("Select a structured interpretation.")
-            return check_supplied_interpretation(raw, self.category)
         if kind == "topological_qualification":
-            return check_qualification(raw, self.category)
+            return read_bound_result(raw, self.category)
         raise ValueError("Select a report for the original category.")
 
-    def read(self, name, *, branch=None):
-        """Resolve the prediction for a comparison or its replay."""
-        kind = self.kinds.get(name)
-        if kind == "physical_interpretation" and branch is not None:
-            raise ValueError("Select a supplied interpretation without a qualification branch.")
-        if kind == "topological_qualification" and branch is None:
-            raise ValueError("Select the original qualification branch explicitly.")
-        if kind != "reference":
-            return self.bound_report(name)
-        # An alternative may describe a different category. An explicit
-        # qualification branch still requires the original bound report.
+    def targets_selected_category(self, name):
+        """Only the selected category's original computed result can be the target."""
+        return self._computed_source(name) is not None
+
+    def _computed_source(self, name):
+        if self.kinds.get(name) == "topological_qualification":
+            return name
         raw = self.resources[name]
-        if branch is not None:
-            return check_qualification(raw, self.category)
-        original = loads_source_json(raw, allow_float=True)
-        if (not isinstance(original, dict) or not original.get("complete_presentation_reference")
-                or not original.get("retained_result_reference")):
-            raise ValueError("An independent prediction must retain its category association.")
-        from autotqft.verification.qualification import GENERAL_PROFILE
-        if original.get('profile') == GENERAL_PROFILE:
-            from autotqft.realization.tqft_interpretation import check_supplied_interpretation, check_braiding_subject
-            if original['retained_result_reference'] == self.category['retained_result_reference']:
-                return check_supplied_interpretation(raw, self.category)
-            if original['complete_presentation_reference'] == self.category['construction_context']['subject']:
-                # A different proof of the same presentation has the same braiding scope.
-                check_braiding_subject(self.category, original)
-        return original
+        return next((key for key, kind in self.kinds.items()
+                     if kind == "topological_qualification" and self.resources[key] == raw), None)
+
+    def read(self, name, *, branch=None):
+        """Use original computed data, or an explicitly separate reference hypothesis."""
+        source = self._computed_source(name)
+        if source is not None:
+            report = self.bound_report(source)
+            direct = "profile" in report
+            if direct and branch is not None:
+                raise ValueError("A direct result has no qualification branch.")
+            return report
+        if self.kinds.get(name) != "reference":
+            raise ValueError("Select a computed TQFT result or an independent reference hypothesis.")
+        report = loads_source_json(self.resources[name], allow_float=True)
+        if not isinstance(report, dict):
+            raise ValueError("An independent reference must specify its theoretical prediction.")
+        return report
 
     @cached_property
     def _index(self):
@@ -125,22 +118,17 @@ def prediction_index(kinds, resources):
 
 def _prediction_index(sources):
     from autotqft.evidence.tqft import report_index
-    from autotqft.verification.qualification import GENERAL_PROFILE, observable_index
+    from autotqft.verification.qualification import observable_index
 
     index = {}
     for name, kind in sources.kinds.items():
-        if kind not in ("topological_qualification", "physical_interpretation"):
+        if kind != "topological_qualification":
             continue
-        if kind == "topological_qualification":
-            index[name] = report_index(sources.bound_report(name))
+        original = sources.bound_report(name)
+        if "profile" not in original:
+            index[name] = report_index(original)
             continue
-        # Research notes remain readable, but only bound interpretations
-        # can supply predictions for the selected category.
-        try:
-            original = sources.bound_report(name)
-        except ValueError:
-            continue
-        if original["profile"] == GENERAL_PROFILE:
+        if "profile" in original:
             view = {key: original.get(key) for key in ("profile", "status", "reason")}
             data = original.get("derived_data")
             if original["status"] == "interpreted" and isinstance(data, dict):
@@ -156,74 +144,12 @@ def _prediction_index(sources):
     return index
 
 
-def check_qualification(raw, category):
-    """Check a selected original report's scope/bindings, without native work.
-
-    Keep all derived data, chosen structures, reasons and operational nonresults.
-    This does not authenticate an independently edited mathematical assertion.
-    Task/material owners retain the original bytes and their recorded bindings.
-    """
+def read_bound_result(raw, category):
+    """Read a computed result for this input. Mathematical conclusions belong to its producer."""
     report = loads_source_json(raw, allow_float=True)
-    subject = category['construction_context']['subject']
-    if (not isinstance(report, dict) or
-            report.get('retained_result_reference') != category['retained_result_reference'] or
-            report.get('complete_presentation_reference') != subject):
-        raise ValueError('Qualification must bind the selected original category and presentation.')
-    if report.get('scope') == 'selected_spin_torus':
-        from autotqft.evidence.reference import validate
-        from autotqft.evidence.tqft import selected_fermion
-        selected_fermion(report)
-        if category['presentation_summary']['completeness'] != 'complete_N_F_R':
-            raise ValueError('A selected spin refinement needs the original complete N/F/R parent.')
-        # These are the producer's original associations, not new category
-        # verification. In particular, never reconstruct an extension on read.
-        for key in ('extension_result_reference', 'extension_presentation_reference'):
-            validate(report.get(key))
-        if 'extension_metric_property_reference' in report:
-            validate(report['extension_metric_property_reference'])
-        embedding = report.get('embedding')
-        labels = category['complete_presentation']['labels']
-        if (not isinstance(embedding, dict) or set(embedding) != set(labels) or
-                any(not isinstance(value, str) or not value for value in embedding.values()) or
-                len(set(embedding.values())) != len(labels) or
-                not isinstance(report.get('embedding_convention'), str)):
-            raise ValueError('Retain the supplied complete parent embedding and its convention.')
-        if report.get('status') == 'unresolved':
-            if report.get('data') is not None or not isinstance(report.get('reason'), str):
-                raise ValueError('A spin-refinement nonresult retains its reason and no predictions.')
-        elif report.get('status') == 'evaluated' and isinstance(report.get('data'), dict):
-            from autotqft.verification.qualification import check_spin_report
-            check_spin_report(report, embedding.values())
-            reject_floats(report['data'])
-        else:
-            raise ValueError('Expected the original selected genus-one spin qualification.')
-        return report
-    scope = ('fixed_NF_and_given_braiding' if
-             category['presentation_summary']['completeness'] == 'complete_N_F_R' else 'fixed_NF')
-    if report.get('scope') != scope:
-        raise ValueError('Qualification scope differs from the selected complete NF/NFR input.')
-    if 'metric_property_reference' in report and report['metric_property_reference'] != (
-            category.get('mathematical_properties', {}).get('reference')):
-        raise ValueError('Qualification requires its selected original metric property evidence.')
-    branches = report.get('interpretations')
-    if report.get('status') == 'unresolved':
-        if branches != {} or not isinstance(report.get('reason'), str):
-            raise ValueError('Operational qualification nonresults retain their reason and no predictions.')
-        return report
-    if report.get('status') != 'evaluated' or not isinstance(branches, dict) or set(branches) != set(BRANCH_SUBJECTS):
-        raise ValueError('Expected the original category-level qualification report.')
-    for name, branch in branches.items():
-        if (not isinstance(branch, dict) or branch.get('subject') != BRANCH_SUBJECTS[name] or
-                branch.get('status') not in {'PROVED', 'DISPROVED', 'UNRESOLVED'} or
-                not isinstance(branch.get('reason'), str)):
-            raise ValueError('Qualification branches preserve their original subject and scoped conclusion.')
-        if branch.get('data') is not None:
-            reject_floats(branch['data'])
-            data = branch['data']
-            presentation = category['complete_presentation']
-            if name != 'state_sum' and isinstance(data, dict) and 'labels' in data and (
-                    data['labels'] != presentation['labels'] or data.get('unit') != presentation['unit']):
-                raise ValueError('Qualification coordinates differ from the selected complete presentation.')
+    if (report.get("retained_result_reference") != category["retained_result_reference"] or
+            report.get("complete_presentation_reference") != category["construction_context"]["subject"]):
+        raise ValueError("The computed result belongs to a different category input.")
     return report
 
 
@@ -231,12 +157,9 @@ def select_branch(report, branch):
     """Expose a caller-selected branch; do not choose a replacement target."""
     if branch == 'spin_torus':
         from autotqft.evidence.tqft import selected_fermion
-        from autotqft.verification.qualification import check_spin_report
         if report.get('scope') != 'selected_spin_torus':
             raise ValueError('spin_torus selects an original supplied spin-refinement report.')
         available = report.get('status') == 'evaluated' and isinstance(report.get('data'), dict)
-        if available:
-            check_spin_report(report, report['embedding'].values() if 'embedding' in report else None)
         return {'branch': branch, 'report_status': report.get('status'),
                 'subject': 'selected_modular_extension_of_given_braiding',
                 # Preserve the producer's report disposition. Individual maps

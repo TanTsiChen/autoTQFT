@@ -82,7 +82,9 @@ def physical_predictions(spec, subject, report):
 
 def direct_observables(report, *, include_twist_matrix=True):
     """Select the same exact data for physical interpretation and numerical display."""
-    decision, data = qualification.direct_selection(report)
+    from copy import deepcopy
+    decision, original_data = qualification.direct_selection(report)
+    data = deepcopy(original_data)
     result = {"status": decision["status"], "reason": decision.get("reason"), "derived_data": None}
     if decision["status"] == "unsupported":
         return result
@@ -98,8 +100,6 @@ def direct_observables(report, *, include_twist_matrix=True):
              "subject": "given_braiding", "basis": decision["basis"],
              "S": qualification.ribbon_s_convention(decision["basis"])}
     if decision["branch"] == "bosonic_modular":
-        data["vacuum_index"] = data["labels"].index(data["unit"])
-        data["closed_surface_ground_space"] = qualification.closed_surface_predictions(data)
         scope["T"] = data["T_convention"]
     else:
         data["reduced"] = dict(data["reduced"])
@@ -109,7 +109,6 @@ def direct_observables(report, *, include_twist_matrix=True):
         block, diagonal, matrix = qualification.modular_block(data, decision["basis"])
         block[matrix] = [[value if i == j else {"rat": [0, 1]} for j in range(len(block[diagonal]))]
                          for i, value in enumerate(block[diagonal])]
-    reject_floats(data)
     result.update(physical_scope=scope, derived_data=data)
     return result
 

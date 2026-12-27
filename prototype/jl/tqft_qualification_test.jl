@@ -21,6 +21,16 @@ function checked(labels, N, F, R; unit=first(labels))
     end
 end
 
+# A distinct test-only vector exercises optional arithmetic failure without
+# replacing a global backend method or affecting later native qualifications.
+struct ChargeFailure <: AbstractVector{QQBarFieldElem}
+    values::Vector{QQBarFieldElem}
+    error::Exception
+end
+Base.size(v::ChargeFailure) = size(v.values)
+Base.getindex(v::ChargeFailure, i::Int) = v.values[i]
+Verify.fermionic_charge_mod_half(s, t::ChargeFailure; progress=nothing) = throw(t.error)
+
 @testset "metric order uses fusion dimensions, then the block labels" begin
     labels = ["1", "x", "y"]
     # Sparse dimension control, independent of the metric search.
@@ -150,6 +160,26 @@ end
             @test data["topological_spins_mod_1"] == [Q(0),Q(1)/2]
             # Bare sVec adds no intrinsic disk entropy: gamma=ln(1), not ln(sqrt(2)).
             @test data["topological_entanglement_entropy"]["gamma_nats"]["argument"] == 1
+            # Exercise the actual optional calculation boundary. Algebraic
+            # failure preserves the already established theory; cancellation
+            # and unexpected implementation errors are not swallowed.
+            for error in (DomainError(0,"optional charge control"), DivideError(),
+                          OverflowError("optional charge control"))
+                kept = deepcopy(data)
+                kept["reduced"]["twist_squares"] = ChargeFailure(kept["reduced"]["twist_squares"],error)
+                TQFTQualification.fermionic_observables!(kept)
+                @test !haskey(kept,"chiral_central_charge_mod_half")
+                @test kept["reduced"]["checks"]["central_charge"]["outcome"] == "UNRESOLVED"
+                @test kept["reduced"]["normalized_S"] == data["reduced"]["normalized_S"]
+                @test kept["reduced"]["twist_squares"] == data["reduced"]["twist_squares"]
+                @test kept["torus_ground_space"] == data["torus_ground_space"]
+                @test kept["topological_entanglement_entropy"] == data["topological_entanglement_entropy"]
+            end
+            for error in (InterruptException(), ErrorException("unexpected implementation control"))
+                kept = deepcopy(data)
+                kept["reduced"]["twist_squares"] = ChargeFailure(kept["reduced"]["twist_squares"],error)
+                @test_throws typeof(error) TQFTQualification.fermionic_observables!(kept)
+            end
         end
         nf = checked(labels,N,F,nothing)
         @test nf["interpretations"]["state_sum"]["status"] == "PROVED"

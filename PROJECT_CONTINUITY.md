@@ -354,6 +354,13 @@ mandatory per-step approval or new tracking format.
    implementation gap is established, record that finding and select the next
    open capability question rather than manufacture a patch or indefinitely
    extend the same model investigation.
+   For deterministic mathematics, compute the decision once and pass the
+   original result through its existing owner. Do not compensate for editable
+   summaries by making each receiver reinterpret proof flags or recheck the
+   mathematics. Separate research hypotheses from computed results at input.
+   Test the algorithm against independent expected values, and test transport
+   for unchanged input/result association. Numerical observation adequacy is
+   a separate scientific question and still needs its own checks.
 4. **Verify the effect at the required scope.** A bug regression should fail
    before repair and pass afterward where reproducible; new capabilities need
    independent mathematical or physical controls. Exercise the original affected

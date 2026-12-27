@@ -381,9 +381,18 @@ function fermionic_observables!(data; progress=nothing)
     # scientific-ref: Bonderson_Knapp_Patel_fermionic_tee@arxiv_1706_09420v2
     data["topological_entanglement_entropy"] = Verify.vacuum_disk_tee(
         reduced["total_quantum_dimension"]; sectors="one representative per local-fermion orbit")
-    charge = Verify._observed_exact_operation(progress,"FERMION_CENTRAL_CHARGE") do
-        S = matrix(Q,[reduced["normalized_S"][i][j] for i in 1:r,j in 1:r])
-        Verify.fermionic_charge_mod_half(S,reduced["twist_squares"];progress=progress)
+    pop!(data,"chiral_central_charge_mod_half",nothing)
+    charge = try
+        Verify._observed_exact_operation(progress,"FERMION_CENTRAL_CHARGE") do
+            S = matrix(Q,[reduced["normalized_S"][i][j] for i in 1:r,j in 1:r])
+            Verify.fermionic_charge_mod_half(S,reduced["twist_squares"];progress=progress)
+        end
+    catch error
+        # A failed optional algebraic observable does not undo the proved
+        # orbit theory. Interrupts, process deadlines and unexpected errors
+        # propagate to the caller; no unsuccessful charge is published.
+        error isa Union{DomainError,DivideError,OverflowError} || rethrow()
+        nothing
     end
     if charge === nothing
         reduced["checks"]["central_charge"] = Dict("outcome"=>"UNRESOLVED",
@@ -452,6 +461,8 @@ function qualify(labels, unit, N, F, R; metric_check=nothing, gram=nothing, prog
         # C*-valued cohomology admits U(1) representatives; this is intrinsic,
         # not an identity-metric test in a possibly nonorthonormal gauge.
         result["unitarizable"] = decision(true,"pointed complex fusion category admits a unitary structure")
+        result["checks"]["pointed_unitarity"] = Dict("outcome"=>"PROVED",
+            "fp_dimensions"=>[fp[a] for a in labels])
     end
     if metric_check === nothing
         qualify_metric!(result,labels,unit,N,F,R,gram;progress=progress)

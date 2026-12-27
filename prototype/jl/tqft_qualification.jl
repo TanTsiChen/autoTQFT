@@ -34,7 +34,7 @@ function main()
         spin = Dict{String,Any}("scope"=>"selected_spin_torus",
             "extension_unitarizable"=>result["unitarizable"], "extension_modular_status"=>modular["status"],
             "extension_checks"=>Dict(k=>checks[k] for k in ("pseudo_unitary","metric","metric_reused",
-                "identity_metric","diagonal_metric","full_metric") if haskey(checks,k)))
+                "identity_metric","diagonal_metric","full_metric","pointed_unitarity") if haskey(checks,k)))
         haskey(checks,"supplied_metric") && (spin["extension_metric"] = checks["supplied_metric"])
         if modular["status"] != "PROVED" || get(modular,"unitary",nothing) !== true
             spin["status"] = "unresolved"

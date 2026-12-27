@@ -201,7 +201,7 @@ class FermionOrbitComparisonTest(unittest.TestCase):
         target = self.targets[2]
         s, _ = self.independent_arrays(3)
         for other in ({'status': 'inapplicable'},
-                      {**target, 'profile': 'unqualified-nonpointed-scope'},
+                      {**target, 'status': 'unsupported'},
                       {**target, 'derived_data': {}}):
             result = compare(other, s=s)
             self.assertEqual(result['status'], 'prediction_unavailable')

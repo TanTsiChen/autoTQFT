@@ -34,8 +34,19 @@ from autotqft.realization.dense_reference import ReferenceUnavailable
 
 ROOT = Path(__file__).resolve().parents[3]
 CATEGORY = {"fixture": "category transport only; public-reader join mocked",
+            "construction_context": {"subject": {"sha256": "2"*64, "byte_count": 1}},
             "retained_result_reference": {"sha256": "1"*64, "byte_count": 1},
             "retained_result": {"body": {"artifacts": {"complete_presentation": {"sha256": "2"*64, "byte_count": 1}}}}}
+
+
+def bind_comparison_control(session, prediction=None):
+    """Supply the input subject for finite arithmetic tests, without a category-proof claim."""
+    session.kinds['inputs/category.json'] = 'category'
+    session.resources['inputs/category.json'] = json_text(CATEGORY).encode()
+    session.kinds['inputs/interpretation.json'] = 'topological_qualification'
+    session.resources['inputs/interpretation.json'] = json_text({
+        **(prediction or {}), 'retained_result_reference': CATEGORY['retained_result_reference'],
+        'complete_presentation_reference': CATEGORY['retained_result']['body']['artifacts']['complete_presentation']}).encode()
 
 
 def setup_fixture(root, *, literature_access=None, policy_name="access.json", physical_conditions=None, preference=None):
@@ -379,6 +390,7 @@ class ModularQuantityTest(unittest.TestCase):
                     resources=resources, kinds={'inputs/interpretation.json': 'physical_interpretation',
                                                 'inputs/alternative.json': 'reference'},
                     ledger={'quantity_comparisons': [{'resource': key} for key in keys]})
+                bind_comparison_control(session, target)
                 args = comparison_args()
                 args['comparisons'][0].update(relation='compatible', evidence_resources=[keys[0]])
                 args['comparisons'].append({**deepcopy(args['comparisons'][0]), 'relation': 'tension',
@@ -404,6 +416,7 @@ class ModularQuantityTest(unittest.TestCase):
             resources={'inputs/alternative.json': json_text(target).encode()},
             kinds={'inputs/interpretation.json': 'physical_interpretation', 'inputs/alternative.json': 'reference'},
             ledger={'quantity_comparisons': []})
+        bind_comparison_control(session, target)
         def retain(value, *, alternative=False, observation='inputs/one-measurement.json'):
             key = 'quantities/q%04d.json' % (len(session.ledger['quantity_comparisons'])+1)
             source = 'inputs/alternative.json' if alternative else 'inputs/interpretation.json'
@@ -710,7 +723,7 @@ class StudyHandoffTest(unittest.TestCase):
         files = {entry["name"]: (entry["kind"], inputs[entry["name"]]) for entry in manifest["files"]}
         prediction = {**(prediction if prediction is not None else derive_pointed(presentation("0010"), profile=PROFILE)), **CATEGORY}
         prediction["complete_presentation_reference"] = CATEGORY["retained_result"]["body"]["artifacts"]["complete_presentation"]
-        files["interpretation.json"] = ("physical_interpretation", json_text(prediction).encode())
+        files["interpretation.json"] = ("topological_qualification", json_text(prediction).encode())
         other = deepcopy(prediction if alternative is None else alternative)
         other["retained_result_reference"] = {"sha256": "3"*64, "byte_count": 1}
         other["complete_presentation_reference"] = {"sha256": "4"*64, "byte_count": 1}
@@ -785,6 +798,19 @@ class StudyHandoffTest(unittest.TestCase):
             for ref in measurements:
                 self.assertEqual(ref['status'], 'computed')
                 key = 'inputs/'+session.index['numerical_resources']['history/s0001/'+ref['resource']]['name']
+                measured = json.loads(session.resources[key])
+                path = (['result', 'candidates', 0, 'S']
+                        if measured['request']['kind'] == 'mapping_class' else ['result', 'S'])
+                # The actual conditional producer branch remains readable
+                # through the selected-field comparison entry, too.
+                selected = worker.dispatch('target-comparison.compare_quantity', {
+                    'quantity': 'fermion_orbit_data', 'prediction': 'inputs/interpretation.json',
+                    'observation': key, 'observation_paths': {'s': path}})
+                self.assertEqual(selected['status'], 'prediction_unavailable')
+                with self.assertRaises(WorkerRefused):
+                    worker.dispatch('target-comparison.compare_quantity', {
+                        'quantity': 'chiral_central_charge', 'prediction': 'inputs/interpretation.json',
+                        'observation': key, 'observation_path': path})
                 answer = worker.dispatch('target-comparison.compare_quantity', {'quantity': 'modular_data',
                     'observation': key, 'prediction': 'inputs/interpretation.json', 'tolerance': 1e-10,
                     'correspondence': {'target_indices': [0], 's_direction': 'forward', 'twist_direction': 'forward',
@@ -803,7 +829,7 @@ class StudyHandoffTest(unittest.TestCase):
             args['comparisons'][0]['evidence_resources'].append(answer['resource'])
             worker.dispatch('target-comparison.assess', args); worker.checkpoint()
             reopened = handoff.reopen_comparison(worker.run_root)
-            self.assertEqual(len(reopened['quantity_files']), 2)
+            self.assertEqual(len(reopened['quantity_files']), 4)
             handoff.prepare_feedback_task(self.root/'modular-feedback-input', comparison_run=worker.run_root)
             feedback = Worker(self.root/'modular-feedback', 'lattice-proposal', self.root/'modular-feedback-input')
             _, files, _ = read_task(self.root/'modular-feedback-input')
@@ -1116,6 +1142,10 @@ class StudyHandoffTest(unittest.TestCase):
             index["category_binding"] = binding(files["category.json"][1])
             files["handoff.json"] = ("reference", json_text(index).encode())
             task, run = self.root / ("proof-task-" + str(matches)), self.root / ("proof-run-" + str(matches))
+            if not matches:
+                with self.assertRaisesRegex(ValueError, 'different category input'):
+                    freeze_task(task, role="target_comparison", files=files)
+                continue
             freeze_task(task, role="target_comparison", files=files)
             worker = Worker(run, "target-comparison", comparison_task=task)
             session = worker.comparison_session
@@ -1130,6 +1160,84 @@ class StudyHandoffTest(unittest.TestCase):
                 request["prediction"] = "inputs/independent.json"
             result = worker.dispatch("target-comparison.compare_quantity", request)
             self.assertEqual(json.loads(session.resources[result["resource"]])["targets_selected_category"], matches)
+
+    def test_target_subject_is_invariant_under_report_copies_and_extra_citations(self):
+        def prediction(q):
+            return {'profile': 'finite-comparison-control@v1', 'status': 'interpreted',
+                    'checks': {'transport_control_only': True}, 'limitations': ['No category proof or phase claim.'],
+                    'physical_scope': {'type': 'bosonic_unitary_modular'},
+                    'derived_data': {'closed_surface_ground_space': {
+                        'examples': [{'genus': 1, 'dimension': q}]}}}
+        self.quantity_worker(prediction=prediction(2), alternative=prediction(2))
+        manifest, inputs, _ = read_task(self.root/'quantity-input', role='target_comparison')
+        files = {entry['name']: (entry['kind'], inputs[entry['name']]) for entry in manifest['files']}
+        files['target-copy.json'] = ('reference', inputs['interpretation.json'])
+        unrelated = json.loads(inputs['alternative.json'])
+        unrelated['derived_data'] = prediction(1)['derived_data']
+        unrelated['retained_result_reference']['sha256'] = '5'*64
+        unrelated['complete_presentation_reference']['sha256'] = '6'*64
+        files['unrelated.json'] = ('reference', json_text(unrelated).encode())
+        freeze_task(self.root/'alias-input', role='target_comparison', files=files)
+        worker = Worker(self.root/'alias-run', 'target-comparison', comparison_task=self.root/'alias-input')
+        self.addCleanup(worker.close)
+        session = worker.comparison_session
+        spectrum = 'inputs/'+session.index['numerical_resources']['runs/p0001/prefixes.json']['name']
+        refs = {}
+        for name in ('interpretation', 'target-copy', 'alternative', 'unrelated'):
+            refs[name] = worker.dispatch('target-comparison.compare_quantity', {
+                'quantity': 'closed_surface_dimension', 'observation': spectrum,
+                'prediction': 'inputs/'+name+'.json'})['resource']
+            self.assertEqual(json.loads(session.resources[refs[name]])['status'], 'compared')
+        args = comparison_args(worker)
+        args['summary']['assessment']['discrimination'] = 'DISTINGUISHES_TARGET_WITHIN_TESTED_SET'
+        args['comparisons'][0].update(relation='compatible', target_resources=['inputs/interpretation.json', 'inputs/unrelated.json'])
+        args['comparisons'].append({**deepcopy(args['comparisons'][0]), 'relation': 'tension',
+            'target_resources': ['inputs/alternative.json'], 'evidence_resources': [refs['alternative']]})
+        args['tested_alternatives'] = [{'hypothesis_resource': 'inputs/alternative.json',
+                                       'comparison_indices': [1], 'result': 'disfavored'}]
+        for name in ('interpretation', 'target-copy'):
+            args['comparisons'][0]['evidence_resources'] = [refs[name], refs['unrelated']]
+            with self.assertRaisesRegex(WorkerRefused, 'Equal measured coarse'):
+                worker.dispatch('target-comparison.assess', args)
+        # A real difference in the stated alternative remains comparable.
+        args['comparisons'][0]['evidence_resources'] = [refs['target-copy']]
+        args['comparisons'][1].update(target_resources=['inputs/unrelated.json'], evidence_resources=[refs['unrelated']])
+        args['tested_alternatives'][0]['hypothesis_resource'] = 'inputs/unrelated.json'
+        worker.dispatch('target-comparison.assess', args); worker.checkpoint()
+        reopened = handoff.reopen_comparison(worker.run_root)
+        self.assertEqual(len(reopened['quantity_files']), 4)
+
+    def test_cold_comparison_recovers_legacy_ordering_from_the_original_spectrum(self):
+        from autotqft.realization import comparison_program
+        def prediction(q):
+            return {'profile': 'finite-comparison-control@v1', 'status': 'interpreted',
+                    'checks': {'transport_control_only': True}, 'limitations': ['No category proof or phase claim.'],
+                    'physical_scope': {'type': 'bosonic_unitary_modular'},
+                    'derived_data': {'closed_surface_ground_space': {
+                        'examples': [{'genus': 1, 'dimension': q}]}}}
+        worker = self.quantity_worker(prediction=prediction(2), alternative=prediction(1))
+        session = worker.comparison_session
+        spectrum = 'inputs/'+session.index['numerical_resources']['runs/p0001/prefixes.json']['name']
+        retain = comparison_program._retain_quantity
+        def legacy(params, session, result, *args):
+            result['hypothesis_analysis'].pop('ordered_prefix_supported', None)
+            return retain(params, session, result, *args)
+        args = comparison_args(worker)
+        args['comparisons'][0]['relation'] = 'compatible'
+        args['comparisons'].append({**deepcopy(args['comparisons'][0]), 'relation': 'tension',
+            'target_resources': ['inputs/alternative.json']})
+        with patch.object(comparison_program, '_retain_quantity', side_effect=legacy):
+            for row in args['comparisons']:
+                ref = worker.dispatch('target-comparison.compare_quantity', {
+                    'quantity': 'closed_surface_dimension', 'observation': spectrum,
+                    'prediction': row['target_resources'][0]})
+                self.assertEqual(ref['status'], 'compared')
+                row['evidence_resources'] = [ref['resource']]
+        args['summary']['assessment']['discrimination'] = 'DISTINGUISHES_TARGET_WITHIN_TESTED_SET'
+        args['tested_alternatives'] = [{'hypothesis_resource': 'inputs/alternative.json',
+                                       'comparison_indices': [1], 'result': 'disfavored'}]
+        worker.dispatch('target-comparison.assess', args); worker.checkpoint()
+        self.assertEqual(len(handoff.reopen_comparison(worker.run_root)['quantity_files']), 2)
 
     def test_no_citation_can_supply_an_unmeasured_exterior_gap(self):
         worker = self.quantity_worker()

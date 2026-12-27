@@ -4,7 +4,7 @@ No pentagon/hexagon replay, search for another braiding, or lattice realization.
 Existing pivotal operators reduce spherical existence to exact linear algebra
 over F2, not enumeration of 2^rank sign assignments. Positive unitarizability
 uses an exact metric or the pointed-category theorem; non-pseudounitarity is
-a necessary-condition obstruction. Other metric existence remains unresolved.
+a necessary-condition obstruction. Failed recovery leaves other metrics open.
 """
 module TQFTQualification
 using ..Verify, Nemo
@@ -47,6 +47,291 @@ function spherical_structure(labels, unit, N, F; progress=nothing)
              "sign_variables"=>length(labels), "sign_equations"=>length(equations)))
 end
 
+function metric_block_keys(labels, unit, N, F)
+    # Prefer small inverses. The verifier checks the proposed form on all blocks.
+    keys4 = unique(k[1:4] for k in keys(F) if !(unit in k[1:3]))
+    function order(key)
+        a,b,c,d = key
+        size = sum(get(N,(a,b,e),0)*get(N,(e,c,d),0) for e in labels)
+        (size,key)
+    end
+    last.(sort!(order.(keys4)))
+end
+
+function association_block(labels, N, F, key)
+    a,b,c,d = key
+    n(x,y,z) = get(N,(x,y,z),0)
+    left = [(e,i,j) for e in labels for i in 1:n(a,b,e) for j in 1:n(e,c,d)]
+    right = [(f,k,l) for f in labels for k in 1:n(b,c,f) for l in 1:n(a,f,d)]
+    M = matrix(Q, [F[(a,b,c,d,e,f)][(i,j,k,l)] for (e,i,j) in left, (f,k,l) in right])
+    M, left, right
+end
+
+"""Intersect a linear space of vectorized metrics with G X = Y† G."""
+function restrict_metrics(forms, X, Y=X)
+    n = nrows(X)
+    C = zero_matrix(Q,n^2,ncols(forms))
+    for p in 1:ncols(forms), i in 1:n, j in 1:n
+        C[(i-1)*n+j,p] = sum(forms[(i-1)*n+k,p]*X[k,j] -
+            conj(Y[k,i])*forms[(k-1)*n+j,p] for k in 1:n)
+    end
+    iszero(C) ? forms : forms * Nemo.kernel(C;side=:right)
+end
+
+"""Try to recover each multiplicity metric up to positive scale.
+
+For an F subblock A=F[e,f] and B=F⁻¹[f,e], the metric equations give
+H_e A=B† H_f. Thus AB is self-adjoint for H_e=G₁⊗G₂. Tracing out either
+vertex gives an operator self-adjoint for the other Gram matrix. These
+are linear constraints in the original bases, with no supplied gauge.
+"""
+function metric_shapes(labels,unit,N,F,R;progress=nothing,keys4=metric_block_keys(labels,unit,N,F))
+    shapes = Dict(k=>identity_matrix(Q,n) for (k,n) in N if n > 0)
+    # R_ab† G_ab R_ab = G_ba. Solve both input orders together using
+    # the lexicographically first order as the common basis.
+    swap(k) = (k[2],k[1],k[3])
+    representative(k) = min(k,swap(k))
+    spaces = Dict(k=>identity_matrix(Q,n^2) for (k,n) in N if n > 1 && k == representative(k))
+    exchanges = Dict(k=>matrix(Q,[R[k][(i,j)] for i in 1:N[k], j in 1:N[k]]) for k in keys(spaces))
+    pending(k) = haskey(spaces,representative(k))
+    function constrain(k, X, Y=X)
+        pending(k) || return true
+        if k != representative(k)
+            k = swap(k)
+            T = exchanges[k]
+            inverse = inv(T)
+            X, Y = T*X*inverse, T*Y*inverse
+        end
+        V = restrict_metrics(spaces[k],X,Y)
+        ncols(V) == 0 && return false
+        if ncols(V) == 1
+            iszero(V[1,1]) && return false
+            m = N[k]
+            G = matrix(Q,m,m,[V[i,1]/V[1,1] for i in 1:m^2])
+            Verify._metric_positive_definite(G) || return false
+            shapes[k] = G
+            if k != swap(k)
+                T = exchanges[k]
+                other = Verify._metric_dagger(T)*G*T
+                shapes[swap(k)] = inv(other[1,1])*other
+            end
+            delete!(spaces,k)
+        else
+            spaces[k] = V
+        end
+        true
+    end
+    function trace_constraints(pair, P)
+        x,y = pair
+        m,n = N[x],N[y]
+        if pending(x)
+            A = matrix(Q,[sum(P[(i-1)*n+k,(j-1)*n+k] for k in 1:n) for i in 1:m,j in 1:m])
+            constrain(x,A) || return false
+        end
+        if pending(y)
+            B = matrix(Q,[sum(P[(k-1)*n+i,(k-1)*n+j] for k in 1:m) for i in 1:n,j in 1:n])
+            constrain(y,B) || return false
+        end
+        true
+    end
+    for k in sort!(collect(keys(spaces)))
+        k[1] == k[2] || continue
+        M = exchanges[k]
+        constrain(k,M,inv(M)) || return nothing
+    end
+    tracker = Verify.start_progress(progress,"MULTIPLICITY_METRIC_SHAPES",()->length(keys4))
+    function process(key)
+        a,b,c,d = key
+        L(e) = ((a,b,e),(e,c,d))
+        D(f) = ((b,c,f),(a,f,d))
+        needed(pair) = any(pending,pair) && all(k->get(N,k,0)>0,pair)
+        any(e->needed(L(e)) || needed(D(e)),labels) || return true
+        M, left, right = association_block(labels,N,F,key)
+        B = inv(M)
+        for e in unique(first.(left)), f in unique(first.(right))
+            x,y = L(e),D(f)
+            needed(x) || needed(y) || continue
+            I = findall(v->first(v)==e,left)
+            J = findall(v->first(v)==f,right)
+            A, C = M[I,J], B[J,I]
+            iszero(A) && continue
+            needed(x) && !trace_constraints(x,A*C) && return false
+            needed(y) && !trace_constraints(y,C*A) && return false
+            # A single path on each side may carry the same multiplicity
+            # space with scalar spectators. The determinant removes their
+            # unknown ratio from A† G A = r G.
+            if length(I) == length(J) == nrows(M)
+                for k in x
+                    pending(k) && k in y && N[k] == length(I) || continue
+                    z = det(A)
+                    r = (z*conj(z))^(1//N[k])
+                    constrain(k,A,r*C) || return false
+                end
+            end
+        end
+        true
+    end
+    for key in keys4
+        isempty(spaces) && break
+        consistent = process(key)
+        Verify.advance_progress!(tracker,key)
+        consistent || break
+    end
+    Verify.finish_progress!(tracker)
+    # Higher-dimensional solution spaces do not single out a form.
+    isempty(spaces) ? shapes : nothing
+end
+
+"""Propose a diagonal metric, or solve for the scales of known Gram shapes.
+
+For a square F or R block M, M† L M = D is equivalent to
+L M = (M⁻¹)† D. For diagonal metrics each nonzero entry fixes one ratio
+L[i]/D[j]. Tree norms multiply the norms of their two trivalent vertices.
+Eliminate the integer exponents, using positive algebraic roots throughout.
+The independent full metric check decides whether the proposal can be used.
+"""
+function metric_candidate(labels, unit, N, F, R; shapes=nothing, progress=nothing,
+                          keys4=metric_block_keys(labels,unit,N,F))
+    channels = sort!([k for (k,m) in N if m > 0])
+    scales(k) = shapes === nothing ? N[k] : 1
+    vertices = [(a,b,c,i) for (a,b,c) in channels if unit != a && unit != b for i in 1:scales((a,b,c))]
+    index = Dict(v=>i for (i,v) in enumerate(vertices))
+    # Unit vertices have fixed norm one. All other variables are squared norms.
+    vertex(a,b,c,i) = get(index, (a,b,c,shapes === nothing ? i : 1), 0)
+    rows = Dict{Int,Tuple{Dict{Int,Rational{BigInt}},QQBarFieldElem}}()
+    function add!(row, k, value)
+        k == 0 && return
+        row[k] = get(row,k,0) + value
+        iszero(row[k]) && delete!(row,k)
+    end
+    function relation(left, right, ratio)
+        isreal(ratio) && ratio > 0 || return false
+        row = Dict{Int,Rational{BigInt}}()
+        for k in left
+            add!(row,k,1)
+        end
+        for k in right
+            add!(row,k,-1)
+        end
+        while !isempty(row)
+            pivot = minimum(keys(row))
+            exponent = pop!(row,pivot)
+            if !haskey(rows,pivot)
+                rows[pivot] = (Dict(k=>v/exponent for (k,v) in row), ratio^inv(exponent))
+                return true
+            end
+            previous, value = rows[pivot]
+            for (k,v) in previous
+                add!(row,k,-exponent*v)
+            end
+            ratio /= value^exponent
+        end
+        isone(ratio)
+    end
+    function block(M, left, right, L=nothing, D=nothing)
+        dual = Verify._metric_dagger(inv(M))
+        if L !== nothing
+            M, dual = L*M, dual*D
+        end
+        for i in eachindex(left), j in eachindex(right)
+            iszero(M[i,j]) == iszero(dual[i,j]) || return false
+            iszero(M[i,j]) && continue
+            relation(left[i],right[j],dual[i,j]/M[i,j]) || return false
+        end
+        true
+    end
+    for (a,b,c) in channels
+        (a == unit || b == unit) && continue
+        m = N[(a,b,c)]
+        r = R[(a,b,c)]
+        block(matrix(Q,[r[(i,j)] for i in 1:m,j in 1:m]),
+              [(vertex(a,b,c,i),) for i in 1:m], [(vertex(b,a,c,j),) for j in 1:m],
+              shapes === nothing ? nothing : shapes[(a,b,c)],
+              shapes === nothing ? nothing : shapes[(b,a,c)]) || return nothing
+    end
+    function tree(path, keys_for)
+        shapes === nothing && return nothing
+        H = zero_matrix(Q,length(path),length(path))
+        for (p,(e,i,j)) in enumerate(path), (q,(f,k,l)) in enumerate(path)
+            e == f || continue
+            x,y = keys_for(e)
+            H[p,q] = shapes[x][i,k]*shapes[y][j,l]
+        end
+        H
+    end
+    # Rescaling G_ab^c by s_a s_b / s_c with s_unit = 1 preserves every
+    # equation. These directions are independent. An additive assignment
+    # t_c = t_a + t_b on fusion outcomes would take values n*t_a on a^n,
+    # impossible for finitely many simple labels unless every t_a vanishes.
+    max_rank = length(vertices) - (length(labels)-1)
+    tracker = Verify.start_progress(progress,"METRIC_SCALE_EQUATIONS",()->length(keys4))
+    for key in keys4
+        length(rows) == max_rank && break
+        a,b,c,d = key
+        M, left, right = association_block(labels,N,F,key)
+        consistent = block(M, [(vertex(a,b,e,i), vertex(e,c,d,j)) for (e,i,j) in left],
+                 [(vertex(b,c,f,k), vertex(a,f,d,l)) for (f,k,l) in right],
+                 tree(left,e->((a,b,e),(e,c,d))),tree(right,f->((b,c,f),(a,f,d))))
+        Verify.advance_progress!(tracker,key)
+        if !consistent
+            Verify.finish_progress!(tracker)
+            return nothing
+        end
+    end
+    Verify.finish_progress!(tracker)
+    # Fix free squared norms to one and solve for the pivots in reverse order.
+    weights = [Q(1) for _ in vertices]
+    for k in sort!(collect(keys(rows));rev=true)
+        row, value = rows[k]
+        weights[k] = value / prod((weights[j]^p for (j,p) in row); init=Q(1))
+    end
+    weight(a,b,c,i) = unit in (a,b) ? Q(1) : weights[vertex(a,b,c,i)]
+    shapes === nothing || return Dict(k=>weight(k...,1)*shapes[k] for k in channels)
+    Dict((a,b,c)=>diagonal_matrix([weight(a,b,c,i) for i in 1:N[(a,b,c)]]) for (a,b,c) in channels)
+end
+
+"""Use a candidate only if every positive Gram block and F/R isometry is proved."""
+function recover_metric!(checks, labels, unit, N, F, R; progress=nothing)
+    function verify(key, gram)
+        outcome, reason = Verify.verify_compatible_unitary_witness_v2(
+            labels, unit, N, F, gram; RM=R, progress=progress)
+        row = Dict{String,Any}("outcome"=>string(outcome), "reason"=>reason)
+        if outcome == :PROVED && key != "identity_metric"
+            row["gram"] = Dict(join(k,"|")=>[[G[i,j] for j in 1:ncols(G)] for i in 1:nrows(G)]
+                               for (k,G) in gram)
+        end
+        checks[key] = row
+        outcome
+    end
+    identity = Dict(k=>identity_matrix(Q,m) for (k,m) in N if m > 0)
+    status = verify("identity_metric", identity)
+    status == :PROVED && return decision(true, "positive identity metric and exact F/R isometries")
+    if status == :DISPROVED && R !== nothing
+        keys4 = metric_block_keys(labels,unit,N,F)
+        for mode in ("diagonal","full")
+            mode == "full" && !any(>(1),values(N)) && break
+            proposal = try
+                Verify._observed_exact_operation(progress,uppercase(mode)*"_METRIC_PROPOSAL") do
+                    shapes = mode == "full" ? metric_shapes(labels,unit,N,F,R;progress,keys4) : nothing
+                    mode == "full" && shapes === nothing && return nothing
+                    metric_candidate(labels,unit,N,F,R;shapes,progress,keys4)
+                end
+            catch err
+                err isa Union{DomainError, DivideError, OverflowError} || rethrow()
+                nothing
+            end
+            key = mode * "_metric"
+            if proposal === nothing
+                checks[key] = Dict("outcome"=>"UNRESOLVED",
+                    "reason"=>"Could not recover a $mode metric in the supplied fusion bases.")
+            elseif verify(key,proposal) == :PROVED
+                return decision(true, "recovered positive $mode metric and exact F/R isometries")
+            end
+        end
+    end
+    decision(nothing, "No tested metric established unitarity. Other positive metrics remain undecided.")
+end
+
 function qualify(labels, unit, N, F, R; metric_check=nothing, progress=nothing)
     # A checked mathematical premise, not an editable property summary. The
     # public evidence reader owns its association with this exact NF/NFR.
@@ -85,11 +370,17 @@ function qualify(labels, unit, N, F, R; metric_check=nothing, progress=nothing)
     spherical[1] == :PROVED || return result
     d = spherical[3]["quantum_dimensions"]
     fp = Verify.perron_dims(labels, unit, N; progress=progress)
-    fp === nothing && return result
+    if fp === nothing
+        for key in ("bosonic_modular", "fermionic_anyon")
+            branches[key]["reason"] = "The Frobenius-Perron dimension calculation did not complete."
+        end
+        return result
+    end
     global_dimension = sum(d[a]^2 for a in labels)
     pseudo = global_dimension == sum(fp[a]^2 for a in labels)
     result["checks"]["spherical"] = spherical[3]
     result["checks"]["pseudo_unitary"] = pseudo
+    result["checks"]["positive_dimensions"] = all(d[a] == fp[a] for a in labels)
     if metric_check !== nothing
         pseudo || error("non-pseudounitarity contradicts the checked positive metric")
     elseif !pseudo
@@ -101,12 +392,10 @@ function qualify(labels, unit, N, F, R; metric_check=nothing, progress=nothing)
         # C*-valued cohomology admits U(1) representatives; this is intrinsic,
         # not an identity-metric test in a possibly nonorthonormal gauge.
         result["unitarizable"] = decision(true,"pointed complex fusion category admits a unitary structure")
+        result["checks"]["pointed_unitarity"] = Dict("outcome"=>"PROVED",
+            "fp_dimensions"=>[fp[a] for a in labels])
     else
-        gram = Dict(k=>identity_matrix(Q,m) for (k,m) in N if m > 0)
-        metric = Verify.verify_compatible_unitary_witness_v2(labels,unit,N,F,gram; RM=R,progress=progress)
-        result["checks"]["identity_metric"] = Dict("outcome"=>string(metric[1]),"reason"=>metric[2])
-        result["unitarizable"] = decision(metric[1] == :PROVED ? true : nothing,
-            metric[1] == :PROVED ? "complete positive metric and F/R isometries" : "identity metric did not decide existence of another positive metric")
+        result["unitarizable"] = recover_metric!(result["checks"],labels,unit,N,F,R;progress)
     end
     branches["state_sum"]["data"] = Dict(
         "input_labels"=>labels, "input_quantum_dimensions"=>[d[a] for a in labels],

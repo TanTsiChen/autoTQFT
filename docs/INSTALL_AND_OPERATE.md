@@ -708,12 +708,24 @@ Exit 0 means the operation was evaluated, not that every interpretation is prove
 inspect the separately scoped `PROVED`/`DISPROVED`/`UNRESOLVED` branches. Exit 2 is
 an operational nonresult. No new retained proof or category DB is written.
 
+Read `physical.status` for the direct interpretation of the given braiding.
+When it is `interpreted`, `physical.type` is `bosonic_unitary_modular` or
+`fermionic_super_modular`, and `physical.branch` selects the matching result
+under `interpretations`. A proved obstruction gives `inapplicable`. A missing
+braiding gives `unsupported`. An unfinished decision gives `unresolved` with
+the cause in `physical.reason`. The independent mathematical branches retain
+their own conclusions, including nonunitary modular data.
+
 If the same category already has a checked Gram supplement, pass its original
 `PropertyRecord` as `properties`, or use `--properties <original-property-file>`.
 The existing property reader checks the exact category, presentation and NF/NFR
 association once. A proved compatible metric is reused without repeating its
-positivity or F/R isometries; missing/failed metric checks leave the ordinary
-qualification route available. The supplement's selected twists are **not**
+positivity or F/R isometries. The report records the source in
+`metric_property_reference`. A rejected or unfinished candidate is recorded
+separately in `supplied_metric`. Independent unitarity checks still run.
+For a recovered metric, the corresponding `checks.diagonal_metric` or
+`checks.full_metric` entry includes the verified Gram matrices.
+The supplement's selected twists are **not**
 automatically selected here. An editable summary, different original subject or
 changed witness is not accepted as original property evidence.
 

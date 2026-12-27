@@ -97,6 +97,13 @@ data. The original category proof and supplied-witness supplement are unchanged.
 An optional original property record supplies its already checked positive
 metric on the exact same presentation, without another isometry replay or
 automatically selecting its twists.
+The [direct decision](docs/design/categorical-refinement-profiles.md#direct-interpretation-of-the-given-braiding)
+under [#749](https://github.com/TanTsiChen/autoTQFT/issues/749) classifies
+the supplied braiding in the qualification report's `physical` field.
+The producer can recover diagonal and nondiagonal Gram matrices in the
+given fusion bases and verify them with the existing exact predicate.
+The [classification checks](docs/reports/theory-bulk-classification-2026-12-27.md)
+cover gauge changes, other transparent sectors and historical lattice targets.
 This is not universal unitarizability, braiding-existence or physical-phase
 classification. [#638](https://github.com/TanTsiChen/autoTQFT/issues/638) has a
 separate downstream implementation: explicitly prepared original reports persist

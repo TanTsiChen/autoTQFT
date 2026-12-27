@@ -1352,15 +1352,19 @@ class QualificationReceivingTest(unittest.TestCase):
 
     def test_operational_unknown_is_delivered_and_not_a_category_rejection(self):
         from autotqft.verification import qualification
-        with patch.object(qualification.julia_process, 'configured_julia_command',
-                          side_effect=OSError('injected unavailable runtime')):
+        error = OSError(2, 'injected unavailable runtime', 'local-runtime/julia')
+        with self.assertLogs(qualification.__name__, level='DEBUG') as diagnostics, patch.object(
+                qualification.julia_process, 'configured_julia_command', side_effect=error):
             lattice_task.prepare_lattice_task(self.output('unknown'),
                 category_root=self.root/'bosonic-category', brief=self.brief, qualify=True)
+        self.assertIn('injected unavailable runtime', '\n'.join(diagnostics.output))
         _, files, _ = lattice_task.read_task(self.output('unknown'))
         report = json.loads(files['qualification.json'])
         self.assertEqual(report['status'], 'unresolved')
         self.assertEqual(report['interpretations'], {})
-        self.assertIn('injected unavailable runtime', report['reason'])
+        self.assertIn(type(error).__name__, report['reason'])
+        self.assertNotIn(error.filename, json.dumps(report))
+        self.assertNotIn(error.strerror, json.dumps(report))
         for branch in [None, 'bosonic_modular']:
             result = finite_quantity_comparison('closed_surface_dimension', report, {}, {},
                                                  qualification_branch=branch)

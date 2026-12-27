@@ -6,14 +6,100 @@ that original proof. It does not decide all braidings on an NF or a microscopic
 realization. Each conclusion names its subject and its remaining uncertainty.
 """
 
+import logging
 import math
 from pathlib import Path
 import subprocess
 import time
 
-from autotqft.backends import julia_process
+from autotqft.backends import exact_algebraic as EXACT, julia_process
 from autotqft.evidence import category_contract as CONTRACT, exact_json as JSON
 from autotqft.verification.environment import scrub_source_blind
+
+
+_DIRECT = {"bosonic_modular": "bosonic_unitary_modular",
+           "fermionic_anyon": "fermionic_super_modular"}
+
+
+def _missing_braiding():
+    """A validated NF input limitation, independent of qualification execution."""
+    return {"status": "unsupported", "reason": "Direct interpretation requires a supplied braiding."}
+
+
+def _ribbon_coordinates(checks, labels, unit):
+    """Read the native ribbon coordinates needed for a decision about transparency."""
+    center = checks["transparent_simple_objects"]
+    if (checks["ribbon"]["outcome"] != "PROVED" or type(center) is not list
+            or unit not in center or len(set(center)) != len(center) or not set(center) <= set(labels)):
+        raise ValueError("Invalid transparent sector")
+    coordinates = {"labels": labels, "unit": unit, "transparent_simple_objects": center}
+    for name, source in (("twists", checks["ribbon"]), ("quantum_dimensions", checks["spherical"])):
+        values = source[name]
+        if type(values) is not dict or values.keys() != set(labels):
+            raise ValueError(f"Incomplete native {name}")
+        coordinates[name] = [EXACT.validate_literal(values[a]) for a in labels]
+    return coordinates
+
+
+def _physical_decision(result, labels, unit):
+    """Classify the supplied braiding once, alongside the exact native checks."""
+    branches = result["interpretations"]
+    checks = result["checks"]
+    unitary, spherical = result["unitarizable"], result["spherical"]
+    if type(checks) is not dict or type(branches) is not dict or set(branches) != {"state_sum", *_DIRECT}:
+        raise ValueError("Incomplete native qualification")
+    for decision in (unitary, spherical):
+        if (type(decision["value"]) not in (bool, type(None)) or
+                not isinstance(decision["reason"], str) or not decision["reason"].strip()):
+            raise ValueError("Invalid native existence decision")
+    for key, branch in branches.items():
+        subject = "given_braiding" if key in _DIRECT else "Drinfeld_center_of_input"
+        if (branch["subject"] != subject or branch["status"] not in ("PROVED", "DISPROVED", "UNRESOLVED")
+                or not isinstance(branch["reason"], str) or not branch["reason"].strip()):
+            raise ValueError("Invalid native qualification branch")
+
+    if result["scope"] == "fixed_NF":
+        return _missing_braiding()
+    # A proved obstruction still applies if another mathematical check is unfinished.
+    if unitary["value"] is False and checks["pseudo_unitary"] is not False:
+        raise ValueError("Missing non-pseudounitarity obstruction")
+    for decision in (unitary, spherical):
+        if decision["value"] is False:
+            return {"status": "inapplicable", "reason": decision["reason"]}
+    if spherical["value"] is None:
+        return {"status": "unresolved", "reason": spherical["reason"]}
+    for key in _DIRECT:
+        if branches[key]["status"] == "UNRESOLVED":
+            return {"status": "unresolved", "reason": branches[key]["reason"]}
+    coordinates = _ribbon_coordinates(checks, labels, unit)
+    center = coordinates["transparent_simple_objects"]
+    if all(branches[key]["status"] == "DISPROVED" for key in _DIRECT):
+        if center == [unit]:
+            raise ValueError("A trivial transparent sector cannot exclude both interpretations")
+        return {"status": "inapplicable",
+                "reason": "The transparent sector of the given braiding is neither trivial nor sVec."}
+    if unitary["value"] is None:
+        return {"status": "unresolved", "reason": unitary["reason"]}
+
+    key, = (name for name in _DIRECT if branches[name]["status"] == "PROVED")
+    branch = branches[key]
+    data = branch["data"]
+    proofs = ("pointed_unitarity", "metric", "identity_metric", "diagonal_metric", "full_metric")
+    if (branch["unitary"] is not True or checks["pseudo_unitary"] is not True
+            or checks["positive_dimensions"] is not True
+            or not any(isinstance(checks.get(p), dict) and checks[p].get("outcome") == "PROVED" for p in proofs)):
+        raise ValueError("Missing positive unitarity check")
+    # Compare only the classification fields, distinguishing JSON booleans from integers.
+    if JSON.canonical_json({k: data[k] for k in coordinates}) != JSON.canonical_json(coordinates):
+        raise ValueError("Inconsistent ribbon classification data")
+    if key == "fermionic_anyon":
+        fermion = data["local_fermion"]
+        if len(center) != 2 or fermion == unit or fermion not in center:
+            raise ValueError("Invalid local fermion")
+    elif center != [unit]:
+        raise ValueError("A modular category must have trivial transparent sector")
+    return {"status": "interpreted", "type": _DIRECT[key], "branch": key,
+            "reason": branch["reason"]}
 
 
 def check_spin_embedding(parent, extension, embedding):
@@ -93,7 +179,10 @@ def _qualify(spec, *, braided, metric_check, seconds, progress, spin_selection=N
     if seconds is not None and (type(seconds) not in (int, float) or not math.isfinite(seconds) or seconds <= 0):
         raise ValueError("qualification seconds must be positive and finite or omitted")
     raw = JSON.source_bytes(spec)
-    CONTRACT.validate_complete_spec_v3(JSON.loads_source_json(raw), braided=braided)
+    presentation = JSON.loads_source_json(raw)
+    CONTRACT.validate_complete_spec_v3(presentation, braided=braided)
+    labels, unit = presentation["labels"], presentation["unit"]
+    del presentation
     inputs = {"spec.json": raw}
     options = {}
     if metric_check is not None:
@@ -119,8 +208,9 @@ def _qualify(spec, *, braided, metric_check, seconds, progress, spin_selection=N
                 pass
 
     def unresolved(reason):
-        return {"status": "unresolved", "reason": reason, "scope": scope,
-                **({"data":None} if spin_selection is not None else {"interpretations":{}})}
+        decision = {"status": "unresolved", "reason": reason}
+        return dict(decision, scope=scope, **({"data": None} if spin_selection is not None
+                    else {"interpretations": {}, "physical": decision if braided else _missing_braiding()}))
 
     try:
         environment = scrub_source_blind()
@@ -133,8 +223,9 @@ def _qualify(spec, *, braided, metric_check, seconds, progress, spin_selection=N
             completed = julia_process.capture_process(command, repo=repo, environment=environment,
                 deadline=deadline, observe_stderr_line=observe, new_session=False)
         if completed.returncode:
-            return unresolved(julia_process.process_failure_detail(completed.returncode,
-                completed.stderr[-4096:]))
+            logging.getLogger(__name__).debug("Native qualification failed: %r", completed.stderr[-4096:])
+            return unresolved("Native qualification failed with " +
+                              julia_process.process_failure_detail(completed.returncode))
         result = JSON.loads_source_json(completed.stdout)
         if type(result) is not dict or result.get("scope") != scope:
             raise ValueError("unusable qualification result")
@@ -142,9 +233,18 @@ def _qualify(spec, *, braided, metric_check, seconds, progress, spin_selection=N
             if (result.get("status") not in {"evaluated","unresolved"} or
                     (result["status"] == "evaluated" and type(result.get("data")) is not dict)):
                 raise ValueError("unusable spin qualification result")
-        elif (result.get("status") != "evaluated" or
-                set(result.get("interpretations", {})) != {"state_sum", "bosonic_modular", "fermionic_anyon"}):
+        elif result.get("status") != "evaluated":
             raise ValueError("unusable qualification result")
+        else:
+            try:
+                result["physical"] = _physical_decision(result, labels, unit)
+            except (KeyError, TypeError, ValueError) as error:
+                return unresolved(f"Incomplete native qualification result ({error})")
         return result
-    except (OSError, ValueError, RuntimeError, TimeoutError, subprocess.TimeoutExpired) as error:
+    except TimeoutError as error:
         return unresolved(str(error))
+    except subprocess.TimeoutExpired:
+        return unresolved("Native qualification timed out.")
+    except (OSError, ValueError, RuntimeError) as error:
+        logging.getLogger(__name__).debug("Native qualification unavailable", exc_info=True)
+        return unresolved(f"Native qualification unavailable ({type(error).__name__}).")

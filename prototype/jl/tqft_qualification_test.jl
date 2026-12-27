@@ -176,6 +176,16 @@ end
         @test haskey(result["interpretations"]["state_sum"]["data"],"topological_entanglement_entropy") == (sign == 1)
         @test result["interpretations"]["state_sum"]["status"] == "PROVED"
         @test result["checks"]["coherence_reverified"] === false
+        if sign == 1
+            gauge = Dict(k=>identity_matrix(Q,n) for (k,n) in N)
+            gauge[("t","t","t")][1,1] = Q(2)
+            Fg,Rg = gauge_tables(labels,"1",N,F,R,gauge)
+            changed = checked(labels,N,Fg,Rg)
+            @test changed["checks"]["identity_metric"]["outcome"] == "DISPROVED"
+            @test changed["checks"]["diagonal_metric"]["outcome"] == "PROVED"
+            @test changed["unitarizable"]["value"] === true
+            @test changed["interpretations"]["bosonic_modular"]["data"] == branch["data"]
+        end
         if sign == -1
             # A contradictory alleged positive premise is not allowed to
             # override the independent non-pseudounitarity obstruction.
@@ -196,8 +206,9 @@ end
     @test result["interpretations"]["state_sum"]["status"] == "PROVED"
     @test result["interpretations"]["bosonic_modular"]["status"] == "DISPROVED"
     @test result["interpretations"]["fermionic_anyon"]["status"] == "DISPROVED"
-    @test result["unitarizable"]["value"] !== false
-    @test !haskey(result["interpretations"]["state_sum"]["data"],"topological_entanglement_entropy")
+    @test result["unitarizable"]["value"] === true
+    @test result["checks"]["diagonal_metric"]["outcome"] == "PROVED"
+    @test haskey(result["interpretations"]["state_sum"]["data"],"topological_entanglement_entropy")
 
     gram = Dict(k=>(unit in (k[1],k[2]) || k[3] != "3" ? 1 : 3)*identity_matrix(Q,n)
         for (k,n) in N if n > 0)
@@ -216,16 +227,72 @@ end
     @test !("UNITARY_ASSOCIATOR_ISOMETRY" in phases)
     @test !("UNITARY_BRAIDING_ISOMETRY" in phases)
 
-    # An arbitrary exact basis does not come with the identity metric. This
-    # failure must leave metric existence unresolved, never a negative.
+    # The identity metric fails after rescaling, but a diagonal one is recovered.
     gauge = Dict(k=>(k[1] == unit || k[2] == unit ? 1 : 2)*identity_matrix(Q,n) for (k,n) in N)
     Fg,Rg = gauge_tables(labels,unit,N,F,R,gauge)
     changed = checked(labels,N,Fg,Rg;unit=unit)
-    @test changed["unitarizable"]["value"] === nothing
+    @test changed["unitarizable"]["value"] === true
+    @test changed["checks"]["diagonal_metric"]["outcome"] == "PROVED"
     @test changed["checks"]["identity_metric"]["outcome"] == "DISPROVED"
     @test changed["spherical"]["value"] === true
     @test changed["interpretations"]["state_sum"]["status"] == "PROVED"
-    @test !haskey(changed["interpretations"]["state_sum"]["data"],"topological_entanglement_entropy")
+    @test haskey(changed["interpretations"]["state_sum"]["data"],"topological_entanglement_entropy")
+
+    # A genuine change mixing multiplicity indices needs non-diagonal blocks.
+    gauge[("3","3","3")] = matrix(Q, [1 1; 0 1])
+    Fg,Rg = gauge_tables(labels,unit,N,F,R,gauge)
+    mixed = checked(labels,N,Fg,Rg;unit=unit)
+    @test mixed["unitarizable"]["value"] === true
+    @test mixed["checks"]["diagonal_metric"]["outcome"] == "UNRESOLVED"
+    @test mixed["checks"]["full_metric"]["outcome"] == "PROVED"
+    @test mixed["interpretations"]["bosonic_modular"]["status"] == "DISPROVED"
+    @test mixed["interpretations"]["fermionic_anyon"]["status"] == "DISPROVED"
+    @test mixed["interpretations"]["state_sum"]["data"] == result["interpretations"]["state_sum"]["data"]
+    # Test a complex, non-triangular change of basis independently of the
+    # positive-definiteness checker. Object scaling can change the norm.
+    z = root_of_unity(Q,4)
+    gauge[("3","3","3")] = matrix(Q,[Q(2) z; Q(1) Q(1)])
+    Fg,Rg = gauge_tables(labels,unit,N,F,R,gauge)
+    events = Any[]
+    mixed = TQFTQualification.qualify(labels,unit,N,Fg,Rg;progress=e->push!(events,e))
+    @test mixed["checks"]["full_metric"]["outcome"] == "PROVED"
+    G = mixed["checks"]["full_metric"]["gram"]["3|3|3"]
+    V = inv(gauge[("3","3","3")])
+    expected = transpose(map_entries(conj,V))*V
+    @test all(G[i][j]*expected[1,1] == G[1][1]*expected[i,j] for i in 1:2,j in 1:2)
+    @test any(e->e.phase=="MULTIPLICITY_METRIC_SHAPES",events)
+    @test any(e->e.phase=="UNITARY_BRAIDING_ISOMETRY" && e.state=="RETURNED",events)
+end
+
+@testset "linear constraints on two multiplicity spaces" begin
+    # A single synthetic associator tests the linear solver in isolation.
+    # No category or coherence verdict is inferred from this block.
+    first = ("a","a","z")
+    second = ("z","b","d")
+    reverse = ("b","z","d")
+    N = Dict(first=>3,second=>2,reverse=>2)
+    labels = ["a","b","z","d"]
+    append!(labels,["f$j" for j in 1:6])
+    for j in 1:6
+        N[("a","b","f$j")] = N[("a","f$j","d")] = 1
+    end
+    z = root_of_unity(Q,4)
+    T = matrix(Q,[1 1 0; 0 1 2; 0 0 1])
+    V = matrix(Q,[Q(1) z; Q(0) Q(1)])
+    exchange(M) = Dict((i,j)=>M[i,j] for i in 1:nrows(M), j in 1:ncols(M))
+    R = Dict(first=>exchange(identity_matrix(Q,3)),reverse=>exchange(inv(V)),second=>exchange(V))
+    # Exchange alone leaves a family of forms. No unique proposal is justified.
+    @test TQFTQualification.metric_shapes(labels,"unit",N,Dict(),R) === nothing
+    v = matrix(Q,6,1,collect(1:6))
+    orthogonal = identity_matrix(Q,6) - (Q(2)/Q(91))*v*transpose(v)
+    M = kronecker_product(T,V)*orthogonal
+    F = Dict(("a","a","b","d","z","f$j")=>
+        Dict((i,k,1,1)=>M[2*(i-1)+k,j] for i in 1:3, k in 1:2) for j in 1:6)
+    G = TQFTQualification.metric_shapes(labels,"unit",N,F,R)
+    @test G !== nothing
+    @test G[first] == transpose(inv(T))*inv(T)
+    @test G[second] == transpose(map_entries(conj,inv(V)))*inv(V)
+    @test G[reverse] == identity_matrix(Q,2)
 end
 
 @testset "non-self-dual fermionic data do not invent a spin theory" begin

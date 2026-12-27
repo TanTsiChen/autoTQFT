@@ -362,6 +362,10 @@ class AgentQualificationTest(unittest.TestCase):
         result = call('method-development.qualify_tqft', {**request, 'gram': gram})
         self.assertTrue(result['index']['branches']['state_sum']['unitary'])
         self.assertEqual(result['index']['direct']['status'], 'inapplicable')
+        numeric = call('method-development.read_tqft', {'ordinal': result['ordinal'],
+                       'view': 'numerical', 'json_path': []})
+        self.assertEqual(json.loads(numeric['text'])['status'], 'inapplicable')
+        self.assertNotIn('normalized_S', json.loads(numeric['text']))
         metric = call('method-development.read_tqft', {'ordinal': result['ordinal'],
                       'json_path': ['checks','supplied_metric']})
         self.assertEqual(json.loads(metric['text'])['outcome'], 'PROVED')
@@ -378,6 +382,9 @@ class AgentQualificationTest(unittest.TestCase):
         modular = call('method-development.qualify_tqft', {'result_id': source})
         self.assertEqual(modular['index']['direct']['type'], 'bosonic_unitary_modular')
         self.assertEqual(modular['index']['direct']['matrix_dimension'], 7)
+        numeric = call('method-development.read_tqft', {'ordinal': modular['ordinal'],
+                       'view': 'numerical', 'json_path': ['closed_surface_ground_space', 'examples', 1]})
+        self.assertEqual(json.loads(numeric['text']), {'genus': 1, 'dimension': 7})
         boson_observables = modular['index']['direct']['observables']
         self.assertEqual(boson_observables['chiral_central_charge']['meaning'], 'congruence_mod_8')
         self.assertEqual(boson_observables['twists']['power'], 1)
@@ -415,6 +422,25 @@ class AgentQualificationTest(unittest.TestCase):
         torus = read_prediction('closed_surface_dimension')['sectors']
         self.assertEqual(torus['11']['dimensions'], {'total': 2})
         self.assertNotIn('spin_mapping_class', observables)
+        preview = {'ordinal': general['ordinal'], 'view': 'numerical', 'json_path': []}
+        with patch.object(tqft, 'qualify', side_effect=AssertionError('unexpected requalification')):
+            page = call('method-development.read_tqft', preview)
+        self.assertEqual(page['source_reference'], general['reference'])
+        self.assertNotIn('reference', page)
+        values = json.loads(page['text'])
+        self.assertEqual(values['representatives'], ['0', '2'])
+        self.assertEqual(values['fermion_pairs'], [['0','6'], ['2','4']])
+        self.assertEqual(values['torus_ground_space']['sectors'], torus)
+        self.assertEqual(values['modular_spin_structure'], '00')
+        self.assertNotIn('topological_T', values)
+        self.assertEqual(values['topological_T_squared']['real'], [[1,0],[0,-1]])
+        self.assertEqual(values['topological_spins_mod_half'], [0, 0.25])
+        self.assertEqual(values['chiral_central_charge_mod_half'], 0.25)
+        self.assertAlmostEqual(values['normalized_S']['real'][0][0], 0.3826834323650898)
+        self.assertAlmostEqual(values['total_quantum_dimension'], (4+2*2**0.5)**0.5)
+        self.assertAlmostEqual(values['topological_entanglement_entropy']['gamma_nats'], 0.9605471789297305)
+        with self.assertRaises(WorkerRefused):
+            call('method-development.read_tqft', {**preview, 'view': 'unknown'})
         read = {'ordinal': general['ordinal'], 'json_path': path}
         twists = [{'rat': [1, 1]}, {'rat': [-1, 1]}]
         self.assertEqual(json.loads(call('method-development.read_tqft', read)['text']), twists)
@@ -422,6 +448,8 @@ class AgentQualificationTest(unittest.TestCase):
         with self.assertRaises(WorkerRefused):
             call('method-development.qualify_tqft', {**request, 'spin': {**spin, 'embedding': {'0': '0'}}})
         selected = call('method-development.qualify_tqft', {**request, 'spin': spin})
+        unsupported = call('method-development.read_tqft', {**preview, 'ordinal': selected['ordinal']})
+        self.assertEqual(json.loads(unsupported['text'])['status'], 'unsupported')
         dimensions = selected['index']['spin_torus']['sector_dimensions']
         self.assertIn('spin_mapping_class', selected['index']['spin_torus']['observables'])
         for sector, row in torus.items():
@@ -448,6 +476,8 @@ class AgentQualificationTest(unittest.TestCase):
         page = lattice.dispatch('lattice-proposal.read', {'resource': 'inputs/qualification.json', 'json_path': path})
         self.assertEqual(json.loads(page['text']), twists)
         Path(paths[0]).write_bytes(Path(paths[0]).read_bytes()+b' ')
+        with self.assertRaises(WorkerRefused):
+            call('method-development.read_tqft', preview)
         with self.assertRaises(WorkerRefused):
             call('method-development.read_tqft', read)
         with self.assertRaises(WorkerRefused):

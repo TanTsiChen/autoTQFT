@@ -37,8 +37,9 @@ When the task asks for physical consequences, use
 `retained_root_reference` as `result_id`. Use `index.direct` to identify
 unitary modular data or unitary fermion-orbit data for the given braiding,
 including non-Abelian theories. Read the predicted quantity with
-`autotqft_method_development_read_tqft` before drawing conclusions. Find
-paths for numerical predictions and conventions in `index.direct.observables`. Cite the
+`autotqft_method_development_read_tqft` before drawing conclusions. Use
+`view="numerical"` and `json_path=[]` to inspect the predicted values.
+Find exact paths and conventions in `index.direct.observables`. Cite the
 report path and field. For a fermion in a bosonic theory, read
 `fermion_centralizers` to select a full subcategory for `stacking`.
 See `program-method-development` for the validation and spin selections.

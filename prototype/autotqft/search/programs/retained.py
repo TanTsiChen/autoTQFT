@@ -240,23 +240,30 @@ def qualify_tqft(params, worker, program):
         entry["extension_id"] = spin["extension_id"]
     FILES.write_bytes_new(worker.run_root / name, raw)
     records.append(entry)
-    return {"authority": AUTHORITY, **entry, "index": tqft.report_index(result),
-            "usage": "Read index.direct.observables or index.spin_torus.observables using read_tqft. For fermions specify torus spin structure and parity. Resolving periodic-periodic parity needs extra data."}
+    index = tqft.report_index(result)
+    usage = ("Read index.direct.observables or index.spin_torus.observables using read_tqft. "
+             "For fermions specify torus spin structure and parity. Resolving periodic-periodic parity needs extra data.")
+    if index.get("direct", {}).get("status") == "interpreted":
+        usage += " For numerical values use read_tqft with view=numerical and json_path=[]."
+    return {"authority": AUTHORITY, **entry, "index": index, "usage": usage}
 
 
 @parameters({"type": "object", "additionalProperties": False, "required": ["ordinal", "json_path"],
              "properties": {"ordinal": {"type": "integer", "minimum": 1},
+                            "view": {"type": "string", "enum": ["exact", "numerical"],
+                                     "description": "Defaults to the exact report. Numerical shows direct predictions only."},
                             "offset": {"type": "integer", "minimum": 0},
                             "characters": {"type": "integer", "minimum": 1},
                             "json_path": {**JSON_SELECTION,
-                                          "description": "Object keys and zero-based array indices in the original report. Use the data_path from qualify_tqft."}}})
+                                          "description": "Keys and zero-based indices in the selected view. Use [] for its root."}}})
 def read_tqft(params, worker, program):
-    """Read an exact field, row or matrix as JSON text. Follow next_offset for additional pages."""
+    """Read an exact report or its numerical predictions. Follow next_offset for additional pages."""
     from autotqft.dshworker import WorkerRefused
 
     ordinal, path = params.get("ordinal"), params.get("json_path")
+    view = params.get("view", "exact")
     reports = worker.ledger.get("tqft_reports", [])
-    if (set(params) - {"ordinal", "json_path", "offset", "characters"} or
+    if (view not in ("exact", "numerical") or set(params) - {"ordinal", "json_path", "offset", "characters", "view"} or
             any(type(params.get(key, minimum)) is not int or params.get(key, minimum) < minimum
                 for key, minimum in (("offset", 0), ("characters", 1))) or type(ordinal) is not int or
             not 1 <= ordinal <= len(reports) or type(path) is not list):
@@ -266,12 +273,17 @@ def read_tqft(params, worker, program):
         raw = read_qualification(worker.run_root, entry, ordinal)
     except (ValueError, OSError) as error:
         raise WorkerRefused("invalid_request", "Original TQFT report is unavailable or changed.") from error
+    reference = {"reference": entry["reference"]}
     try:
+        if view == "numerical":
+            from autotqft.evidence import tqft
+            predictions = tqft.numerical_predictions(json.loads(raw))
+            raw = json.dumps(predictions, sort_keys=True, allow_nan=False).encode()
+            reference = {"view": view, "source_reference": entry["reference"]}
         page = text_page(raw, params, default_characters=8000, max_characters=8000)
     except ValueError as error:
         raise WorkerRefused("invalid_request", str(error)) from error
-    return {"authority": AUTHORITY, "ordinal": ordinal, "reference": entry["reference"],
-            **page}
+    return {"authority": AUTHORITY, "ordinal": ordinal, **reference, **page}
 
 
 def public_view(row):

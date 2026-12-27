@@ -67,17 +67,24 @@ def physical_predictions(spec, subject, report):
     The caller binds the original presentation and its qualification. An
     independently supplied report does not establish any of these premises.
     """
-    decision = qualification.direct_interpretation(report)
-    result = {"profile": GENERAL_PROFILE, "status": decision["status"], "reason": decision.get("reason"),
-              "derived_data": None, "checks": report.get("checks", {}),
-              "limitations": report.get("limitations", [])}
+    predictions = direct_observables(report)
+    data = predictions["derived_data"]
+    if data is not None and (data["labels"] != spec["labels"] or data["unit"] != spec["unit"]):
+        raise ValueError("The native qualification returned a different basis.")
+    result = {"profile": GENERAL_PROFILE, **predictions,
+              "checks": report.get("checks", {}), "limitations": report.get("limitations", [])}
     if "supplied_gram" in report:
         result["supplied_witness"] = {"complete_presentation_reference": subject, "gram": report["supplied_gram"]}
+    return result
+
+
+def direct_observables(report):
+    """Select the same exact data for physical interpretation and numerical display."""
+    decision = qualification.direct_interpretation(report)
+    result = {"status": decision["status"], "reason": decision.get("reason"), "derived_data": None}
     if decision["status"] != "interpreted":
         return result
     data = dict(report["interpretations"][decision["branch"]]["data"])
-    if data["labels"] != spec["labels"] or data["unit"] != spec["unit"]:
-        raise ValueError("The native qualification returned a different basis.")
     scope = {"type": decision["type"], "spacetime_dimension": "2+1",
              "subject": "given_braiding", "basis": decision["basis"]}
     if decision["branch"] == "bosonic_modular":

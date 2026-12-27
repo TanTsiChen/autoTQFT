@@ -1,6 +1,8 @@
 """Public complete-proof -> topological qualification -> cold CLI controls."""
 
 from copy import deepcopy
+from contextlib import redirect_stdout
+from io import StringIO
 import json
 import os
 from pathlib import Path
@@ -83,6 +85,9 @@ class QualificationBoundaryTest(unittest.TestCase):
                 self.assertEqual(result["status"], status)
                 self.assertIsNone(result["derived_data"])
                 self.assertNotIn("physical_scope", result)
+                preview = tqft.numerical_predictions(raw)
+                self.assertEqual(preview["status"], status)
+                self.assertNotIn("normalized_S", preview)
 
     def test_no_qualification_of_an_unverified_or_rejected_proposal(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -95,6 +100,32 @@ class QualificationBoundaryTest(unittest.TestCase):
                     tqft.qualify(root)
                 with self.assertRaises(ValueError):
                     tqft.interpret(root)
+
+    def test_numerical_view_requires_unitarity_and_retains_the_exact_decision(self):
+        value = {"rat": [1, 1]}
+        data = {"labels": ["1"], "unit": "1", "checks": {"S_unitarity": True},
+                "normalized_S": [[value]], "twists": [value], "T_convention": "diag(twists)",
+                "quantum_dimensions": [value], "total_quantum_dimension": value,
+                "closed_surface_dimensions": [value, value],
+                "topological_entanglement_entropy": {"gamma_nats": {"argument": value, "log_base": "e"}}}
+        branch = {"subject": "given_braiding", "status": "PROVED", "unitary": None, "data": data}
+        report = {"status": "evaluated", "scope": "fixed_NF_and_given_braiding",
+                  "interpretations": {"bosonic_modular": branch, "fermionic_anyon": {"status": "DISPROVED"}}}
+        for metric, reason in ((None, "unresolved"), (False, "inapplicable")):
+            branch["unitary"] = metric
+            output = tqft.numerical_predictions(report)
+            self.assertEqual(output["status"], reason)
+            self.assertNotIn("normalized_S", output)
+        branch["unitary"] = True
+        with patch("autotqft.backends.exact_algebraic.decode", side_effect=OverflowError):
+            failed = tqft.numerical_predictions(report)
+        self.assertEqual(failed["status"], "unavailable")
+        self.assertNotIn("normalized_S", failed)
+        self.assertEqual(MATH.direct_interpretation(report)["status"], "interpreted")
+        preview = tqft.numerical_predictions(report)
+        self.assertEqual(preview["status"], "available")
+        preview["labels"].clear()
+        self.assertEqual(data["labels"], ["1"])
 
 
 @unittest.skipUnless(os.environ.get("JULIA_BIN") and os.environ.get("JULIA_VERIFY_PROJECT"),
@@ -307,6 +338,7 @@ class NativeQualificationTest(unittest.TestCase):
             self.assertEqual((root/RECORD.FILE).read_bytes(),before)
         self.assertEqual(result["status"],"evaluated",result)
         self.assertIs(result["unitarizable"]["value"],False)
+        self.assertNotIn("topological_entanglement_entropy", tqft.numerical_predictions(result))
         branch = result["interpretations"]["fermionic_anyon"]
         # The existing F2 solver selects a spherical witness, not every
         # spherical structure. Here its local-fermion sign is incompatible.
@@ -390,11 +422,33 @@ class NativeQualificationTest(unittest.TestCase):
                     self.assertEqual(branches["state_sum"]["subject"],"Drinfeld_center_of_input")
                     self.assertEqual(branches["state_sum"]["data"]["topological_entanglement_entropy"]["gamma_nats"],
                                      {"log_base":"e","argument":{"rat":[2,1]}})
+                    original = deepcopy(result)
+                    preview = tqft.numerical_predictions(result)
+                    # Reuse the cold producer report to exercise both CLI views
+                    # and the unsupported N/F path without rerunning the solver.
+                    with patch.object(MATH, "qualify", return_value=result), redirect_stdout(StringIO()) as output:
+                        code = tqft.main([str(root), "--numerical"])
+                    self.assertEqual(code, 0 if braided else 2)
+                    rendered = json.loads(output.getvalue())
+                    for key in ("retained_result_reference", "complete_presentation_reference"):
+                        self.assertEqual(rendered.pop(key), result[key])
+                    self.assertEqual(rendered, preview)
+                    self.assertEqual(result, original)
+                    self.assertFalse(preview["floating_point_certified"])
                     if name == "semion":
                         from math import log
                         from autotqft.realization.comparison_program import finite_quantity_comparison
+                        from autotqft.realization.observables import matrix_from_record
 
                         data = branches["bosonic_modular"]["data"]
+                        self.assertEqual(preview["status"], "available")
+                        self.assertEqual(preview["labels"], data["labels"])
+                        self.assertEqual(preview["topological_spins_mod_1"], [0,0.25])
+                        self.assertEqual(preview["chiral_central_charge_mod_8"], 1)
+                        self.assertEqual(preview["closed_surface_ground_space"]["examples"][1]["dimension"], 2)
+                        self.assertAlmostEqual(matrix_from_record(preview["normalized_S"])[1,1], -2**-0.5)
+                        self.assertEqual(matrix_from_record(preview["topological_T"])[1,1], 1j)
+                        self.assertAlmostEqual(preview["topological_entanglement_entropy"]["gamma_nats"], log(2)/2)
                         self.assertEqual(data["topological_spins_mod_1"],[{"rat":[0,1]},{"rat":[1,4]}])
                         self.assertEqual(data["topological_entanglement_entropy"]["gamma_nats"]["argument"],
                                          data["total_quantum_dimension"])
@@ -410,9 +464,17 @@ class NativeQualificationTest(unittest.TestCase):
                         self.assertEqual(comparison["physical_regime"],"not_established_by_this_comparison")
                     elif name == "svec":
                         data = branches["fermionic_anyon"]["data"]
+                        self.assertEqual(preview["status"], "available")
+                        self.assertEqual(preview["topological_entanglement_entropy"]["gamma_nats"], 0)
+                        self.assertEqual(preview["total_quantum_dimension"], 1)
+                        self.assertEqual(preview["fermion_pairs"], [["1"," "]])
+                        self.assertNotIn("topological_T", preview)
                         self.assertEqual(data["fermion_pairs"],[["1"," "]])
                         self.assertEqual(data["topological_entanglement_entropy"]["gamma_nats"],
                                          {"log_base":"e","argument":{"rat":[1,1]}})
+                    else:
+                        self.assertEqual(preview["status"], "unsupported")
+                        self.assertNotIn("normalized_S", preview)
                     self.assertFalse(result["checks"]["coherence_reverified"])
                     self.assertEqual(before,{p.name:p.read_bytes() for p in root.iterdir() if p.is_file()})
                     observed = [json.loads(line) for line in completed.stderr.splitlines()]

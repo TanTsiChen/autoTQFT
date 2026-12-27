@@ -70,8 +70,12 @@ reproduction and data-delivery objectives are not discovery failures.
    `json_path` in separate calls to `autotqft_method_development_read_tqft`
    with that `ordinal`. Follow `next_offset` in the JSON text. Use the reported
    basis and distinguish the full set of simples from the fermion orbits.
-   For a numerical prediction, use the matching `index.direct.observables`
-   path. For a fermionic theory read the torus dimensions for the intended
+   For double-precision predictions, call the same reader with
+   `view="numerical"` and `json_path=[]`. To select a field in this view,
+   use e.g. `["topological_entanglement_entropy","gamma_nats"]`. Use
+   `source_reference` and the matching `index.direct.observables` path
+   to cite the original exact value. Keep the exact report for handoff.
+   For a fermionic theory read the torus dimensions for the intended
    boundary conditions and parity. The intrinsic charge is modulo one half.
    If unitarity is unresolved, a new qualification may supply `gram` keyed by
    `a|b|c` with an exact matrix for every allowed channel, including unit

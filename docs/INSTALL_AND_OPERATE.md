@@ -703,6 +703,12 @@ positive N/F/R proof, use its directory in the second command.
 "$AUTOTQFT_PYTHON" -B -m autotqft.evidence.tqft "$AUTOTQFT_WORK/braided-proof" --direct
 ```
 
+Supply the chosen fusion and braiding data in orthonormal fusion bases
+when possible. In those bases the interpreter checks the unitarity of the
+given F and R matrices directly. It can also verify positive inner products
+in other bases. It does not search for different F or R solutions with
+the same fusion rules.
+
 Python callers use `autotqft.evidence.tqft.interpret(root)`. The interpreter
 checks unitarity, compatibility of the twists with fusion and braiding,
 and which simple objects braid trivially with every anyon. The vacuum
@@ -718,6 +724,23 @@ An established obstruction gives `inapplicable`. Insufficient evidence gives
 `unresolved`, and N/F without a braiding gives `unsupported`. In each of
 these cases `derived_data` is null. Direct mode exits with zero for a
 completed decision, including `inapplicable`, and 2 for no decision.
+
+To inspect the predictions numerically, run
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m autotqft.evidence.tqft "$AUTOTQFT_WORK/braided-proof" --numerical
+```
+
+This view keeps ground-state counts as integers and gives double-precision
+values for quantum dimensions, vacuum-disk γ in nats, spin and central-charge
+residues when available, and modular matrices. Each complex matrix has
+`real` and `imaginary` arrays in the reported basis. For fermions,
+`representatives` fixes the order of the orbits for both matrices and
+quantum dimensions. The reported total dimension in this basis already
+counts each orbit once. The matrices apply to spin structure 00.
+Keep the exact `--direct` output for the lattice task. The numerical view
+provides no certified rounding bounds. A conversion failure returns
+`unavailable` without changing the exact decision.
 
 To inspect all branches, including the state sum for a fusion category,
 use the full report.
@@ -807,6 +830,14 @@ Use `autotqft_method_development_read_tqft` with the ordinal
 and a JSON path such as
 `["interpretations","fermionic_anyon","data","reduced","normalized_S"]`.
 Follow `next_offset` for additional pages of exact JSON text.
+For double-precision predictions from the same report, pass
+`view="numerical"` and `json_path=[]`, or select a field in that view
+such as `["topological_entanglement_entropy","gamma_nats"]`.
+The tool verifies the retained report before rendering it and returns
+`source_reference` for the original. Python callers can pass the result
+of `interpret(root)` or `qualify(root)` to
+`autotqft.evidence.tqft.numerical_predictions(report)`.
+Use the exact view for a separately selected spin extension.
 
 When a task calls for a single physical interpretation, select the
 `unitary-braided@v1` profile in `interpret_retained_category`, the lattice

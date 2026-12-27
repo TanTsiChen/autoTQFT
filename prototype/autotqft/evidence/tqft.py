@@ -37,6 +37,81 @@ def report_index(report):
     return view
 
 
+def numerical_predictions(report):
+    """Render the direct predictions of interpret() or qualify() for numerical use.
+
+    The caller owns the original report. Rendering neither authenticates arbitrary
+    input nor replaces the exact report in a lattice task.
+    """
+    import math
+    from copy import deepcopy
+    from functools import cache
+    from sympy import log
+    from autotqft.backends import exact_algebraic
+    from autotqft.verification.tqft import GENERAL_PROFILE, direct_observables
+
+    view = {"view": "numerical", "floating_point_certified": False}
+    if report.get("scope") == "selected_spin_torus":
+        return {**view, "status": "unsupported", "reason": "Use the exact view for a selected spin extension."}
+    direct = report if report.get("profile") == GENERAL_PROFILE else direct_observables(report)
+    if direct["status"] != "interpreted":
+        return {**view, "status": direct["status"], "reason": direct["reason"]}
+    scope, data = direct["physical_scope"], direct["derived_data"]
+    fermionic = scope["basis"] == "fermion_orbits"
+    block = data["reduced"] if fermionic else data
+    decode = exact_algebraic.LiteralDecoder()
+
+    @cache
+    def number(value):
+        z = complex(value)
+        if not (math.isfinite(z.real) and math.isfinite(z.imag)):
+            raise ValueError("Non-finite numerical prediction.")
+        return z
+
+    def real(value):
+        if value.is_real is not True:
+            raise ValueError("A real prediction is required.")
+        return number(value).real
+
+    def matrix(rows):
+        rows = [[number(decode(entry)) for entry in row] for row in rows]
+        return {"real": [[z.real for z in row] for row in rows],
+                "imaginary": [[z.imag for z in row] for row in rows]}
+
+    try:
+        twist_matrix = "topological_T_squared" if fermionic else "topological_T"
+        entropy = data["topological_entanglement_entropy"]
+        gamma = entropy["gamma_nats"]
+        argument = decode(gamma["argument"])
+        if gamma["log_base"] != "e" or argument.is_positive is not True:
+            raise ValueError("Missing positive argument for the vacuum-disk entropy.")
+        spins = "topological_spins_mod_half" if fermionic else "topological_spins_mod_1"
+        charge = "chiral_central_charge_mod_half" if fermionic else "chiral_central_charge_mod_8"
+        result = {**view, "status": "available", "type": scope["type"], "basis": scope["basis"],
+                  "matrix_dimension": len(block["normalized_S"]), "vacuum_index": block["vacuum_index"],
+                  "normalized_S": matrix(block["normalized_S"]),
+                  twist_matrix: matrix(block[twist_matrix]),
+                  "quantum_dimensions": [real(decode(v)) for v in block["quantum_dimensions"]],
+                  "total_quantum_dimension": real(decode(block["total_quantum_dimension"])),
+                  "topological_entanglement_entropy": {**entropy, "gamma_nats": real(log(argument))}}
+        if block.get(spins) is not None:
+            result[spins] = [real(decode(v)) if v is not None else None for v in block[spins]]
+        if data.get(charge) is not None:
+            result[charge] = real(decode(data[charge]))
+        if fermionic:
+            result.update(representatives=list(block["representatives"]), fermion_pairs=deepcopy(data["fermion_pairs"]),
+                          local_fermion=data["local_fermion"], torus_ground_space=deepcopy(data["torus_ground_space"]),
+                          modular_spin_structure="00", spin_TQFT=data["spin_TQFT"])
+        else:
+            result.update(labels=list(data["labels"]), T_convention=data["T_convention"],
+                          closed_surface_ground_space=deepcopy(data["closed_surface_ground_space"]))
+        return result
+    except (ArithmeticError, KeyError, TypeError, ValueError,
+            exact_algebraic.ProductExactAlgebraicOperationalUnavailable):
+        return {**view, "status": "unavailable",
+                "reason": "Numerical conversion failed. Consult the exact qualification report."}
+
+
 def _metric(original, spec, properties):
     if properties is None:
         return None, None
@@ -138,6 +213,8 @@ def main(argv=None):
     parser.add_argument("category", help="Original complete retained NF/NFR")
     parser.add_argument("--direct", action="store_true",
                         help="Identify the given bulk anyon theory and return its physical predictions.")
+    parser.add_argument("--numerical", action="store_true",
+                        help="Show the direct physical predictions in double precision for inspection.")
     metric = parser.add_mutually_exclusive_group()
     metric.add_argument("--properties", type=Path, help="Optional original property record; reuses only its proved metric")
     metric.add_argument("--gram", type=Path, help="Exact fusion-space Gram blocks, keyed by a|b|c")
@@ -148,11 +225,15 @@ def main(argv=None):
     gram = None if args.gram is None else JSON.loads_source_json(FILES.read_regular(args.gram, "Gram blocks"))
     if args.gram is not None and not isinstance(gram, dict):
         parser.error("--gram requires an object keyed by a|b|c")
-    operation = interpret if args.direct else qualify
+    operation = interpret if args.direct or args.numerical else qualify
     result = operation(args.category, properties=properties, gram=gram, seconds=args.seconds,
         progress=lambda event: print(json.dumps(event, ensure_ascii=True), file=sys.stderr, flush=True))
+    if args.numerical:
+        result = {**numerical_predictions(result),
+                  "retained_result_reference": result["retained_result_reference"],
+                  "complete_presentation_reference": result["complete_presentation_reference"]}
     print(json.dumps(result, ensure_ascii=True, allow_nan=False))
-    return 0 if result["status"] in ("evaluated", "interpreted", "inapplicable") else 2
+    return 0 if result["status"] in ("evaluated", "interpreted", "available", "inapplicable") else 2
 
 
 if __name__ == "__main__":

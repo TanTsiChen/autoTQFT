@@ -419,10 +419,11 @@ def prepare_lattice_task(output, *, category_root, brief, interpretation=None,
         raise ValueError("Select both a spin extension root and a fermion/embedding file.")
     if spin_extension_root is not None and Path(output).resolve().is_relative_to(Path(spin_extension_root).resolve()):
         raise ValueError("Task output must be outside the original extension proof.")
-    from autotqft.verification.tqft import MATRIX_PROFILE
+    from autotqft.verification.tqft import GENERAL_PROFILE, MATRIX_PROFILE
+    native_profile = interpretation_profile in (GENERAL_PROFILE, MATRIX_PROFILE)
     if ((interpretation_witness is not None or interpretation_seconds is not None) and
-            interpretation_profile != MATRIX_PROFILE):
-        raise ValueError("Witness and native seconds accompany the supplied matrix interpretation profile.")
+            not native_profile):
+        raise ValueError("Witness and native seconds require the general or supplied matrix interpretation profile.")
     from autotqft.evidence.category_properties import PropertyRecord
     properties = (PropertyRecord.load(category_properties if isinstance(category_properties, bytes)
                   else Path(category_properties).read_bytes()) if category_properties is not None else None)
@@ -461,7 +462,7 @@ def prepare_lattice_task(output, *, category_root, brief, interpretation=None,
         from autotqft.realization.tqft_interpretation import (
             InterpretationUnavailable, interpret_category_input)
         options = {}
-        if interpretation_profile == MATRIX_PROFILE:
+        if native_profile:
             from autotqft.evidence.exact_json import loads_source_json
             raw = None
             if interpretation_witness is not None:
@@ -474,7 +475,7 @@ def prepare_lattice_task(output, *, category_root, brief, interpretation=None,
                                               properties=properties, **options)
         if interpreted["status"] != "interpreted" and not allow_uninterpreted:
             raise InterpretationUnavailable(interpreted)
-        if interpretation_profile == MATRIX_PROFILE and raw is not None and 'supplied_witness' not in interpreted:
+        if native_profile and raw is not None and 'supplied_witness' not in interpreted:
             # Nonresults must retain the supplied research input too; positive
             # results already contain it in the producer's existing artifact.
             selected.append(("interpretation-witness.json", "reference", raw))
@@ -538,8 +539,8 @@ def main(argv=None):
     add_tqft_arguments(parser)
     parser.add_argument("--brief", required=True)
     parser.add_argument("--interpretation")
-    parser.add_argument("--interpretation-profile")
-    parser.add_argument("--interpretation-witness", help="Exact JSON metric/twists bound to the selected matrix presentation.")
+    parser.add_argument("--interpretation-profile", help="Use unitary-braided@v1 for general bosonic or fermionic N/F/R.")
+    parser.add_argument("--interpretation-witness", help="Presentation-bound exact Gram blocks. The supplied matrix profile also requires twists.")
     parser.add_argument("--interpretation-seconds", type=float, help="Explicit native interpretation wall time; not a scientific rejection threshold.")
     parser.add_argument("--allow-uninterpreted", action="store_true", help="Keep an unsupported profile as explicit nonprediction data and allow construction research.")
     parser.add_argument("--literature-access", choices=("enabled", "disabled"))

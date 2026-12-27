@@ -279,6 +279,24 @@ function decode_exact_value!(decoder::ExactValueDecoder, value;
     read_only ? stored : deepcopy(stored)
 end
 
+"""Decode a proposed fusion-space metric in the exact field of its parent.
+The metric predicate separately checks completeness, positivity and isometries."""
+function decode_gram!(decoder::ExactValueDecoder, N, blocks)
+    blocks isa AbstractDict || throw(SpecificationInputError("Gram data must be an object"))
+    G = Dict{NTuple{3,String},MatElem}()
+    for (key, rows) in blocks
+        parts = split(key,"|")
+        length(parts) == 3 || throw(SpecificationInputError("invalid Gram channel"))
+        channel = NTuple{3,String}(parts)
+        m = get(N,channel,0)
+        rows isa AbstractVector && length(rows) == m && m > 0 &&
+            all(row -> row isa AbstractVector && length(row) == m, rows) ||
+            throw(SpecificationInputError("Gram shape differs from its fusion channel"))
+        G[channel] = matrix(QQb, [decode_exact_value!(decoder, rows[i][j]) for i in 1:m, j in 1:m])
+    end
+    G
+end
+
 function decode_exact_value!(
         decoder::ExactValueDecoder, value,
         progress, coordinate; orientation, read_only::Bool=false)

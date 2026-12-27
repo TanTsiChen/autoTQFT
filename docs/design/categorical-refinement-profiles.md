@@ -114,7 +114,7 @@ Drinfeld/pivotal lineage. The chosen positive structure is used when it exists.
 | --- | --- | --- |
 | `state_sum` | Spherical C gives TV(C), with bulk **Z(C)**; report input dimensions and bulk total quantum dimension. For proved unitary C, conditional disk TEE uses that bulk dimension. | Input objects are bulk anyons, or complete center S/T was constructed. |
 | `bosonic_modular` | The **given braiding** and derived ribbon structure are nondegenerate; derive exact S, twists/spins, Gauss anomaly and closed-surface dimensions. Proved unitary inputs also supply conditional disk TEE. | A nonunitary mathematical TQFT is a Hermitian gapped phase, or a degenerate supplied R excludes every alternative R. |
-| `fermionic_anyon` | The **given braiding** has center sVec and the selected ribbon structure has a positive-dimension local fermion of twist -1; retain full premodular S and twists, plus exactly checked orbit S/T², fusion numbers and spins modulo 1/2. | A quotient complete category, selected spin TQFT, invertible sector, spin-surface dimensions, absolute central charge or microscopic realization. |
+| `fermionic_anyon` | The given braiding has centre sVec and a positive-dimension local fermion of twist −1. Keep full premodular S and twists, orbit S/T², fusion numbers and spin residues. Unitary theories also give intrinsic torus counts, disk TEE and a charge residue modulo 1/2. | A selected extension, periodic-periodic parity split, absolute central charge or microscopic realization. |
 
 The [#646 observable increment](https://github.com/TanTsiChen/autoTQFT/issues/646)
 has no pointedness or multiplicity restriction. Original-object spins are modulo
@@ -132,7 +132,7 @@ not a parity-projected or symmetry-resolved entropy. Nonunitary branches do not
 receive this physical prediction. Bosonic T is diag(twists), without a framing
 factor; c modulo eight does not determine absolute c or exp(-2*pi*i*c/24).
 
-Selected fermionic spin-sector maps and GSD need additional input; see the
+Full spin-sector maps and periodic-periodic parity counts need additional input. See the
 bounded [#647 operation below](#selected-fermionic-torus-refinement).
 Full-chain receiving/comparison is [#648](https://github.com/TanTsiChen/autoTQFT/issues/648),
 not part of this mathematical producer. Entanglement spectrum is excluded from
@@ -157,12 +157,115 @@ record's twists or mistake a negative ribbon child for a nonunitary parent.
 The result names the original property reference, and no metric algebra is
 repeated. Direct mathematical callers owe that same positive premise, just as
 they owe the original coherence proof; their argument is not new proof admission.
-Without such evidence, an unsuccessful nonpointed identity-metric trial remains
-unresolved. A general positive-metric search is outside this operation.
-The existing profile-based interpreter retains its supplied-witness contract. Receiving this new
-report into category input, lattice tasks and comparison belongs to the separate
-[#638](https://github.com/TanTsiChen/autoTQFT/issues/638) issue/PR, jointly reviewed
-for mathematical meaning; no downstream automatic invocation is introduced here.
+
+### Recovering a positive metric
+
+For a nonpointed N/F/R presentation whose identity metric fails, the
+interpreter tries to reconstruct positive diagonal Gram matrices. For each
+invertible block M the constraint M† L M = D is equivalent to
+L M = (M⁻¹)† D. When the metrics are diagonal, each nonzero entry fixes a
+ratio of squared norms. An F row or column has the product of the two
+vertex norms squared, and an R row or column has one vertex norm squared.
+Eliminating the exponents with positive algebraic roots gives a candidate
+metric. The existing metric verifier independently checks every block.
+
+When fusion has multiplicities, a change of basis can introduce
+off-diagonal entries in a vertex Gram matrix. Consider a subblock
+A = F[e,f] relating two intermediate outcomes and the reverse subblock
+B = F⁻¹[f,e]. The tree metrics on these outcomes obey H_e A = B† H_f.
+It follows that H_e AB = (AB)† H_e. Since H_e = G₁ ⊗ G₂, tracing over
+the second vertex gives G₁ Tr₂(AB) = Tr₂(AB)† G₁ by cyclicity on that
+vertex. Exchanging the vertices gives a linear constraint on G₂.
+The reverse product BA supplies constraints on the other fusion tree.
+
+The exchange relation R_ab† G_ab R_ab = G_ba lets the interpreter solve
+the constraints for both input orders in a common basis. For identical
+inputs the exchange itself supplies a linear constraint on G_aa.
+When a single path on each side carries
+the same multiplicity space with one-dimensional spectators, the relation
+A† G A = r G gives r = |det A|^(2/m) for a matrix of size m. This also
+gives a linear constraint. A one-dimensional solution space fixes a
+positive Gram matrix up to scale if its normalized generator is positive
+definite. Substituting the resulting matrices into L M = (M⁻¹)† D leaves
+only positive scalar ratios, which use the same elimination as above.
+Rescaling each G_ab^c by s_a s_b / s_c with positive s and s_unit = 1
+preserves all equations. Once only this freedom remains, the solver can
+fix a representative without inverting further associators.
+
+The verifier checks every proposed Gram matrix and every F and R isometry
+in the original bases. A failed reconstruction, including an underdetermined
+linear system, leaves unitarizability unresolved. An explicit Gram witness
+can still establish unitarity. A rejected supplied witness rules out only
+that witness.
+
+The `unitary-braided@v1` profile reads the physical predictions of the
+given braiding from this operation. It requires the proved unitary branch
+and exact S checks, including the orbit checks for a super-modular category.
+Category input, lattice preparation and target-aware comparison can use this
+profile without selecting a bosonic or fermionic family in advance. The
+`matrix-supplied-unitary-ribbon@v1` profile retains its supplied-witness contract.
+
+## Intrinsic fermionic predictions
+
+These predictions assume a unitary spin realization of the checked
+super-modular theory. They use the given braiding without choosing a
+particular modular extension. For an unpunctured torus let r be the number
+of local-fermion orbits. In the NS–NS basis each orbit contributes one
+state. Modular transformations connect the three even spin structures.
+The R–NS and R–R bases have one state per length-two vortex orbit and
+one per fixed vortex. Thus all four dimensions are r. All states in the
+three even spin structures have even parity. In R–R the fixed vortices
+have odd parity, and their number requires more data.
+See [Delmastro et al., Eqs. (A.33) and (A.40)](https://arxiv.org/pdf/2101.02218v3).
+In the vacuum-disk entropy the same orbit convention gives
+γ = ln(√(Σ_orbits d²)) [Bonderson et al., Eqs. (166)–(167)](https://arxiv.org/pdf/1706.09420v2).
+
+### Local derivation of the central-charge residue
+
+Write U = diag(θ²) on the orbits, m = ord(U), and S for the normalized
+orbit matrix. By [Cho et al., Eq. (4.10)](https://arxiv.org/pdf/2210.03681v1)
+and [You, Eq. (8)](https://arxiv.org/pdf/2311.01096v1), the linear
+congruence representation of the theta subgroup sends s to S and
+t² to V = uU, with u = exp(−2πi c/12). The following elimination uses
+only the existence of such a lift. The level and u are both unknown.
+
+1. Choose an even multiple N of the level. For any b coprime to 6N
+   there is a theta-subgroup word reducing to diag(b⁻¹,b) modulo N,
+   given in step 2. Conjugating t² by its inverse gives t^(2b²) modulo N.
+   Since V^m = u^m I, we have u^(m(b²−1)) = 1. The gcd of all such
+   b²−1 is 24. Indeed each is divisible by 24. The Chinese remainder
+   theorem allows b congruent to 5 modulo 16 and 9 while avoiding all
+   other prime divisors of N, so no higher power of two or three divides
+   the gcd. For any prime p above three one can likewise choose b
+   congruent to 2 modulo p. Hence V^(24m) = I.
+2. Now use any positive b coprime to 6m. Choose a such that
+   ab ≡ 1 modulo 2m and set k = (1−a)/2. With the standard generators
+   of SL(2,Z), define
+   h = t^(2k) s (t²s)^(b−1) t^(2k) s⁻¹. Direct multiplication gives rows
+   (2a−a²b,1−ab) and (ab−1,b), hence h is diagonal modulo every divisor
+   of ab−1. Replacing V by U in the corresponding matrix word H changes
+   only an overall scalar.
+3. To justify the same conjugation without knowing N, enlarge N to a
+   multiple of 48m. Write N = G B where B contains exactly the prime
+   powers in N supported on primes dividing b. Then G is divisible by
+   48m. We can impose ab ≡ 1 modulo G without changing H, since k
+   changes by a multiple of m. Choose e = 1 modulo G and 0 modulo B.
+   The image of t^(2e) equals V by step 1. Modulo G the word h is
+   diagonal, and modulo B the element t^(2e) is the identity. Thus
+   h⁻¹ t^(2e) h = t^(2e b²) modulo N, giving V H = H V^(b²).
+4. It follows that U H = z_b H U^(b²), with z_b = u^(b²−1). A nonzero
+   entry of the vacuum column supplies z_b because the vacuum twist is
+   one. The verifier checks this relation on every matrix entry.
+   As b ranges over integers coprime to 6m, the gcd again reaches 24.
+   Bézout coefficients combine the z_b into u^24 = exp(−4πi c).
+   We replay each scalar from this result and take half the phase in
+   turns of its complex conjugate, in [0,1/2).
+
+The word, level elimination and Bézout calculation above are local
+arguments. No vanishing-only criterion is used as a numerical charge.
+If the exact scalar checks fail, the charge stays unresolved. The
+calculation cannot determine an absolute lift, an edge theory or the
+thermal Hall conductance of a specific lattice model.
 
 ## Selected fermionic torus refinement
 

@@ -25,10 +25,9 @@ def interpret_category_input(category, *, profile, progress=None, witness=None, 
 
     The caller owns its evidence read. This consumer does not reopen evidence
     or grant verification authority to an independently supplied dictionary.
-    The matrix profile requires a supplied presentation-bound witness and a
-    native-operation wall budget; it does not repeat category coherence.
-    Select a profile explicitly. Failure of that scope is not a classification
-    of the category or a proof that no other physical interpretation exists.
+    The general profile interprets complete N/F/R without choosing its
+    statistics in advance. The explicit supplied-matrix profile still requires
+    a bound metric/twist witness and a native-operation wall allowance.
     """
     spec = category['complete_presentation']
     received = None
@@ -49,7 +48,8 @@ def interpret_category_input(category, *, profile, progress=None, witness=None, 
         # no structure search or inference from a mathematical tag occurs.
         witness = {'complete_presentation_reference': category['construction_context']['subject'],
                    **checked['witnesses']}
-    scalar_view = (profile != MATH.MATRIX_PROFILE and category['presentation_summary']['completeness'] == 'complete_N_F_R' and
+    scalar_view = (profile not in (MATH.MATRIX_PROFILE, MATH.GENERAL_PROFILE) and
+                   category['presentation_summary']['completeness'] == 'complete_N_F_R' and
                    spec['indexing'] == 'multiplicity@v2' and all(n <= 1 for *_, n in spec['N']))
     if scalar_view:
         # The public evidence owner has checked complete coordinate bounds.
@@ -63,6 +63,8 @@ def interpret_category_input(category, *, profile, progress=None, witness=None, 
     if category['presentation_summary']['completeness'] != 'complete_N_F_R':
         result = {"profile": profile, "status": "unsupported", "derived_data": None,
                   "reason": "This interpretation requires complete N/F/R; missing braiding is not a category refutation."}
+    elif profile == MATH.GENERAL_PROFILE:
+        result = MATH.derive_general(spec, category['construction_context']['subject'], witness, seconds, progress, **reuse)
     elif profile == MATH.MATRIX_PROFILE:
         result = MATH.derive_matrix(spec, category['construction_context']['subject'], witness, seconds, progress, **reuse)
     elif profile not in MATH.PROFILES:

@@ -16,6 +16,106 @@ from autotqft.evidence import category_contract as CONTRACT, exact_json as JSON
 from autotqft.verification.environment import scrub_source_blind
 
 
+GENERAL_PROFILE = "unitary-braided@v1"
+
+
+def observable_index(data, base, *, basis):
+    """Paths to available predictions in an original, interpreted report."""
+    out = {}
+
+    def point(name, source, path, key, **convention):
+        if source.get(key) is not None:
+            out[name] = {"path": path + [key], **convention}
+
+    if basis == "spin_sectors":
+        point("closed_surface_dimension", data, base, "sectors", genus=1, spin_surface_required=True)
+        point("spin_mapping_class", data, base, "maps")
+    else:
+        fermionic = basis == "fermion_orbits"
+        block = data.get("reduced") if fermionic else data
+        path = base + (["reduced"] if fermionic else [])
+        if isinstance(block, dict):
+            point("S", block, path, "normalized_S", basis=basis)
+            point("twists", block, path, "twist_squares" if fermionic else "twists", power=2 if fermionic else 1)
+            point("topological_spins", block, path, "topological_spins_mod_half" if fermionic
+                  else "topological_spins_mod_1", period=0.5 if fermionic else 1)
+            for name in ("quantum_dimensions", "total_quantum_dimension"):
+                point(name, block, path, name, basis=basis)
+            if fermionic:
+                point("orbit_fusion", block, path, "N")
+        if fermionic:
+            point("closed_surface_dimension", data, base, "torus_ground_space", genus=1, spin_surface_required=True)
+        else:
+            key = "closed_surface_ground_space" if "closed_surface_ground_space" in data else "closed_surface_dimensions"
+            point("closed_surface_dimension", data, base, key)
+    point("tee_gamma", data, base, "topological_entanglement_entropy")
+    if basis == "fermion_orbits":
+        point("chiral_central_charge", data, base, "chiral_central_charge_mod_half", meaning="congruence_mod_half")
+    else:
+        point("chiral_central_charge", data, base, "chiral_central_charge_mod_8", meaning="congruence_mod_8")
+    return out
+
+
+def closed_surface_predictions(data):
+    """Expose only exact positive integer dimensions indexed by genus."""
+    examples = []
+    for genus, value in enumerate(data.get("closed_surface_dimensions", [])):
+        if (isinstance(value, dict) and set(value) == {"rat"} and
+                isinstance(value["rat"], list) and len(value["rat"]) == 2 and
+                type(value["rat"][0]) is int and value["rat"][0] > 0 and value["rat"][1] == 1):
+            examples.append({"genus": genus, "dimension": value["rat"][0]})
+    return {"examples": examples,
+            "assumptions": "A gapped topological regime on a closed connected oriented vacuum surface without punctures, boundaries or defects; not exact finite-lattice degeneracy."}
+
+
+def direct_interpretation(report):
+    """Identify the physical data of the supplied braiding in a producer report.
+
+    Mathematical modularity, a state sum on the centre and an independently
+    selected spin extension each answer a different question.
+    """
+    def unavailable(status, reason):
+        return {"status": status, "reason": reason}
+
+    if report.get("scope") != "fixed_NF_and_given_braiding":
+        return unavailable("unsupported", "Direct anyon data require a complete N/F/R presentation.")
+    if report.get("status") != "evaluated":
+        return unavailable("unresolved", report.get("reason") or "Qualification did not complete.")
+    branches = report["interpretations"]
+    names = ("bosonic_modular", "fermionic_anyon")
+    positive = [name for name in names if branches[name]["status"] == "PROVED"]
+    if all(branches[name]["status"] == "DISPROVED" for name in names):
+        return unavailable("inapplicable", "The transparent sector is neither trivial nor sVec.")
+    if len(positive) != 1:
+        return unavailable("unresolved", "No unique direct modular or super-modular interpretation was established.")
+    name, = positive
+    row = branches[name]
+    if row.get("unitary") is not True:
+        metric = report.get("checks", {}).get("supplied_metric", {})
+        return unavailable("inapplicable" if row.get("unitary") is False else "unresolved",
+                           metric.get("reason") or report.get("unitarizable", {}).get("reason")
+                           or "A compatible positive metric was not established.")
+    fermionic = name == "fermionic_anyon"
+    data = row.get("data") if isinstance(row.get("data"), dict) else {}
+    modular = data.get("reduced") if fermionic else data
+    diagonal = "twist_squares" if fermionic else "twists"
+    if (row.get("subject") != "given_braiding" or not isinstance(modular, dict)
+            or not isinstance(modular.get("checks"), dict) or modular["checks"].get("S_unitarity") is not True):
+        return unavailable("unresolved", "The exact unitary modular data for this branch are incomplete.")
+    matrix, entries = modular.get("normalized_S"), modular.get(diagonal)
+    if (not isinstance(entries, list) or not entries or not isinstance(matrix, list)
+            or len(matrix) != len(entries)
+            or any(not isinstance(line, list) or len(line) != len(entries) for line in matrix)):
+        return unavailable("unresolved", "The exact unitary modular data for this branch are incomplete.")
+    basis = "fermion_orbits" if fermionic else "simple_objects"
+    observables = observable_index(data, ["interpretations", name, "data"], basis=basis)
+    return {"status": "interpreted", "branch": name,
+            "type": "fermionic_super_modular" if fermionic else "bosonic_unitary_modular",
+            "basis": basis, "observables": observables,
+            "matrix_dimension": len(entries), "S_path": observables["S"]["path"],
+            "T_squared_diagonal_path" if fermionic else "T_diagonal_path": observables["twists"]["path"]}
+
+
 def check_spin_embedding(parent, extension, embedding):
     """Check a supplied same-fusion-basis embedding of two complete N/F/R inputs.
 
@@ -53,7 +153,7 @@ def check_spin_embedding(parent, extension, embedding):
     return [embedding[a] for a in parent["labels"]]
 
 
-def qualify(spec, *, braided, metric_check=None, seconds=None, progress=None):
+def qualify(spec, *, braided, metric_check=None, gram=None, seconds=None, progress=None):
     """Qualify the fixed category by existing exact structural mathematics.
 
 The optional allowance bounds this operation, not category validity. Negative
@@ -62,13 +162,13 @@ the center as its bulk subject, not a silent substitution for the supplied R.
 Like the assumed coherence proof, an optional positive metric_check must already
 have been checked on this exact presentation and scope. The public evidence
 entry owns that association; this conditional mathematical call does not retain
-or authenticate evidence. It does not take a caller's classification summary.
+or authenticate evidence. A raw gram is instead checked in this operation.
 """
-    return _qualify(spec, braided=braided, metric_check=metric_check,
+    return _qualify(spec, braided=braided, metric_check=metric_check, gram=gram,
                     seconds=seconds, progress=progress)
 
 
-def qualify_spin(extension, *, fermion, parent_labels, metric_check=None, seconds=None, progress=None):
+def qualify_spin(extension, *, fermion, parent_labels, metric_check=None, gram=None, seconds=None, progress=None):
     """Torus spin data conditional on a complete extension and parent embedding.
 
     The selected labels must be the fermion's entire centralizer. The public
@@ -82,12 +182,12 @@ def qualify_spin(extension, *, fermion, parent_labels, metric_check=None, second
             len(set(parent_labels)) != len(parent_labels) or
             not set(parent_labels) <= set(extension["labels"])):
         raise ValueError("parent embedding needs distinct extension simple labels")
-    return _qualify(extension, braided=True, metric_check=metric_check,
+    return _qualify(extension, braided=True, metric_check=metric_check, gram=gram,
                     seconds=seconds, progress=progress,
                     spin_selection={"fermion":fermion,"parent_labels":parent_labels})
 
 
-def _qualify(spec, *, braided, metric_check, seconds, progress, spin_selection=None):
+def _qualify(spec, *, braided, metric_check, gram, seconds, progress, spin_selection=None):
     if type(braided) is not bool:
         raise TypeError("qualification requires an explicit complete NF/NFR scope")
     if seconds is not None and (type(seconds) not in (int, float) or not math.isfinite(seconds) or seconds <= 0):
@@ -96,6 +196,17 @@ def _qualify(spec, *, braided, metric_check, seconds, progress, spin_selection=N
     CONTRACT.validate_complete_spec_v3(JSON.loads_source_json(raw), braided=braided)
     inputs = {"spec.json": raw}
     options = {}
+    if gram is not None:
+        if metric_check is not None or type(gram) is not dict:
+            raise ValueError("Supply either exact Gram blocks or an already checked metric.")
+        gram = JSON.loads_source_json(JSON.source_bytes(gram))
+        sizes = {"|".join((a,b,c)): m for a,b,c,m in spec["N"] if m}
+        if set(gram) != set(sizes) or any(
+                type(rows) is not list or len(rows) != sizes[key] or
+                any(type(row) is not list or len(row) != sizes[key] for row in rows)
+                for key, rows in gram.items()):
+            raise ValueError("Supply a square Gram block for every allowed fusion channel, including the unit.")
+        options["gram"] = gram
     if metric_check is not None:
         if (type(metric_check) is not dict or metric_check.get("outcome") != "PROVED"
                 or type(metric_check.get("data")) is not dict
@@ -118,8 +229,11 @@ def _qualify(spec, *, braided, metric_check, seconds, progress, spin_selection=N
             except Exception:
                 pass
 
+    proposal = {} if gram is None else {
+        "supplied_gram" if spin_selection is None else "supplied_extension_gram": gram}
+
     def unresolved(reason):
-        return {"status": "unresolved", "reason": reason, "scope": scope,
+        return {"status": "unresolved", "reason": reason, "scope": scope, **proposal,
                 **({"data":None} if spin_selection is not None else {"interpretations":{}})}
 
     try:
@@ -145,6 +259,6 @@ def _qualify(spec, *, braided, metric_check, seconds, progress, spin_selection=N
         elif (result.get("status") != "evaluated" or
                 set(result.get("interpretations", {})) != {"state_sum", "bosonic_modular", "fermionic_anyon"}):
             raise ValueError("unusable qualification result")
-        return result
+        return {**result, **proposal}
     except (OSError, ValueError, RuntimeError, TimeoutError, subprocess.TimeoutExpired) as error:
         return unresolved(str(error))

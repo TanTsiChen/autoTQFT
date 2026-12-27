@@ -1049,6 +1049,159 @@ class MatrixInterpretationTest(unittest.TestCase):
         self.assertIsNone(missing['derived_data'])
 
 
+class GeneralInterpretationTest(unittest.TestCase):
+    def retain(self, spec):
+        from autotqft.evidence import category_record
+        from autotqft.verification.category_test import check
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        root = Path(temp.name)/'category'
+        root.mkdir()
+        proof = check(spec)
+        self.assertEqual(proof.outcome, 'PROVED')
+        category_record.retain(proof, root/category_record.FILE)
+        return root
+
+    def test_only_a_complete_proved_unitary_branch_supplies_physical_predictions(self):
+        from autotqft.verification import qualification
+        for name, subject in [('bosonic_modular', 'bosonic_unitary_modular'),
+                              ('fermionic_anyon', 'fermionic_super_modular')]:
+            other = 'fermionic_anyon' if name == 'bosonic_modular' else 'bosonic_modular'
+            data = {'normalized_S': [[1]], 'checks': {'S_unitarity': True}}
+            if name == 'fermionic_anyon':
+                data = {'reduced': {**data, 'twist_squares': [1]}}
+            else:
+                data['twists'] = [1]
+            branch = {'status':'PROVED', 'unitary': True, 'subject':'given_braiding', 'data':data}
+            report = {'status':'evaluated', 'scope':'fixed_NF_and_given_braiding',
+                      'interpretations': {name:branch, other:{'status':'DISPROVED'},
+                                          'state_sum':{'status':'PROVED','unitary':True}}}
+            self.assertEqual(qualification.direct_interpretation(report)['type'], subject)
+            for matrix in ([[1, 0]], [[1], [0]], [1], None):
+                candidate = deepcopy(report)
+                block = candidate['interpretations'][name]['data']
+                block.get('reduced', block)['normalized_S'] = matrix
+                self.assertEqual(qualification.direct_interpretation(candidate)['status'], 'unresolved')
+            for change, expected in (({'unitary':None}, 'unresolved'), ({'unitary':False}, 'inapplicable'),
+                                     ({'status':'UNRESOLVED'}, 'unresolved'), ({'data':{}}, 'unresolved'),
+                                     ({'status':'DISPROVED'}, 'inapplicable')):
+                candidate = deepcopy(report)
+                candidate['interpretations'][name].update(change)
+                choice = qualification.direct_interpretation(candidate)
+                self.assertEqual(choice['status'], expected)
+                self.assertNotIn('type', choice)
+            self.assertEqual(qualification.direct_interpretation({**report, 'scope':'fixed_NF'})['status'],
+                             'unsupported')
+
+    @unittest.skipUnless(os.environ.get('JULIA_BIN') and os.environ.get('JULIA_VERIFY_PROJECT'),
+                         'native runtime not configured')
+    def test_general_fermionic_profile_reaches_lattice_and_orbit_comparison(self):
+        from autotqft.completion.quantum_group import generate_a1
+        from autotqft.completion.subcategory import restrict_spec
+        from autotqft.realization import lattice_task
+        from autotqft.realization.comparison_program import (
+            fermion_orbit_comparison, finite_quantity_comparison, selected_quantity_comparison)
+        from autotqft.realization.tqft_qualification import prediction_index
+        spec = restrict_spec(generate_a1(6), ['0','2','4','6'])
+        root = self.retain(spec)
+        brief = root.parent/'brief.md'
+        brief.write_text('Use the intrinsic data of the given braiding.')
+        task = root.parent/'lattice'
+        lattice_task.prepare_lattice_task(task, category_root=root, brief=brief,
+                                          interpretation_profile=MATH.GENERAL_PROFILE)
+        manifest, files, _ = lattice_task.read_task(task)
+        kinds = {entry['name']:entry['kind'] for entry in manifest['files']}
+        result = json.loads(files['interpretation.json'])
+        self.assertEqual(result['physical_scope']['type'], 'fermionic_super_modular')
+        self.assertIn('Antiperiodic', result['physical_scope']['modular_spin_structure'])
+        view = prediction_index(kinds, files)['interpretation.json']
+        self.assertEqual(view['reduced_path'], ['derived_data','reduced'])
+        self.assertEqual(view['observables']['chiral_central_charge']['meaning'], 'congruence_mod_half')
+        data = result['derived_data']
+        self.assertEqual(data['local_fermion'], '6')
+        self.assertNotIn('closed_surface_ground_space', data)
+        self.assertNotIn('chiral_central_charge_mod_8', data)
+        self.assertEqual(data['spin_TQFT'], 'not_selected')
+        reduced = data['reduced']
+        self.assertNotIn('topological_T', reduced)
+        self.assertEqual(reduced['topological_T_squared'],
+                         [[{'rat':[1,1]}, {'rat':[0,1]}],[{'rat':[0,1]}, {'rat':[-1,1]}]])
+        comparison = fermion_orbit_comparison(result, twist_squares=[1.,-1.],
+            correspondence={'representatives':['6','4'], 'basis':'Both fermion partners',
+                            'twist_squares':{'direction':'forward',
+                                             'physical_interpretation':'Vacuum-relative double twist'}})
+        self.assertEqual(comparison['quantities']['twist_squares']['max_entry_discrepancy'], 0.)
+        surface = {'sector':'11', 'parity':'total', 'physical_interpretation':'Periodic along both cycles.'}
+        model = {'instance':{'shape':[2,2], 'periodic':[True,True]}}
+        single_sector = {'prefixes':[], 'sector':{'scoped_dimension':2, 'physical_full_dimension':4}}
+        estimate = finite_quantity_comparison('closed_surface_dimension', result, single_sector,
+                                              model, spin_surface=surface)
+        self.assertEqual(estimate['predicted_dimension'], 2)
+        self.assertFalse(estimate['global_sector_ordering_available'])
+        self.assertEqual(estimate['hypothesis_analysis']['status'], 'global_sector_ordering_unavailable')
+        legacy = {**result, 'derived_data':dict(data)}
+        legacy['derived_data'].pop('torus_ground_space')
+        legacy['derived_data'].pop('chiral_central_charge_mod_half')
+        for prediction, parity in ((legacy,'total'), (result,'odd')):
+            estimate = finite_quantity_comparison('closed_surface_dimension', prediction, {}, model,
+                                                  spin_surface={**surface, 'parity':parity})
+            self.assertEqual(estimate['status'], 'prediction_unavailable')
+        cc = {'meaning':'congruence_mod_half', 'orientation':'forward',
+              'physical_interpretation':'Chiral central charge with the chosen orientation.'}
+        value = selected_quantity_comparison('chiral_central_charge', result, 2.25, correspondence=cc)
+        self.assertEqual(value['comparison_period'], 0.5)
+        self.assertEqual(value['max_entry_discrepancy'], 0.)
+        for prediction, meaning in ((legacy,'congruence_mod_half'), (result,'congruence_mod_8')):
+            value = selected_quantity_comparison('chiral_central_charge', prediction, 2.25,
+                                                 correspondence={**cc, 'meaning':meaning})
+            self.assertEqual(value['status'], 'prediction_unavailable')
+
+    @unittest.skipUnless(os.environ.get('JULIA_BIN') and os.environ.get('JULIA_VERIFY_PROJECT'),
+                         'native runtime not configured')
+    def test_bosonic_general_profile_checks_nonorthonormal_gauge_without_supplied_twists(self):
+        from autotqft.evidence import tqft
+        from autotqft.realization.category_input import export_category_input
+        from autotqft.verification.properties_test import identity_gram
+        # Change just the sigma,sigma -> 1 basis by a factor of two.
+        spec = ising_presentation()
+        def scale(a,b,c):
+            return 2 if (a,b,c) == ('sigma','sigma','1') else 1
+        for key, value in spec['F'].items():
+            a,b,c,d,e,f = key.split('|')
+            factor = Fraction(scale(a,b,e)*scale(e,c,d), scale(b,c,f)*scale(a,f,d))
+            if factor != 1:
+                if 'rat' in value:
+                    new = Fraction(*value['rat'])*factor
+                    value['rat'] = [new.numerator, new.denominator]
+                else:
+                    square = factor**2/2
+                    value['coeffs'] = [-square.numerator,0,square.denominator]
+        spec['labels'] = ['psi','sigma','1']
+        root = self.retain(spec)
+        category = export_category_input(root)
+        gram = identity_gram(spec)
+        gram['sigma|sigma|1'] = [[{'rat':[1,4]}]]
+        witness = {'gram':gram, 'complete_presentation_reference':category['construction_context']['subject']}
+        with self.assertRaises(ValueError):
+            interpret_category_input(category, profile=MATH.GENERAL_PROFILE,
+                                     witness={**witness, 'complete_presentation_reference':'other'})
+        result = interpret_category_input(category, profile=MATH.GENERAL_PROFILE, witness=witness)
+        self.assertEqual(result['status'], 'interpreted', result.get('reason'))
+        self.assertEqual(result['physical_scope']['type'], 'bosonic_unitary_modular')
+        self.assertEqual(result['checks']['supplied_metric']['outcome'], 'PROVED')
+        data = result['derived_data']
+        self.assertEqual(data['vacuum_index'], 2)
+        self.assertEqual([v['dimension'] for v in data['closed_surface_ground_space']['examples']], [1,3,10,36])
+        self.assertEqual([r[i] for i,r in enumerate(data['topological_T'])], data['twists'])
+        self.assertEqual(data['twists'][0], {'rat':[-1,1]})
+        automatic = tqft.interpret(root)
+        self.assertEqual(automatic['physical_scope'], result['physical_scope'])
+        self.assertEqual(automatic['complete_presentation_reference'], result['complete_presentation_reference'])
+        self.assertEqual(automatic['checks']['identity_metric']['outcome'], 'DISPROVED')
+        self.assertEqual(automatic['checks']['diagonal_metric']['outcome'], 'PROVED')
+        self.assertEqual(automatic['derived_data'], data)
+
+
 class ExplicitInterpretationScopeTest(unittest.TestCase):
     def test_scope_is_required_before_reading_or_interpreting_input(self):
         from autotqft.realization import tqft_interpretation as owner

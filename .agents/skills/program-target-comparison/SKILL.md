@@ -62,7 +62,8 @@ two-cut overlaps and uninterpreted physical actions are not silently promoted
 to S. Dimensions derived from S share that measurement's limitations.
 
 Inspect `tqft_predictions` in `describe` for the available report paths,
-branch statuses and selected spin sectors. Read the relevant data before
+branch statuses and selected spin sectors. Use the `observables` paths and
+conventions for the physical interpretation or its `direct` entry. Read the relevant data before
 comparing a measured quantity. An original `topological_qualification` can
 supply the prediction. Select
 its `qualification_branch` explicitly. The proved **unitary bosonic** branch
@@ -74,6 +75,9 @@ Z(C); its supplied unitary disk TEE does not change the target to its center.
 Nonunitary mathematical data remain readable and citable. Unsupported quantities
 return `prediction_unavailable`, not a physical negative.
 
+For a `unitary-braided@v1` physical interpretation, omit `qualification_branch`.
+Select `modular_data` for the bosonic theory or `fermion_orbit_data` for
+the fermionic theory. The latter uses the reduced basis and squared twists.
 For already extracted quantities use `fermion_orbit_data`, `topological_spins`,
 `chiral_central_charge` or `spin_mapping_class`. `observation_path` selects an
 exact value in the same original frozen numerical JSON. For orbit data,
@@ -94,13 +98,16 @@ is fitted. Odd splitting bases need not be orthonormal; an inverse map uses the
 matrix inverse, not an assumed adjoint. Read each block status and
 `mapping_class_actions_complete`; an unresolved block does not discard other
 maps or dimensions. For `closed_surface_dimension`, `spin_surface` supplies the
-spin sector and even/odd/total parity correspondence. Orbit rank supplies none
-of these dimensions. Surface dimensions are conditional topological state-space
-dimensions, not exact finite-lattice degeneracy.
+spin sector and even/odd/total parity correspondence. The unitary fermionic
+report includes total counts for all four torus sectors. Sectors 00, 01 and
+10 have even ground states. Use only the total for 11 unless a selected
+extension supplies the parity split. Never compare that total with a
+single-parity spectrum. Interpret each count in the topological limit.
 
 Spin residues specify period one or one half; they are not twist phases.
-Central-charge comparisons explicitly select congruence modulo eight or an
-absolute value. An unavailable absolute lift remains unavailable even when the
+Use `congruence_mod_half` for the intrinsic fermionic charge and
+`congruence_mod_8` for a modular theory or selected extension.
+An unavailable absolute lift remains unavailable even when the
 congruence matches. Conditional vacuum-disk TEE retains its entropy and geometry
 assumptions; it is not an arbitrary region entropy. Preserve operational
 nonresults and branch-specific unknowns. Do not reconstruct categories on read,

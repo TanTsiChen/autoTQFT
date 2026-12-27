@@ -71,8 +71,12 @@ SPIN_RESIDUE_CORRESPONDENCE = {'type': 'object', 'properties': {
     'physical_interpretation': TEXT},
     'required': ['target_indices', 'period', 'direction', 'physical_interpretation'],
     'additionalProperties': False}
+CHARGE_CONVENTIONS = {
+    'congruence_mod_8': ('chiral_central_charge_mod_8', 8),
+    'congruence_mod_half': ('chiral_central_charge_mod_half', 0.5),
+    'absolute': ('absolute_chiral_central_charge', None)}
 CENTRAL_CHARGE_CORRESPONDENCE = {'type': 'object', 'properties': {
-    'meaning': {'type': 'string', 'enum': ['congruence_mod_8', 'absolute']},
+    'meaning': {'type': 'string', 'enum': list(CHARGE_CONVENTIONS)},
     'orientation': {'type': 'string', 'enum': ['forward', 'reversed']}, 'physical_interpretation': TEXT},
     'required': ['meaning', 'orientation', 'physical_interpretation'], 'additionalProperties': False}
 SELECTED_QUANTITIES = {
@@ -337,7 +341,8 @@ def fermion_orbit_comparison(prediction, *, s=None, twist_squares=None,
         'quantities': {key: {'status': 'prediction_unavailable', 'observed': matrix_record(value),
                             'predicted': None, 'difference': None, 'max_entry_discrepancy': None,
                             'within_comparison_tolerance': None} for key, value in observed.items()}}
-    if qualification_branch is None and prediction.get('profile') != 'pointed-unitary-super-modular@v1':
+    from autotqft.verification.qualification import GENERAL_PROFILE
+    if qualification_branch is None and prediction.get('profile') not in ('pointed-unitary-super-modular@v1', GENERAL_PROFILE):
         return {**result, 'status': 'prediction_unavailable', 'prediction_status': prediction.get('status')}
     data, conventions = _prediction_parts(prediction, qualification_branch)
     if data is None or conventions.get('type') != 'fermionic_super_modular':
@@ -426,7 +431,7 @@ def fermion_orbit_comparison(prediction, *, s=None, twist_squares=None,
     compared = sum(row['status'] == 'compared_conditionally' for row in result['quantities'].values())
     return {**result, 'status': ('compared' if compared == len(observed) else
                                'partially_compared' if compared else 'unresolved'),
-            'limitation': 'Original state precision, manifold coverage, cuts, physical operations and spin/parity correspondence remain independent obligations. Squared twists do not recover unsquared twists, an invertible sector, charge response or absolute central charge. No ground-space or entropy prediction follows from orbit count or normalization.'}
+            'limitation': 'Original state precision, manifold coverage, cuts, physical operations and spin/parity correspondence remain independent obligations. Squared twists do not recover unsquared twists, an invertible sector, charge response or absolute central charge. Torus dimensions and disk entropy require separate comparisons.'}
 
 
 def _prediction_parts(prediction, qualification_branch=None):
@@ -463,15 +468,8 @@ def _prediction_parts(prediction, qualification_branch=None):
         return data, {**selected, 'type': {'fermionic_anyon': 'fermionic_super_modular',
                                          'state_sum': 'bosonic_Drinfeld_center'}[qualification_branch]}
     data['vacuum_index'] = data['labels'].index(data['unit'])
-    examples = []
-    for genus, value in enumerate(data.get('closed_surface_dimensions', [])):
-        if (isinstance(value, dict) and set(value) == {'rat'} and
-                isinstance(value['rat'], list) and len(value['rat']) == 2 and
-                type(value['rat'][0]) is int and value['rat'][0] > 0 and value['rat'][1] == 1):
-            examples.append({'genus': genus, 'dimension': value['rat'][0]})
-    data['closed_surface_ground_space'] = {
-        'examples': examples,
-        'assumptions': 'A gapped topological regime on a closed connected oriented vacuum surface without punctures, boundaries or defects; not exact finite-lattice degeneracy.'}
+    from autotqft.verification.qualification import closed_surface_predictions
+    data['closed_surface_ground_space'] = closed_surface_predictions(data)
     return data, {**selected, 'type': 'bosonic_unitary_modular',
         'S': 'The producer normalized_S in original label order; retain its braiding convention.',
         'T': 'Vacuum-relative twists; no selected absolute framing phase or central-charge lift.'}
@@ -631,8 +629,7 @@ def _selected_scalar_prediction(quantity, data, correspondence):
     prediction; numerical discrepancies still compare binary64 operands.
     """
     if quantity == 'chiral_central_charge':
-        period = 8 if correspondence['meaning'] == 'congruence_mod_8' else None
-        key = 'chiral_central_charge_mod_8' if period else 'absolute_chiral_central_charge'
+        key, period = CHARGE_CONVENTIONS[correspondence['meaning']]
         values = [data[key]]
         inverse = correspondence['orientation'] == 'reversed'
     else:
@@ -740,8 +737,7 @@ def selected_quantity_comparison(quantity, prediction, observation, *, qualifica
     period = None
     try:
         if quantity == 'chiral_central_charge':
-            key = ('chiral_central_charge_mod_8' if correspondence['meaning'] == 'congruence_mod_8'
-                   else 'absolute_chiral_central_charge')
+            key, _ = CHARGE_CONVENTIONS[correspondence['meaning']]
             if data.get(key) is None:
                 return {**result, 'status': 'prediction_unavailable',
                         'reason': 'The selected theory output does not supply this central-charge meaning.'}
@@ -851,12 +847,19 @@ def finite_quantity_comparison(quantity, prediction, observation, model, *, genu
             error = next(jsonschema.Draft202012Validator(SPIN_SURFACE).iter_errors(spin_surface), None)
             if error is not None:
                 raise ValueError('Invalid spin-surface correspondence: ' + error.message)
-            if conventions.get('type') != 'fermionic_spin_torus' or genus != 1:
-                return {**result, 'status': 'prediction_unavailable', 'reason': 'This dimension needs a selected genus-one spin refinement.'}
-            row = data['sectors'][spin_surface['sector']]
-            predicted = {'examples': [{'genus': 1, 'dimension': row['dimensions'][spin_surface['parity']]}],
-                         'assumptions': data['surface_assumptions']}
-            result.update(spin_surface=deepcopy(spin_surface), spin_convention=data['spin_convention'],
+            subject = conventions.get('type') if isinstance(conventions, dict) else None
+            torus = (data if subject == 'fermionic_spin_torus' else
+                     data.get('torus_ground_space') if subject == 'fermionic_super_modular' else None)
+            if genus != 1 or not isinstance(torus, dict) or torus.get('genus') != 1:
+                return {**result, 'status': 'prediction_unavailable', 'reason': 'No torus prediction for this subject and genus.'}
+            row = torus['sectors'][spin_surface['sector']]
+            parity = spin_surface['parity']
+            if parity not in row['dimensions']:
+                return {**result, 'status': 'prediction_unavailable', 'spin_surface': deepcopy(spin_surface),
+                        'reason': 'The selected spin structure and parity require additional data.'}
+            predicted = {'examples': [{'genus': 1, 'dimension': row['dimensions'][parity]}],
+                         'assumptions': torus['surface_assumptions']}
+            result.update(spin_surface=deepcopy(spin_surface), spin_convention=torus['spin_convention'],
                           prediction_sector=deepcopy(row), parity_correspondence='supplied_not_certified')
         else:
             predicted = data.get("closed_surface_ground_space", {})

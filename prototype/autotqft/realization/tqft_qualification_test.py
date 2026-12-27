@@ -344,6 +344,30 @@ class AgentQualificationTest(unittest.TestCase):
 
     @unittest.skipUnless(os.environ.get('JULIA_BIN') and os.environ.get('JULIA_VERIFY_PROJECT'),
                          'native runtime not configured')
+    def test_agent_verifies_selected_metrics_and_does_not_promote_symmetric_braiding(self):
+        from autotqft.verification.properties_test import identity_gram
+        spec = json.loads((Path(__file__).resolve().parents[2]/'fixtures/mult_control_a4.spec.json').read_bytes())
+        self.retain('multiplicity', spec)
+        call = self.theory.dispatch
+        source, = call('method-development.list_retained', {})['retained']
+        request = {'result_id': source['result_id']}
+        for invalid in ({'bad': [[{'rat':[1,1]}]]}, {'outcome': 'PROVED'}):
+            with self.assertRaises(WorkerRefused):
+                call('method-development.qualify_tqft', {**request, 'gram': invalid})
+        gram = identity_gram(spec)
+        for a,b,c,m in spec['N']:
+            if m and spec['unit'] not in (a,b) and c == '3':
+                for i in range(m):
+                    gram['|'.join((a,b,c))][i][i] = {'rat':[3,1]}
+        result = call('method-development.qualify_tqft', {**request, 'gram': gram})
+        self.assertTrue(result['index']['branches']['state_sum']['unitary'])
+        self.assertEqual(result['index']['direct']['status'], 'inapplicable')
+        metric = call('method-development.read_tqft', {'ordinal': result['ordinal'],
+                      'json_path': ['checks','supplied_metric']})
+        self.assertEqual(json.loads(metric['text'])['outcome'], 'PROVED')
+
+    @unittest.skipUnless(os.environ.get('JULIA_BIN') and os.environ.get('JULIA_VERIFY_PROJECT'),
+                         'native runtime not configured')
     def test_nonpointed_and_selected_spin_from_theory_via_operator_to_lattice(self):
         from autotqft.completion.quantum_group import generate_a1
         extension = generate_a1(6)
@@ -352,6 +376,11 @@ class AgentQualificationTest(unittest.TestCase):
         parent, = call('method-development.list_retained', {})['retained']
         source = parent['result_id']
         modular = call('method-development.qualify_tqft', {'result_id': source})
+        self.assertEqual(modular['index']['direct']['type'], 'bosonic_unitary_modular')
+        self.assertEqual(modular['index']['direct']['matrix_dimension'], 7)
+        boson_observables = modular['index']['direct']['observables']
+        self.assertEqual(boson_observables['chiral_central_charge']['meaning'], 'congruence_mod_8')
+        self.assertEqual(boson_observables['twists']['power'], 1)
         boson = modular['index']['branches']['bosonic_modular']
         self.assertEqual(boson['fermion_candidates'], ['6'])
         choices = call('method-development.read_tqft', {'ordinal': modular['ordinal'],
@@ -371,6 +400,21 @@ class AgentQualificationTest(unittest.TestCase):
         self.assertEqual(branch['status'], 'PROVED')
         self.assertEqual(branch['local_fermion'], '6')
         path = branch['data_path'] + ['reduced', 'twist_squares']
+        self.assertEqual(general['index']['direct']['type'], 'fermionic_super_modular')
+        self.assertEqual(general['index']['direct']['matrix_dimension'], 2)
+        self.assertEqual(general['index']['direct']['T_squared_diagonal_path'], path)
+        self.assertNotIn('T_diagonal_path', general['index']['direct'])
+        observables = general['index']['direct']['observables']
+        self.assertEqual(observables['twists']['power'], 2)
+        self.assertEqual(observables['chiral_central_charge']['meaning'], 'congruence_mod_half')
+        def read_prediction(name):
+            response = call('method-development.read_tqft',
+                            {'ordinal': general['ordinal'], 'json_path': observables[name]['path']})
+            return json.loads(response['text'])
+        self.assertEqual(read_prediction('chiral_central_charge'), {'rat':[1,4]})
+        torus = read_prediction('closed_surface_dimension')['sectors']
+        self.assertEqual(torus['11']['dimensions'], {'total': 2})
+        self.assertNotIn('spin_mapping_class', observables)
         read = {'ordinal': general['ordinal'], 'json_path': path}
         twists = [{'rat': [1, 1]}, {'rat': [-1, 1]}]
         self.assertEqual(json.loads(call('method-development.read_tqft', read)['text']), twists)
@@ -379,6 +423,10 @@ class AgentQualificationTest(unittest.TestCase):
             call('method-development.qualify_tqft', {**request, 'spin': {**spin, 'embedding': {'0': '0'}}})
         selected = call('method-development.qualify_tqft', {**request, 'spin': spin})
         dimensions = selected['index']['spin_torus']['sector_dimensions']
+        self.assertIn('spin_mapping_class', selected['index']['spin_torus']['observables'])
+        for sector, row in torus.items():
+            for parity, count in row['dimensions'].items():
+                self.assertEqual(dimensions[sector][parity], count)
         self.assertEqual(set(dimensions), {'00', '01', '10', '11'})
         self.assertEqual(dimensions['11'], {'even': 1, 'odd': 1, 'total': 2})
         self.theory.checkpoint()
@@ -536,7 +584,7 @@ class QualificationReceivingTest(unittest.TestCase):
         self.assertEqual(result['status'], 'research_episode_completed', result)
         self.assertEqual(visits, [self.reports['bosonic']])
 
-    def test_bosonic_dimension_uses_explicit_branch_and_fermion_orbits_are_not_gsd(self):
+    def test_bosonic_dimension_uses_explicit_branch_and_fermionic_count_needs_spin_surface(self):
         model = {'instance': {'shape': [2, 2], 'periodic': [True, True]}}
         observation = {'prefixes': [], 'candidate_q': []}
         report = self.reports['bosonic']
@@ -558,6 +606,19 @@ class QualificationReceivingTest(unittest.TestCase):
         self.assertNotIn('closed_surface_dimensions', data)
         self.assertNotIn('chiral_central_charge_mod_8', data)
         self.assertEqual(select_branch(self.reports['fusion'], 'bosonic_modular')['status'], 'UNRESOLVED')
+        for sector in ('00', '01', '10', '11'):
+            for parity in ('total', 'even', 'odd'):
+                surface = {'sector': sector, 'parity': parity, 'physical_interpretation': 'Torus spin control.'}
+                result = finite_quantity_comparison('closed_surface_dimension', self.reports['fermionic'],
+                    observation, model, qualification_branch='fermionic_anyon', spin_surface=surface)
+                if sector == '11' and parity != 'total':
+                    self.assertEqual(result['status'], 'prediction_unavailable')
+                else:
+                    self.assertEqual(result['predicted_dimension'], 0 if parity == 'odd' else 2)
+        for genus in (0,2):
+            result = finite_quantity_comparison('closed_surface_dimension', self.reports['fermionic'],
+                observation, model, qualification_branch='fermionic_anyon', spin_surface=surface, genus=genus)
+            self.assertEqual(result['status'], 'prediction_unavailable')
 
     def test_nonunitary_data_are_retained_but_not_a_unitary_physical_prediction(self):
         report = self.reports['nonunitary']
@@ -757,6 +818,13 @@ class QualificationReceivingTest(unittest.TestCase):
         result = selected_quantity_comparison('chiral_central_charge', self.reports['fermionic'], 2.8,
             qualification_branch='fermionic_anyon', correspondence=correspondence)
         self.assertEqual(result['status'], 'prediction_unavailable')
+        for direction, measured in (('forward',2.8), ('reversed',-3.3)):
+            result = selected_quantity_comparison('chiral_central_charge', self.reports['fermionic'], measured,
+                qualification_branch='fermionic_anyon', correspondence={**correspondence,
+                    'orientation':direction, 'meaning':'congruence_mod_half'}, tolerance=1e-12)
+            self.assertEqual(result['comparison_period'], 0.5)
+            self.assertTrue(result['within_comparison_tolerance'])
+            self.assertIsNone(result['absolute_chiral_central_charge'])
         for observed in [float('nan'), float('inf'), [1.], 1j]:
             with self.subTest(observed=observed), self.assertRaises(ValueError):
                 selected_quantity_comparison('chiral_central_charge', self.reports['bosonic'], observed,

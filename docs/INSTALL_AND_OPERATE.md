@@ -692,8 +692,35 @@ predictions. The downstream interpreter/view integration is a separate issue/PR
 
 ### Category-level topological qualification
 
-To ask which supported topological interpretations follow from an already
-verified category, rather than validate caller-selected witnesses:
+To test whether given N/F/R data describe the bulk anyon theory of a
+bosonic or fermionic topological order, use the direct TQFT interpreter.
+Run the first command only for a new complete input. For an existing
+positive N/F/R proof, use its directory in the second command.
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m autotqft.evidence.category verify \
+  "$AUTOTQFT_PROPOSAL_ROOT/spec.json" "$AUTOTQFT_WORK/braided-proof" --scope NFR
+"$AUTOTQFT_PYTHON" -B -m autotqft.evidence.tqft "$AUTOTQFT_WORK/braided-proof" --direct
+```
+
+Python callers use `autotqft.evidence.tqft.interpret(root)`. The interpreter
+checks unitarity, compatibility of the twists with fusion and braiding,
+and which simple objects braid trivially with every anyon. The vacuum
+alone gives the bosonic case. In the fermionic case the only additional
+transparent simple object is a local fermion.
+
+On `status="interpreted"`, read `physical_scope.type` and `derived_data`.
+The latter contains the predictions listed below. The matrices are
+`normalized_S` and `topological_T` for bosons, or
+`reduced.normalized_S` and `reduced.topological_T_squared` for fermions.
+The same output can be supplied as `interpretation.json` for lattice research.
+An established obstruction gives `inapplicable`. Insufficient evidence gives
+`unresolved`, and N/F without a braiding gives `unsupported`. In each of
+these cases `derived_data` is null. Direct mode exits with zero for a
+completed decision, including `inapplicable`, and 2 for no decision.
+
+To inspect all branches, including the state sum for a fusion category,
+use the full report.
 
 ```sh
 "$AUTOTQFT_PYTHON" -B -m autotqft.evidence.tqft "$AUTOTQFT_WORK/category-proof"
@@ -701,7 +728,54 @@ verified category, rather than validate caller-selected witnesses:
 
 No profile, Gram matrix or twist input is required. The optional `--seconds`
 allowance bounds the extra operation; it is not a mathematical decision rule.
-Python callers use `autotqft.evidence.tqft.qualify(root, properties=None, seconds=None, progress=None)`.
+Python callers use `autotqft.evidence.tqft.qualify(root)`. Call
+`autotqft.evidence.tqft.report_index(report)["direct"]` to locate the
+physical data of the supplied braiding. This works with both scalar and
+multiplicity-indexed presentations. It uses the original simple labels and
+fusion bases without a family name or a choice of fermion.
+
+| Direct interpretation | Basis | Matrix and diagonal paths returned by the index |
+| --- | --- | --- |
+| `bosonic_unitary_modular` | All simple objects | `S_path`, `T_diagonal_path` |
+| `fermionic_super_modular` | One representative per local-fermion orbit | `S_path`, `T_squared_diagonal_path` |
+
+Only `status="interpreted"` supplies these paths. Bare N/F has no specified
+braiding. The state sum refers to the Drinfeld centre in its own branch.
+
+For the theory Worker read `index.direct.observables`. Lattice proposal and
+target comparison expose this same index under the selected report's
+`direct` entry or at `observables` for an interpreted `unitary-braided@v1`
+file. Each entry gives a path relative to its file and the relevant basis,
+power or period. A selected extension uses `spin_torus.observables`.
+
+| Prediction | Unitary modular | Unitary super-modular |
+| --- | --- | --- |
+| S and twists | S and θ | Orbit S and θ² on the doubly antiperiodic torus |
+| Spin period | 1 | 1/2 on orbits |
+| Central charge | modulo 8 | modulo 1/2 |
+| Ground space | Closed surfaces indexed by genus | Unpunctured torus with explicit spin and parity choice |
+| Vacuum-disk entropy offset γ | ln D | ln(D/√2) counting the local fermion in D |
+
+For a fermionic torus compare `closed_surface_dimension` with, for example,
+`spin_surface={"sector":"00","parity":"even","physical_interpretation":"Both cycles antiperiodic, even parity."}`.
+The first and second digits select the boundary conditions on the two
+cycles (0 antiperiodic, 1 periodic). For r local-fermion orbits the total
+is r in each structure. The 00, 01 and 10 sectors have r even and zero
+odd ground states. Use only `total` in 11 unless a selected extension
+supplies the split. A parity-restricted spectrum cannot test a total
+across parities by itself. These are topological-limit predictions.
+
+If the identity metric fails on a braided input, the interpreter tries a
+diagonal metric and then, for fusion multiplicities, reconstructs full
+Gram matrices when linear constraints determine them up to scale.
+Inspect `checks.diagonal_metric` and `checks.full_metric` for the attempts
+made. A successful reconstruction includes the exact `gram` witness.
+An inconclusive search leaves unitarizability unresolved. To test a
+known witness directly, pass `gram=blocks` or `--gram blocks.json`.
+Each key `a|b|c` names a positive-multiplicity fusion channel and its value
+is a square array of exact coordinates of size `N_ab^c`. Include all unit
+channels with the identity matrix. A scalar block of norm squared 1/4
+is `[[{"rat":[1,4]}]]`. This option requires no supplied twists.
 The original complete proof stays read-only, and pentagons/hexagons are not
 repeated. Exact extra-structure progress goes to stderr; stdout is escaped JSON.
 Exit 0 means the operation was evaluated, not that every interpretation is proved;
@@ -726,11 +800,23 @@ In `method-development` and `free-exploration`, the agent can pass the
 `retained_root_reference` from a positive validation or a `result_id` from
 `list_retained` to `autotqft_method_development_qualify_tqft` as `result_id`.
 The tool records the full report in `tqft/NNNN.json` and returns the report
-ordinal, reference and branch index. Check the subject, branch status and
-unitarity. Use `autotqft_method_development_read_tqft` with the ordinal
+ordinal, reference and branch index. Read `index.direct` first. An optional
+`gram` argument supplies the exact blocks above. For an explicit spin selection
+the corresponding argument is `spin.extension_gram` on the extension.
+Use `autotqft_method_development_read_tqft` with the ordinal
 and a JSON path such as
 `["interpretations","fermionic_anyon","data","reduced","normalized_S"]`.
 Follow `next_offset` for additional pages of exact JSON text.
+
+When a task calls for a single physical interpretation, select the
+`unitary-braided@v1` profile in `interpret_retained_category`, the lattice
+task's `--interpretation-profile` or the operator's `interpretation_profile`.
+The same qualification supplies `interpretation.json`. An optional witness
+contains `complete_presentation_reference` and `gram`. The existing
+`matrix-supplied-unitary-ribbon@v1` profile still tests selected twists.
+For the general profile compare `modular_data` on the bosonic branch or
+`fermion_orbit_data` on the fermionic branch. Omit `qualification_branch`
+when selecting an interpretation file.
 
 For a proved unitary modular theory, the bosonic branch lists
 `fermion_centralizers`. For each order-two fermion it gives the simple
@@ -773,10 +859,11 @@ closed-surface dimensions and extracted modular-data comparison under the
 existing finite-size and correspondence conditions. Its conditional vacuum-disk
 TEE descriptor also supports `tee_gamma` comparison under the existing entropy
 and geometry conditions. The `state_sum` subject is Z(C), not the given category.
-`fermionic_anyon` retains full premodular S and twists, reduced orbit S/T² and,
-for proved unitary inputs, conditional disk TEE, without selecting a spin
-extension. Its original data now support `fermion_orbit_data`, spin-residue and
-conditional disk-TEE comparisons. The explicitly selected unitary `state_sum`
+`fermionic_anyon` retains full premodular S and twists and reduced orbit S/T².
+For proved unitary inputs it also supplies the intrinsic torus counts,
+disk TEE and a charge residue when the exact congruence check completes.
+See the [derivation](design/categorical-refinement-profiles.md#intrinsic-fermionic-predictions).
+The explicitly selected unitary `state_sum`
 branch also supports its supplied disk TEE without relabeling the given category.
 Nonunitary data remain readable/citable; an unsupported quantity returns
 `prediction_unavailable`, not a physical negative. Target reports stay outside
@@ -792,8 +879,10 @@ the selected paths and the original numerical analysis survive cold receiving.
 This does not qualify the extraction or correspondence. The target-aware role
 must justify physical meanings, labels, cycles, orientation and normalization
 from the original evidence. It cannot fit a basis or replace raw values.
-Spin residues use period one or one half; central charge explicitly selects
-`congruence_mod_8` or `absolute`. The comparison never fills a missing absolute
+Spin residues use period one or one half. Select `congruence_mod_half` for
+intrinsic fermionic central charge, `congruence_mod_8` for a modular theory
+or selected extension, or `absolute` for an independently supplied value.
+The comparison never fills a missing absolute
 lift from a congruence. Missing measured quantities remain missing.
 Final assessments compare only the predictions actually tested, in the selected
 observational paths and declared conventions. Equal predictions, including

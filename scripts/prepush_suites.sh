@@ -151,7 +151,8 @@ if [ "$theory" -eq 1 ]; then
         autotqft.verification.category_test.CategoryBatchTest \
         autotqft.verification.category_test.CategoryCommandTest \
         autotqft.verification.properties_test \
-        autotqft.verification.qualification_test
+        autotqft.verification.qualification_test \
+        autotqft.realization.tqft_interpretation_test.GeneralInterpretationTest
 
     if [ "$theory_regressions" -eq 1 ]; then
         echo "suite: complete Worker and method-development regressions"

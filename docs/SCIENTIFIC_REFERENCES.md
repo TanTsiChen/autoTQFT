@@ -65,6 +65,30 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Repository role:** the trivial-G specialization supplies the boundary mapping-class relations and positive Kirby-loop normalization. Combining them with the Wilson action gives `S = T^-1 K T^-1`, with `K = sum_x d_x theta_x W_x / D`. Exact checks are `(ST)^3 = xi S^2` and `S^4 = theta_f^-1 I = -I`.
 - **Applicability:** unitary modular input and its canonical positive ribbon structure. No G-crossed implementation is introduced. The relations are consistency checks on a formula-derived map, not sufficient premises for inventing a punctured S matrix. Raw fusion-basis changes act by conjugation; absolute framing and higher genus remain outside this operation.
 
+### `You_fermionic_congruence_lift@arxiv_2311_01096v1`
+
+- **Source:** Minyoung You, [*Gapped boundaries of fermionic topological orders and higher central charges*](https://arxiv.org/pdf/2311.01096v1), using Gil Young Cho, Hee-Cheol Kim, Donghae Seo and Minyoung You, [*Classification of Fermionic Topological Orders from Congruence Representations*](https://arxiv.org/pdf/2210.03681v1).
+- **Pin:** arXiv:2311.01096v1 and arXiv:2210.03681v1, inspected 2026-12-26.
+- **Locator:** You, Sec. II, Eq. (8) and Sec. III.A. Cho et al., Sec. 4.2, Eq. (4.10) and Sec. 4.3.
+- **Repository role:** for a super-modular theory with a minimal modular extension, the linear congruence lift sends s to the normalized orbit S and t² to exp(−2πi c/12) times the vacuum-relative squared twists. Its intrinsic c is defined modulo one half.
+- **Applicability:** the [local derivation](design/categorical-refinement-profiles.md#intrinsic-fermionic-predictions) eliminates the unknown level and extracts the residue using exact conjugations. This step goes beyond the vanishing test in You. It assumes the spin realization and neither constructs an extension nor fixes an absolute charge.
+
+### `Delmastro_Gaiotto_Gomis_spin_count@arxiv_2101_02218v3`
+
+- **Source:** Diego Delmastro, Davide Gaiotto and Jaume Gomis, [*Global Anomalies on the Hilbert Space*](https://arxiv.org/pdf/2101.02218v3).
+- **Pin:** arXiv:2101.02218v3, inspected 2026-12-26.
+- **Locator:** Appendix A, Eqs. (A.26), (A.33), (A.35)–(A.37) and (A.40).
+- **Repository role:** torus basis, exchange of spin structures and fermion parity. The two periodic-first bases have equal dimension even though the fixed vortices have different parity.
+- **Applicability:** unpunctured spin TQFT in the topological limit. The both-periodic parity split and microscopic parity assignment need further input.
+
+### `Bonderson_Knapp_Patel_fermionic_tee@arxiv_1706_09420v2`
+
+- **Source:** Parsa Bonderson, Christina Knapp and Kaushal Patel, [*Anyonic Entanglement and Topological Entanglement Entropy*](https://arxiv.org/pdf/1706.09420v2).
+- **Pin:** arXiv:1706.09420v2, inspected 2026-12-26.
+- **Locator:** Sec. 6.3, Eqs. (166)–(167).
+- **Repository role:** the entropy constant per boundary is minus the natural logarithm of the total quantum dimension computed with one label per local-fermion orbit.
+- **Applicability:** the interpreter uses the ordinary vacuum-disk convention, without extra parity projection or symmetry resolution.
+
 ### `Bulmash_Barkeshli_spin_torus@arxiv_2109_10922v3`
 
 - **Source:** Daniel Bulmash and Maissam Barkeshli, [*Anomaly cascade in (2+1)D fermionic topological phases*](https://arxiv.org/html/2109.10922v3).

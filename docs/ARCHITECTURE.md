@@ -902,8 +902,22 @@ checked category-input view. Full-chain owns task/Worker/comparison integration 
 numerical methods co-reviews affected observable meaning. See the
 [producer/consumer handoff](reports/theory-p1r-owner-handoff-2026-09-30.md).
 
-`evidence.tqft.qualify` separately derives category-level interpretations through
-the theory qualification owner. `realization.tqft_qualification` checks the
+`evidence.tqft.interpret` checks whether the supplied N/F/R describe a
+bosonic or fermionic bulk anyon theory in 2+1 dimensions. Only a positive
+decision supplies predictions for the ground space, topological entanglement
+entropy and modular transformations. The theory agent and the
+`unitary-braided@v1` physical profile share the same decision.
+`evidence.tqft.qualify` exposes the full report from `verification.qualification`,
+including the separate state-sum interpretation.
+The native qualifier tries the identity metric, then diagonal metrics and,
+for fusion multiplicities, full Gram matrices. The existing exact metric
+verifier checks each proposal or a supplied witness for positivity and
+compatibility with every F and R block.
+The shared `observable_index` presents paths and conventions from the
+checked output. For a unitary super-modular theory, intrinsic predictions
+include torus dimensions and c modulo one half. The [local derivation](design/categorical-refinement-profiles.md#intrinsic-fermionic-predictions)
+uses the congruence lift of the orbit matrices without selecting a spin extension.
+`realization.tqft_qualification` checks the
 original report's association and exposes an explicitly selected branch; it
 neither repeats mathematics nor creates a new proof or interpretation envelope.
 Lattice tasks retain that report as standing context. Both ordinary-file Host

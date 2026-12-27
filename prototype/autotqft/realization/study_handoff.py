@@ -1030,9 +1030,11 @@ means to answer a selected question, not default progress criteria.
 TQFT_COMPARISON_GUIDANCE = """Use an explicitly selected original theory report and preserve its subject.
 The unitary bosonic branch supplies full S, twists/spin residues and conditional
 surface and entropy predictions. A unitary fermionic anyon branch can supply
-normalized fermion-orbit S, squared twists/spins modulo one half and conditional
-vacuum-disk TEE without selecting a spin extension. Orbit count is not spin-sector
-GSD. A separately supplied selected spin refinement reports genus-one sectors,
+normalized fermion-orbit S, squared twists, spin and central-charge residues
+modulo one half, torus counts and conditional vacuum-disk TEE. Use the
+observables index and specify the spin structure and parity for a torus count.
+The intrinsic periodic-periodic count includes both parities. A separately
+supplied selected spin refinement reports genus-one sectors,
 even/odd dimensions, source-to-target S/T maps and their original bases. Read
 each block status: evaluated does not mean all maps are available. Keep raw
 splitting coordinates; do not replace spin maps with extension S, parent S/T²,

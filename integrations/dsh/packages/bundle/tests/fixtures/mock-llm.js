@@ -122,9 +122,9 @@ class AutotqftMockAdapter extends LlmAdapter {
         yield* callBlocks([toolCall('mock-qualify', 'autotqft_method_development_qualify_tqft', {
           result_id: last.retained_root_reference,
         })], 0)
-      } else if (last.index?.branches?.bosonic_modular?.unitary) {
+      } else if (last.index?.direct?.status === 'interpreted') {
         yield* callBlocks([toolCall('mock-read', 'autotqft_method_development_read_tqft', {
-          ordinal: last.ordinal, json_path: [...last.index.branches.bosonic_modular.data_path, 'normalized_S', 0],
+          ordinal: last.ordinal, json_path: [...last.index.direct.S_path, 0],
         })], 0)
       } else {
         const row = JSON.parse(last.text)

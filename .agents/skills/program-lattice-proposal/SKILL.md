@@ -97,7 +97,13 @@ supplies no braiding; complete N/F/R still needs the stated physical premises.
 An unavailable optional interpretation leaves category research possible.
 Use `describe.tqft_predictions` to locate the selected report. Follow its
 `data_path` with `read` and use the relevant predictions to motivate the
-model and the observables to measure. A `spin_torus` entry requires checking
+model and the observables to measure. In a qualification report, `direct`
+identifies the physical data of the supplied braiding. In an interpreted
+`unitary-braided@v1` resource check `physical_scope.type`. Use `reduced_path`
+for fermion-orbit S and squared twists. Check `observables` for paths and
+conventions. Match the torus spin structure and parity to the planned
+calculation. In the periodic-periodic sector an intrinsic count includes
+both parities. A `spin_torus` entry requires checking
 the selected spin structure, parity and individual map statuses.
 When supplied, the category-level `topological_qualification` is the original
 report, with separately scoped proved, disproved or unresolved branches. Read

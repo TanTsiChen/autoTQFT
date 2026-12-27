@@ -48,9 +48,28 @@ def worker_report(path, category):
 def prediction_index(kinds, resources):
     """Point target-aware agents to the exact data and limitations in the prepared reports."""
     from autotqft.evidence.tqft import report_index
+    from autotqft.verification.qualification import GENERAL_PROFILE, observable_index
 
-    return {name: report_index(loads_source_json(resources[name], allow_float=True))
-            for name, kind in kinds.items() if kind == "topological_qualification"}
+    index = {}
+    for name, kind in kinds.items():
+        if kind not in ("topological_qualification", "physical_interpretation"):
+            continue
+        original = loads_source_json(resources[name], allow_float=True)
+        if kind == "topological_qualification":
+            index[name] = report_index(original)
+        elif original.get("profile") == GENERAL_PROFILE:
+            view = {key: original.get(key) for key in ("profile", "status", "reason")}
+            data = original.get("derived_data")
+            if original["status"] == "interpreted" and isinstance(data, dict):
+                view.update(data_path=["derived_data"], fields=sorted(data),
+                            physical_scope=original.get("physical_scope"))
+                scope = original.get("physical_scope")
+                if isinstance(scope, dict) and scope.get("basis") in ("fermion_orbits", "simple_objects"):
+                    view["observables"] = observable_index(data, ["derived_data"], basis=scope["basis"])
+                if isinstance(data.get("reduced"), dict):
+                    view.update(reduced_path=["derived_data", "reduced"], reduced_fields=sorted(data["reduced"]))
+            index[name] = view
+    return index
 
 
 def check_qualification(raw, category):

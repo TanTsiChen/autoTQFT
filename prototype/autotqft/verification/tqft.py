@@ -1,8 +1,8 @@
-"""Deterministic physical interpretation of explicitly bounded category profiles.
+"""Physical interpretations of verified braided fusion categories.
 
 The category evidence owner establishes complete N/F/R validity. This mathematical operation
 checks additional structure in the supplied presentation and derives conditional
-bosonic modular data or pointed super-modular data. It selects no Hamiltonian,
+bosonic modular data or fermionic super-modular data. It selects no Hamiltonian,
 numerical study, absolute chiral central charge or scientific admission.
 """
 
@@ -23,6 +23,7 @@ from sympy.polys.polyerrors import CoercionFailed
 from autotqft.backends import exact_algebraic, julia_process
 from autotqft.evidence.exact_json import source_bytes, loads_source_json, reject_floats, same_source_value
 from autotqft.verification.environment import scrub_source_blind
+from autotqft.verification import qualification
 from autotqft.verification.scalar_spec import validate_complete
 
 
@@ -33,14 +34,68 @@ UNITARY_SELF_DUAL_PROFILE = "self-dual-scalar-positive-ribbon@v1"
 POINTED_PROFILE = "pointed-unitary-positive-ribbon@v1"
 FERMIONIC_POINTED_PROFILE = "pointed-unitary-super-modular@v1"
 MATRIX_PROFILE = "matrix-supplied-unitary-ribbon@v1"
+GENERAL_PROFILE = qualification.GENERAL_PROFILE
 # Automatic consumers cannot supply a matrix witness merely by naming a profile.
 PROFILES = (PROFILE, FOURTH_ROOT_PROFILE, SELF_DUAL_PROFILE, UNITARY_SELF_DUAL_PROFILE,
-            POINTED_PROFILE, FERMIONIC_POINTED_PROFILE)
+            POINTED_PROFILE, FERMIONIC_POINTED_PROFILE, GENERAL_PROFILE)
 SOURCES = {
     "pointed_structure": "https://arxiv.org/abs/2005.05243v1",
     "ribbon_and_modular_data": "https://math.mit.edu/~etingof/egnobookfinal.pdf",
     "entropy": "https://arxiv.org/abs/hep-th/0510092v2",
 }
+
+
+def derive_general(spec, subject, witness=None, seconds=None, progress=None, *, checked=None):
+    """Qualify the given braiding without a family, gauge or spin-extension choice."""
+    metric = (checked or {}).get("checks", {}).get("metric")
+    if metric is not None and metric["outcome"] != "PROVED":
+        metric = None
+    gram = None
+    if witness is not None:
+        if (type(witness) is not dict or set(witness) != {"complete_presentation_reference", "gram"}
+                or witness["complete_presentation_reference"] != subject or type(witness["gram"]) is not dict):
+            raise ValueError("The Gram witness must name this exact complete presentation.")
+        gram = witness["gram"]
+    report = qualification.qualify(spec, braided=True, metric_check=metric, gram=gram,
+                                   seconds=seconds, progress=progress)
+    return physical_predictions(spec, subject, report)
+
+
+def physical_predictions(spec, subject, report):
+    """Select the given braiding from its qualification and expose only its physical predictions.
+
+    The caller binds the original presentation and its qualification. An
+    independently supplied report does not establish any of these premises.
+    """
+    decision = qualification.direct_interpretation(report)
+    result = {"profile": GENERAL_PROFILE, "status": decision["status"], "reason": decision.get("reason"),
+              "derived_data": None, "checks": report.get("checks", {}),
+              "limitations": report.get("limitations", [])}
+    if "supplied_gram" in report:
+        result["supplied_witness"] = {"complete_presentation_reference": subject, "gram": report["supplied_gram"]}
+    if decision["status"] != "interpreted":
+        return result
+    data = dict(report["interpretations"][decision["branch"]]["data"])
+    if data["labels"] != spec["labels"] or data["unit"] != spec["unit"]:
+        raise ValueError("The native qualification returned a different basis.")
+    scope = {"type": decision["type"], "spacetime_dimension": "2+1",
+             "subject": "given_braiding", "basis": decision["basis"]}
+    if decision["branch"] == "bosonic_modular":
+        data["vacuum_index"] = data["labels"].index(data["unit"])
+        data["closed_surface_ground_space"] = qualification.closed_surface_predictions(data)
+        block, diagonal, matrix = data, "twists", "topological_T"
+        scope["T"] = data["T_convention"]
+    else:
+        data["reduced"] = dict(data["reduced"])
+        block, diagonal, matrix = data["reduced"], "twist_squares", "topological_T_squared"
+        scope["S"] = "Unitary S in the fermion-orbit basis. Full premodular S separately retained."
+        scope["T_squared"] = "Squared twists on fermion orbits. No spin extension selected."
+        scope["modular_spin_structure"] = "Antiperiodic along both cycles of the torus."
+    block[matrix] = [[value if i == j else {"rat": [0, 1]} for j in range(len(block[diagonal]))]
+                     for i, value in enumerate(block[diagonal])]
+    reject_floats(data)
+    result.update(physical_scope=scope, derived_data=data)
+    return result
 
 
 def _number(value):

@@ -171,19 +171,24 @@ def read_qualification(run_root, entry, ordinal):
 
 
 _ID = {"type": "string", "minLength": 1}
+_GRAM = {"type": "object", "minProperties": 1, "description":
+         "Optional complete exact Gram matrices keyed by a|b|c, including unit channels. "
+         "For non-orthonormal fusion bases. These are proposals checked by the verifier.",
+         "additionalProperties": {"type": "array", "items": {"type": "array", "items": {"type": "object"}}}}
 
 
 @parameters({"type": "object", "additionalProperties": False, "required": ["result_id"],
              "properties": {
                  "result_id": {**_ID, "description": "The retained_root_reference from a positive validation, or a result_id from list_retained."},
+                 "gram": _GRAM,
                  "seconds": {"type": "number", "exclusiveMinimum": 0},
                  "spin": {"type": "object", "additionalProperties": False,
                           "description": "Only for a selected torus spin refinement with a second complete proof. Map every parent label to its extension label in the same fusion bases.",
                           "required": ["extension_id", "fermion", "embedding"],
-                          "properties": {"extension_id": _ID, "fermion": _ID,
+                          "properties": {"extension_id": _ID, "fermion": _ID, "extension_gram": _GRAM,
                                          "embedding": {"type": "object", "additionalProperties": _ID}}}}})
 def qualify_tqft(params, worker, program):
-    """Derive exact bosonic, fermion-orbit or state-sum data from a retained proof; optional spin selects a modular extension."""
+    """Identify bosonic S,T or fermionic orbit S,T² for verified general N/F/R. Optional spin selects a modular extension."""
     from autotqft.dshworker import WorkerRefused
     from autotqft.evidence import tqft
     from autotqft.search.execution import forward_progress
@@ -197,6 +202,8 @@ def qualify_tqft(params, worker, program):
     if worker.run_root is None:
         raise WorkerRefused("invalid_request", "A run root is required to retain the qualification report.")
     target, spin = params["result_id"], params.get("spin")
+    if spin is not None and "gram" in params:
+        raise WorkerRefused("invalid_request", "A spin calculation tests the extension. Use spin.extension_gram.")
     ids = {target} if spin is None else {target, spin["extension_id"]}
     selected = {r["result_id"]: r["directory"] for r in retained_roots(worker, result_ids=ids)}
     if set(selected) != ids:
@@ -207,10 +214,11 @@ def qualify_tqft(params, worker, program):
 
     try:
         if spin is None:
-            result = tqft.qualify(selected[target], seconds=seconds, progress=progress)
+            result = tqft.qualify(selected[target], gram=params.get("gram"), seconds=seconds, progress=progress)
         else:
             result = tqft.qualify_spin(selected[target], selected[spin["extension_id"]],
                                        fermion=spin["fermion"], embedding=spin["embedding"],
+                                       extension_gram=spin.get("extension_gram"),
                                        seconds=seconds, progress=progress)
     except ValueError as error:
         raise WorkerRefused("invalid_request", str(error)) from error
@@ -233,7 +241,7 @@ def qualify_tqft(params, worker, program):
     FILES.write_bytes_new(worker.run_root / name, raw)
     records.append(entry)
     return {"authority": AUTHORITY, **entry, "index": tqft.report_index(result),
-            "usage": "Use read_tqft with this ordinal and a JSON path. Evaluated is not a positive branch. Check status and unitarity. Fermion orbits do not determine a spin-sector degeneracy."}
+            "usage": "Read index.direct.observables or index.spin_torus.observables using read_tqft. For fermions specify torus spin structure and parity. Resolving periodic-periodic parity needs extra data."}
 
 
 @parameters({"type": "object", "additionalProperties": False, "required": ["ordinal", "json_path"],

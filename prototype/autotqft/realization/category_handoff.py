@@ -261,7 +261,7 @@ def main(argv=None):
     prepare.add_argument("--profile", help="Explicit mathematical interpretation scope; omitted means no interpretation.")
     add_tqft_arguments(prepare)
     prepare.add_argument("--interpretation", help="Supplied, independently scoped physical interpretation of this exact category.")
-    prepare.add_argument("--interpretation-witness", help="Exact JSON metric/twists for the supplied matrix profile.")
+    prepare.add_argument("--interpretation-witness", help="Presentation-bound exact Gram blocks. The supplied matrix profile also requires twists.")
     prepare.add_argument("--interpretation-seconds", type=float, help="Explicit native interpretation wall time.")
     prepare.add_argument("--allow-uninterpreted", action="store_true")
     args = parser.parse_args(argv)

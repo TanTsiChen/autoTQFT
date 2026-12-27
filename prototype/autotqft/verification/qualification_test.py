@@ -62,7 +62,27 @@ class QualificationBoundaryTest(unittest.TestCase):
             self.assertIsNone(mathematics.call_args.kwargs["seconds"])
             self.assertEqual(result["retained_result_reference"], original["result_reference"])
             self.assertEqual(result["complete_presentation_reference"], original["complete_presentation_reference"])
+            with patch.object(MATH, "qualify", side_effect=AssertionError("NF does not specify braiding")):
+                direct = tqft.interpret(root)
+            self.assertEqual(direct["status"], "unsupported")
+            self.assertIsNone(direct["derived_data"])
             self.assertEqual(before, {p.name:p.read_bytes() for p in root.iterdir() if p.is_file()})
+
+    def test_direct_interpretation_does_not_substitute_a_center_or_guess_a_failed_decision(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            RECORD.retain(check(c2()), root/RECORD.FILE)
+            report = {"scope":"fixed_NF_and_given_braiding", "status":"evaluated", "interpretations":{
+                "state_sum":{"status":"PROVED", "unitary":True, "data":{"bulk_total_quantum_dimension":2}},
+                "bosonic_modular":{"status":"DISPROVED"}, "fermionic_anyon":{"status":"DISPROVED"}}}
+            for raw, status in ((report, "inapplicable"), (dict(report, status="unresolved"), "unresolved")):
+                with patch.object(MATH, "qualify", return_value=raw) as qualify:
+                    result = tqft.interpret(root)
+                qualify.assert_called_once()
+                self.assertTrue(qualify.call_args.kwargs["braided"])
+                self.assertEqual(result["status"], status)
+                self.assertIsNone(result["derived_data"])
+                self.assertNotIn("physical_scope", result)
 
     def test_no_qualification_of_an_unverified_or_rejected_proposal(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -73,6 +93,8 @@ class QualificationBoundaryTest(unittest.TestCase):
             with patch.object(MATH, "qualify", side_effect=AssertionError("must read proof first")):
                 with self.assertRaises(ValueError):
                     tqft.qualify(root)
+                with self.assertRaises(ValueError):
+                    tqft.interpret(root)
 
 
 @unittest.skipUnless(os.environ.get("JULIA_BIN") and os.environ.get("JULIA_VERIFY_PROJECT"),
@@ -89,7 +111,9 @@ class NativeQualificationTest(unittest.TestCase):
             root = Path(temporary)
             RECORD.retain(check(spec),root/RECORD.FILE)
             default = tqft.qualify(root,seconds=180)
-            self.assertIsNone(default["unitarizable"]["value"],default)
+            self.assertIs(default["unitarizable"]["value"],True)
+            self.assertEqual(default["checks"]["identity_metric"]["outcome"],"DISPROVED")
+            self.assertEqual(default["checks"]["diagonal_metric"]["outcome"],"PROVED")
             properties = PROPERTIES.assess(root,gram=gram,seconds=180)
             self.assertEqual(properties.document["checks"]["metric"]["outcome"],"PROVED")
             PROPERTIES.retain(properties,root/"properties.json")
@@ -235,6 +259,9 @@ class NativeQualificationTest(unittest.TestCase):
         self.assertEqual(reduced["normalized_S"],modular["normalized_S"])
         self.assertEqual(reduced["quantum_dimensions"],modular["quantum_dimensions"])
         self.assertEqual(reduced["total_quantum_dimension"],modular["total_quantum_dimension"])
+        self.assertEqual(modular["chiral_central_charge_mod_8"], {"rat":[14,5]})
+        self.assertEqual(branch["data"]["chiral_central_charge_mod_half"], {"rat":[3,10]})
+        self.assertEqual(branch["data"]["torus_ground_space"]["sectors"]["00"]["dimensions"]["total"], 2)
 
     def test_pointed_orbits_agree_with_existing_independent_interpreter(self):
         from autotqft.realization.category_input import export_category_input
@@ -328,6 +355,8 @@ class NativeQualificationTest(unittest.TestCase):
                 self.assertEqual(reduced["twist_squares"],[{"rat":[1,1]},{"rat":[-1,1]}])
                 self.assertEqual(reduced["topological_spins_mod_half"],[{"rat":[0,1]},{"rat":[1,4]}])
                 self.assertEqual(data["spin_TQFT"],"not_selected")
+                self.assertEqual(data["chiral_central_charge_mod_half"], {"rat":[1,4]})
+                self.assertEqual(data["torus_ground_space"]["sectors"]["11"]["dimensions"], {"total":2})
                 self.assertNotIn("closed_surface_dimensions",data)
                 self.assertNotIn("chiral_central_charge_mod_8",data)
                 self.assertEqual((root/RECORD.FILE).read_bytes(),before)

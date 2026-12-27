@@ -20,19 +20,9 @@ function main()
         decoder = Verify.SpecIO.ExactValueDecoder(get(document, "coefficient_field", nothing))
         document = nothing
         decode(value) = Verify.SpecIO.decode_exact_value!(decoder, value)
-        G = Dict{NTuple{3,String},MatElem}()
         witness["gram"] isa AbstractDict && witness["twists"] isa AbstractDict || throw(
             Verify.SpecIO.SpecificationInputError("gram and twists must be objects"))
-        for (key, rows) in witness["gram"]
-            parts = split(key,"|")
-            length(parts) == 3 || throw(Verify.SpecIO.SpecificationInputError("invalid Gram channel"))
-            channel = NTuple{3,String}(parts)
-            m = get(N,channel,0)
-            rows isa AbstractVector && length(rows) == m && m > 0 &&
-                all(row -> row isa AbstractVector && length(row) == m, rows) || throw(
-                    Verify.SpecIO.SpecificationInputError("Gram shape differs from its complete fusion channel"))
-            G[channel] = matrix(Verify.QQBAR, [decode(rows[i][j]) for i in 1:m, j in 1:m])
-        end
+        G = Verify.SpecIO.decode_gram!(decoder, N, witness["gram"])
         theta = Dict(a=>decode(v) for (a,v) in witness["twists"])
         if length(ARGS) == 2
             verify_unitary_modular_witness_v2(labels,unit,N,F,R,G,theta; progress=progress)

@@ -22,12 +22,15 @@ function main()
     end
     options = length(ARGS) == 3 ? Verify.SpecIO.load_spec_document(ARGS[3]) : Dict()
     metric_check = get(options,"metric_check",nothing)
+    gram = !haskey(options,"gram") ? nothing : Verify.SpecIO.decode_gram!(
+        Verify.SpecIO.ExactValueDecoder(get(document,"coefficient_field",nothing)), N, options["gram"])
     result = TQFTQualification.qualify(labels,unit,N,F,ARGS[2] == "NFR" ? R : nothing;
-        metric_check=metric_check,progress=progress)
+        metric_check=metric_check,gram=gram,progress=progress)
     result["status"] = "evaluated"
     if haskey(options,"spin_selection")
         selection = options["spin_selection"]
         modular = result["interpretations"]["bosonic_modular"]
+        extension_metric = get(result["checks"],"supplied_metric",nothing)
         if modular["status"] != "PROVED" || get(modular,"unitary",nothing) !== true
             result = Dict("status"=>"unresolved","scope"=>"selected_spin_torus",
                 "reason"=>"The supplied extension was not qualified as unitary modular.","data"=>nothing,
@@ -36,6 +39,7 @@ function main()
             data = SpinTorus.derive(labels,unit,N,F,selection["fermion"],selection["parent_labels"],modular["data"];progress=progress)
             result = Dict("status"=>"evaluated","scope"=>"selected_spin_torus","data"=>data)
         end
+        extension_metric === nothing || (result["extension_metric"] = extension_metric)
     end
     cache = Dict{QQBarFieldElem,Any}()
     encode(value::QQBarFieldElem) = get!(cache,value) do

@@ -623,10 +623,14 @@ for its asserted profile. Physical TQFT interpretation remains distinct from
 category validity, and numerical inference remains distinct from either.
 
 The [agent TQFT handoff](INSTALL_AND_OPERATE.md#category-level-topological-qualification)
-checkpoint covers finding fermion centralizers in a verified unitary modular
-theory, verifying a selected restriction and carrying its original predictions
-into lattice proposal and comparison. Torus spin predictions require a selected
-extension and embedding. Blind numerical work receives no target predictions.
+checkpoint covers direct bosonic and fermionic interpretation of complete
+N/F/R, including genuine multiplicities and nonorthonormal bases. A separate
+route finds fermion centralizers in a unitary modular theory and verifies a
+selected restriction. Both routes carry original predictions into lattice
+proposal and comparison. The intrinsic fermionic report gives torus counts
+and c modulo one half. Full spin maps and the periodic-periodic parity
+split use a selected extension and embedding. Blind numerical work
+receives no target predictions.
 
 The current shared baseline and later receiving are recorded in
 [status](../STATUS.md); PRs #41 and #42 remain earlier published milestones.

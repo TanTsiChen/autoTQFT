@@ -64,12 +64,20 @@ reproduction and data-delivery objectives are not discovery failures.
    For a question about topological order, call
    `autotqft_method_development_qualify_tqft` with `result_id` from
    `list_retained` or the positive validation's `retained_root_reference`.
-   This uses the validation-call budget. Check each branch's subject, status
-   and unitarity. N/F alone gives no braiding. The state sum concerns the
-   Drinfeld centre. For a unitary `fermionic_anyon` branch, call
-   `autotqft_method_development_read_tqft` with the returned `ordinal` and
-   `json_path=["interpretations","fermionic_anyon","data","reduced","normalized_S"]`.
-   Read `twist_squares` in the same way. Follow `next_offset` in the JSON text.
+   This uses the validation-call budget. Start with `index.direct` for the
+   supplied braiding. When its status is `interpreted`, pass `S_path` and
+   `T_diagonal_path` (bosonic) or `T_squared_diagonal_path` (fermionic) as
+   `json_path` in separate calls to `autotqft_method_development_read_tqft`
+   with that `ordinal`. Follow `next_offset` in the JSON text. Use the reported
+   basis and distinguish the full set of simples from the fermion orbits.
+   For a numerical prediction, use the matching `index.direct.observables`
+   path. For a fermionic theory read the torus dimensions for the intended
+   boundary conditions and parity. The intrinsic charge is modulo one half.
+   If unitarity is unresolved, a new qualification may supply `gram` keyed by
+   `a|b|c` with an exact matrix for every allowed channel, including unit
+   channels. Verify the outcome in `checks.supplied_metric`. The analogous
+   field for a selected extension is `spin.extension_gram`.
+   N/F alone gives no braiding. The state sum concerns the Drinfeld centre.
    Cite the report path, field and limitations when using the prediction.
    To investigate a fermionic order starting from a unitary modular theory,
    read `fermion_centralizers` under the bosonic branch's `data_path`.
@@ -78,11 +86,11 @@ reproduction and data-delivery objectives are not discovery failures.
    and original `parent_id` to `autotqft_stacking_propose` as one subcategory.
    Validate that candidate and qualify its own retained proof before using
    its fermionic predictions. Keep different fermion choices separate.
-   For a selected spin structure, call `qualify_tqft` separately with
+   To resolve periodic-periodic parity or obtain the full spin maps, call
+   `qualify_tqft` separately with
    `spin={extension_id,fermion,embedding}` using a second retained N/F/R proof,
    its fermion label and the complete parent-to-extension label map in the
-   same fusion bases. Check parity and individual map statuses. The number of
-   fermion orbits alone cannot predict a spin-sector degeneracy.
+   same fusion bases. Check parity and individual map statuses.
 5. Call `autotqft_method_development_feedback` with `name` for complete outcome
    counts and a page of experiments/comparisons. `start` defaults to 1 and
    `limit` to 16 (maximum 32); each collection's `*_page` reports its total and

@@ -3972,6 +3972,55 @@ function derive_fermion_orbit_data_v2(labels, unit, Nd, theta, d, fermion, total
                 "Verlinde_method"=>"complete_orbit_fusion_characters_and_S_invertibility"))))
 end
 
+"""Extract c modulo 1/2 from the checked unitary fermion-orbit matrices.
+
+For the congruence lift V = u U, U = T̂² and u = exp(-2πi c/12).
+The word H below obeys V H = H V^(b²). Its projective version drops u,
+so U H = u^(b²-1) H U^(b²). The vacuum column determines that scalar.
+See docs/design/categorical-refinement-profiles.md for the unknown-level
+argument and the gcd 24. This is conditional on a spin realization.
+"""
+function fermionic_charge_mod_half(s, twists2; progress=nothing)
+    # scientific-ref: You_fermionic_congruence_lift@arxiv_2311_01096v1
+    n = length(twists2)
+    n > 0 && size(s) == (n,n) && isone(first(twists2)) &&
+        all(is_root_of_unity, twists2) || return nothing
+    orders = [Int(first(root_of_unity_as_args(t))) for t in twists2]
+    m = foldl(lcm, BigInt.(orders))
+    image = _matrix_coefficient_image(Dict(:orbit=>Dict(enumerate(vcat(
+        [s[i,j] for i in 1:n for j in 1:n],twists2))));progress=progress)
+    K, values = image.field, image.values
+    S = matrix(K,[values[s[i,j]] for i in 1:n,j in 1:n])
+    Sinv = matrix(K,[image.conjugates[S[j,i]] for i in 1:n,j in 1:n])
+    U = [values[t] for t in twists2]
+    US = diagonal_matrix(U)*S
+    degree, phase = 0, QQBAR(1)
+    witnesses = Dict{String,Any}[]
+    b = 3
+    while degree != 24
+        b += 2
+        isone(gcd(b,6*m)) || continue
+        a = invmod(big(b),2*m)
+        k = div(1-a,2)
+        L = diagonal_matrix([U[i]^Int(mod(k,orders[i])) for i in 1:n])
+        H = L*S*US^(b-1)*L*Sinv
+        pivot = findfirst(i->!iszero(H[i,1]),1:n)
+        pivot === nothing && return nothing
+        power = b^2-1
+        factor = twists2[pivot]
+        right = [values[factor]*v^(power+1) for v in U]
+        all(iszero(H[i,j]) || U[i] == right[j] for i in 1:n, j in 1:n) || return nothing
+        push!(witnesses, Dict("b"=>b, "scalar"=>factor))
+        degree, x, y = gcdx(degree,power)
+        phase = phase^x * factor^y
+    end
+    all(phase^div(w["b"]^2-1,24) == w["scalar"] for w in witnesses) || return nothing
+    # phase = exp(-4πi c). Use the opposite phase to give 0 <= c < 1/2.
+    residue = QQBAR(_root_of_unity_phase(conj(phase))/2)
+    (residue, Dict("outcome"=>"PROVED", "conjugations"=>witnesses,
+        "common_exponent"=>degree, "exp_minus_4pi_i_c"=>phase))
+end
+
 """Derive RT data from a checked spherical ribbon child, not necessarily unitary.
 
 The caller supplies the same-parent ribbon/dimension proof. The optional unitary

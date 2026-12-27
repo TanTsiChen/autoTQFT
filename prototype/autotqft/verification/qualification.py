@@ -21,7 +21,21 @@ _DIRECT = {"bosonic_modular": "bosonic_unitary_modular",
            "fermionic_anyon": "fermionic_super_modular"}
 
 
-def _physical_decision(result):
+def _ribbon_sector(checks, labels, unit):
+    """Read the native ribbon coordinates needed for a decision about transparency."""
+    center = checks["transparent_simple_objects"]
+    if (checks["ribbon"]["outcome"] != "PROVED" or type(center) is not list
+            or unit not in center or len(set(center)) != len(center) or not set(center) <= set(labels)):
+        raise ValueError("Invalid transparent sector")
+    for name, source in (("twists", checks["ribbon"]), ("quantum_dimensions", checks["spherical"])):
+        values = source[name]
+        if (type(values) is not dict or values.keys() != set(labels)
+                or any(type(v) is not dict or not v for v in values.values())):
+            raise ValueError(f"Incomplete native {name}")
+    return center
+
+
+def _physical_decision(result, labels, unit):
     """Classify the supplied braiding once, alongside the exact native checks."""
     branches = result["interpretations"]
     checks = result["checks"]
@@ -30,36 +44,55 @@ def _physical_decision(result):
         raise ValueError("Incomplete native qualification")
     for decision in (unitary, spherical):
         if (type(decision["value"]) not in (bool, type(None)) or
-                not isinstance(decision["reason"], str)):
+                not isinstance(decision["reason"], str) or not decision["reason"].strip()):
             raise ValueError("Invalid native existence decision")
     for key, branch in branches.items():
         subject = "given_braiding" if key in _DIRECT else "Drinfeld_center_of_input"
         if (branch["subject"] != subject or branch["status"] not in ("PROVED", "DISPROVED", "UNRESOLVED")
-                or not isinstance(branch["reason"], str)):
+                or not isinstance(branch["reason"], str) or not branch["reason"].strip()):
             raise ValueError("Invalid native qualification branch")
 
     if result["scope"] == "fixed_NF":
         return {"status": "unsupported", "reason": "Direct interpretation requires a supplied braiding."}
     # A proved obstruction still applies if another mathematical check is unfinished.
+    if unitary["value"] is False and checks["pseudo_unitary"] is not False:
+        raise ValueError("Missing non-pseudounitarity obstruction")
     for decision in (unitary, spherical):
         if decision["value"] is False:
             return {"status": "inapplicable", "reason": decision["reason"]}
-    if all(branches[key]["status"] == "DISPROVED" for key in _DIRECT):
-        return {"status": "inapplicable",
-                "reason": "The transparent sector of the given braiding is neither trivial nor sVec."}
     if spherical["value"] is None:
         return {"status": "unresolved", "reason": spherical["reason"]}
     for key in _DIRECT:
         if branches[key]["status"] == "UNRESOLVED":
             return {"status": "unresolved", "reason": branches[key]["reason"]}
+    center = _ribbon_sector(checks, labels, unit)
+    if all(branches[key]["status"] == "DISPROVED" for key in _DIRECT):
+        if center == [unit]:
+            raise ValueError("A trivial transparent sector cannot exclude both interpretations")
+        return {"status": "inapplicable",
+                "reason": "The transparent sector of the given braiding is neither trivial nor sVec."}
     if unitary["value"] is None:
         return {"status": "unresolved", "reason": unitary["reason"]}
 
     key, = (name for name in _DIRECT if branches[name]["status"] == "PROVED")
     branch = branches[key]
-    if (branch["unitary"] is not True or type(branch["data"]) is not dict
-            or checks["ribbon"]["outcome"] != "PROVED" or checks["positive_dimensions"] is not True):
-        raise ValueError("Missing unitary ribbon classification data")
+    data = branch["data"]
+    proofs = ("pointed_unitarity", "metric", "identity_metric", "diagonal_metric", "full_metric")
+    if (branch["unitary"] is not True or checks["pseudo_unitary"] is not True
+            or checks["positive_dimensions"] is not True
+            or not any(isinstance(checks.get(p), dict) and checks[p].get("outcome") == "PROVED" for p in proofs)):
+        raise ValueError("Missing positive unitarity check")
+    # Only the classification data must agree. Optional observables are independent.
+    if (data["labels"] != labels or data["unit"] != unit or data["transparent_simple_objects"] != center
+            or data["twists"] != [checks["ribbon"]["twists"][a] for a in labels]
+            or data["quantum_dimensions"] != [checks["spherical"]["quantum_dimensions"][a] for a in labels]):
+        raise ValueError("Inconsistent ribbon classification data")
+    if key == "fermionic_anyon":
+        fermion = data["local_fermion"]
+        if len(center) != 2 or fermion == unit or fermion not in center:
+            raise ValueError("Invalid local fermion")
+    elif center != [unit]:
+        raise ValueError("A modular category must have trivial transparent sector")
     return {"status": "interpreted", "type": _DIRECT[key], "branch": key,
             "reason": branch["reason"]}
 
@@ -141,7 +174,10 @@ def _qualify(spec, *, braided, metric_check, seconds, progress, spin_selection=N
     if seconds is not None and (type(seconds) not in (int, float) or not math.isfinite(seconds) or seconds <= 0):
         raise ValueError("qualification seconds must be positive and finite or omitted")
     raw = JSON.source_bytes(spec)
-    CONTRACT.validate_complete_spec_v3(JSON.loads_source_json(raw), braided=braided)
+    presentation = JSON.loads_source_json(raw)
+    CONTRACT.validate_complete_spec_v3(presentation, braided=braided)
+    labels, unit = presentation["labels"], presentation["unit"]
+    del presentation
     inputs = {"spec.json": raw}
     options = {}
     if metric_check is not None:
@@ -196,7 +232,7 @@ def _qualify(spec, *, braided, metric_check, seconds, progress, spin_selection=N
             raise ValueError("unusable qualification result")
         else:
             try:
-                result["physical"] = _physical_decision(result)
+                result["physical"] = _physical_decision(result, labels, unit)
             except (KeyError, TypeError, ValueError) as error:
                 return unresolved(f"Incomplete native qualification result ({error})")
         return result

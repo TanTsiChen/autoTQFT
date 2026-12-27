@@ -120,6 +120,7 @@ class NativeQualificationTest(unittest.TestCase):
             self.assertTrue(default["unitarizable"]["value"],default)
             self.assertEqual(default["checks"]["diagonal_metric"]["outcome"], "PROVED")
             self.assertEqual(default["physical"]["status"], "inapplicable")
+            self._check_native_classification(spec, root, default)
             properties = PROPERTIES.assess(root,gram=gram,seconds=180)
             self.assertEqual(properties.document["checks"]["metric"]["outcome"],"PROVED")
             PROPERTIES.retain(properties,root/"properties.json")
@@ -346,6 +347,7 @@ class NativeQualificationTest(unittest.TestCase):
             before = (root/RECORD.FILE).read_bytes()
             result = tqft.qualify(root,seconds=180)
             self.assertEqual((root/RECORD.FILE).read_bytes(),before)
+            self._check_native_classification(spec, root, result)
         self.assertEqual(result["status"],"evaluated",result)
         self.assertEqual(result["physical"], dict(status="inapplicable",
                          reason=result["unitarizable"]["reason"]))
@@ -405,6 +407,48 @@ class NativeQualificationTest(unittest.TestCase):
                 results.append(data)
         self.assertEqual(results[0],results[1])
 
+    def _check_native_classification(self, spec, root, report):
+        """Replay the actual native payload through the direct and retained entries."""
+        native = deepcopy(report)
+        branch = native.pop("physical").get("branch")
+        native.pop("retained_result_reference")
+        native.pop("complete_presentation_reference")
+        checks = native["checks"]
+        if branch:
+            data = native["interpretations"][branch]["data"]
+            # Optional observables are not prerequisites for a bulk classification.
+            data.pop("topological_entanglement_entropy", None)
+            data.pop("reduced", None)
+            cases = [(data, None), (data, "labels"), (data, "unit"), (checks, "pointed_unitarity"),
+                     (checks["ribbon"], "twists"), (checks, "transparent_simple_objects"),
+                     (checks["spherical"], "quantum_dimensions")]
+            if branch == "fermionic_anyon":
+                cases.append((data, "local_fermion"))
+        elif native["unitarizable"]["value"] is False:
+            cases = [(checks, "pseudo_unitary")]
+        else:
+            cases = [(checks, "transparent_simple_objects")]
+
+        def responses():
+            process = subprocess.CompletedProcess(["unused"], 0, json.dumps(native).encode(), b"")
+            with patch.object(MATH.julia_process, "configured_julia_command", return_value=["unused"]), \
+                    patch.object(MATH.julia_process, "capture_process", return_value=process):
+                return MATH.qualify(spec, braided=True), tqft.qualify(root)
+
+        for result in responses():
+            self.assertEqual(result["physical"], report["physical"])
+        for obj, field in cases:
+            with self.subTest(missing=field or "all branch data"), patch.dict(obj):
+                if field is None:
+                    obj.clear()
+                else:
+                    del obj[field]
+                for result in responses():
+                    self.assertEqual(result["status"], "unresolved")
+                    self.assertEqual(result["physical"]["status"], "unresolved")
+                    self.assertTrue(result["physical"]["reason"])
+                    self.assertEqual(result["interpretations"], {})
+
     def test_full_public_proof_to_qualification_and_cold_cli(self):
         fermion = c2(label=" ")
         fermion["R"][" | |1"] = {"rat":[-1,1]}
@@ -434,6 +478,7 @@ class NativeQualificationTest(unittest.TestCase):
                         self.assertEqual(result["physical"]["status"], "interpreted")
                         self.assertEqual(result["physical"]["branch"],
                                          "bosonic_modular" if name == "semion" else "fermionic_anyon")
+                        self._check_native_classification(spec, root, result)
                     self.assertEqual(branches["fermionic_anyon"]["status"],fermionic)
                     self.assertEqual(branches["state_sum"]["subject"],"Drinfeld_center_of_input")
                     self.assertEqual(branches["state_sum"]["data"]["topological_entanglement_entropy"]["gamma_nats"],

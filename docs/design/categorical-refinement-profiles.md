@@ -164,6 +164,27 @@ report into category input, lattice tasks and comparison belongs to the separate
 [#638](https://github.com/TanTsiChen/autoTQFT/issues/638) issue/PR, jointly reviewed
 for mathematical meaning; no downstream automatic invocation is introduced here.
 
+### Acceptance criteria for the given braiding
+
+The [direct classification](https://github.com/TanTsiChen/autoTQFT/issues/749)
+should answer one question about a verified N/F/R. Does it describe the bulk
+anyons of a unitary bosonic or fermionic order in 2+1 dimensions? Use the
+original braiding, the compatible unitary structure, the positive ribbon
+structure and the transparent sector. Record the reason for an obstruction
+or an unfinished calculation alongside the separate mathematical results.
+
+Check the decision across changes of basis, including rescaled vertices and
+nonorthogonal bases in a multiplicity space. Any proposed metric must pass
+the existing exact positivity and F/R isometry checks. Failure to recover
+a metric leaves existence open unless an independent argument decides it.
+
+Include every identified lattice search target in the coverage review.
+Exercise every available verified presentation against an independently
+specified expectation. Record missing data and ambiguous targets separately.
+Keep different braidings distinct even when the fusion rules agree. Also
+exercise nonunitary inputs, other transparent sectors, incomplete inputs and
+failed calculations. No lattice computation is needed to test this decision.
+
 ## Selected fermionic torus refinement
 
 `evidence.tqft.qualify_spin` takes original complete parent and extension proofs,

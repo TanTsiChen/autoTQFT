@@ -12,7 +12,7 @@ from pathlib import Path
 import subprocess
 import time
 
-from autotqft.backends import julia_process
+from autotqft.backends import exact_algebraic as EXACT, julia_process
 from autotqft.evidence import category_contract as CONTRACT, exact_json as JSON
 from autotqft.verification.environment import scrub_source_blind
 
@@ -21,18 +21,19 @@ _DIRECT = {"bosonic_modular": "bosonic_unitary_modular",
            "fermionic_anyon": "fermionic_super_modular"}
 
 
-def _ribbon_sector(checks, labels, unit):
+def _ribbon_coordinates(checks, labels, unit):
     """Read the native ribbon coordinates needed for a decision about transparency."""
     center = checks["transparent_simple_objects"]
     if (checks["ribbon"]["outcome"] != "PROVED" or type(center) is not list
             or unit not in center or len(set(center)) != len(center) or not set(center) <= set(labels)):
         raise ValueError("Invalid transparent sector")
+    coordinates = {"labels": labels, "unit": unit, "transparent_simple_objects": center}
     for name, source in (("twists", checks["ribbon"]), ("quantum_dimensions", checks["spherical"])):
         values = source[name]
-        if (type(values) is not dict or values.keys() != set(labels)
-                or any(type(v) is not dict or not v for v in values.values())):
+        if type(values) is not dict or values.keys() != set(labels):
             raise ValueError(f"Incomplete native {name}")
-    return center
+        coordinates[name] = [EXACT.validate_literal(values[a]) for a in labels]
+    return coordinates
 
 
 def _physical_decision(result, labels, unit):
@@ -65,7 +66,8 @@ def _physical_decision(result, labels, unit):
     for key in _DIRECT:
         if branches[key]["status"] == "UNRESOLVED":
             return {"status": "unresolved", "reason": branches[key]["reason"]}
-    center = _ribbon_sector(checks, labels, unit)
+    coordinates = _ribbon_coordinates(checks, labels, unit)
+    center = coordinates["transparent_simple_objects"]
     if all(branches[key]["status"] == "DISPROVED" for key in _DIRECT):
         if center == [unit]:
             raise ValueError("A trivial transparent sector cannot exclude both interpretations")
@@ -82,10 +84,8 @@ def _physical_decision(result, labels, unit):
             or checks["positive_dimensions"] is not True
             or not any(isinstance(checks.get(p), dict) and checks[p].get("outcome") == "PROVED" for p in proofs)):
         raise ValueError("Missing positive unitarity check")
-    # Only the classification data must agree. Optional observables are independent.
-    if (data["labels"] != labels or data["unit"] != unit or data["transparent_simple_objects"] != center
-            or data["twists"] != [checks["ribbon"]["twists"][a] for a in labels]
-            or data["quantum_dimensions"] != [checks["spherical"]["quantum_dimensions"][a] for a in labels]):
+    # Compare only the classification fields, distinguishing JSON booleans from integers.
+    if JSON.canonical_json({k: data[k] for k in coordinates}) != JSON.canonical_json(coordinates):
         raise ValueError("Inconsistent ribbon classification data")
     if key == "fermionic_anyon":
         fermion = data["local_fermion"]

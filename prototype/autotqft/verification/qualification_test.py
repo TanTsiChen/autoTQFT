@@ -429,13 +429,20 @@ class NativeQualificationTest(unittest.TestCase):
         else:
             cases = [(checks, "transparent_simple_objects")]
 
-        def responses():
-            process = subprocess.CompletedProcess(["unused"], 0, json.dumps(native).encode(), b"")
+        def responses(payload):
+            process = subprocess.CompletedProcess(["unused"], 0, json.dumps(payload).encode(), b"")
             with patch.object(MATH.julia_process, "configured_julia_command", return_value=["unused"]), \
                     patch.object(MATH.julia_process, "capture_process", return_value=process):
                 return MATH.qualify(spec, braided=True), tqft.qualify(root)
 
-        for result in responses():
+        def assert_unresolved(payload):
+            for result in responses(payload):
+                self.assertEqual(result["status"], "unresolved")
+                self.assertEqual(result["physical"]["status"], "unresolved")
+                self.assertTrue(result["physical"]["reason"])
+                self.assertEqual(result["interpretations"], {})
+
+        for result in responses(native):
             self.assertEqual(result["physical"], report["physical"])
         for obj, field in cases:
             with self.subTest(missing=field or "all branch data"), patch.dict(obj):
@@ -443,11 +450,22 @@ class NativeQualificationTest(unittest.TestCase):
                     obj.clear()
                 else:
                     del obj[field]
-                for result in responses():
-                    self.assertEqual(result["status"], "unresolved")
-                    self.assertEqual(result["physical"]["status"], "unresolved")
-                    self.assertTrue(result["physical"]["reason"])
-                    self.assertEqual(result["interpretations"], {})
+                assert_unresolved(native)
+        if "ribbon" in checks and native["unitarizable"]["value"]:
+            unit_index = spec["labels"].index(spec["unit"])
+            for source, field in (("ribbon", "twists"), ("spherical", "quantum_dimensions")):
+                with self.subTest(malformed=field):
+                    # Both copies agree, but neither is an exact scalar.
+                    invalid = deepcopy(native)
+                    invalid["checks"][source][field][spec["unit"]] = {"rat": []}
+                    if branch:
+                        values = invalid["interpretations"][branch]["data"][field]
+                        values[unit_index] = {"rat": []}
+                    assert_unresolved(invalid)
+                    if branch:
+                        invalid["checks"][source][field][spec["unit"]] = {"rat": [1, 1]}
+                        values[unit_index] = {"rat": [True, 1]}
+                        assert_unresolved(invalid)
 
     def test_full_public_proof_to_qualification_and_cold_cli(self):
         fermion = c2(label=" ")

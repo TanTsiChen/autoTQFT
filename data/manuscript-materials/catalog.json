@@ -1,0 +1,449 @@
+{
+  "manuscript": "Agentic exploration of topological quantum matter",
+  "tag": "manuscript-materials-v1",
+  "release": "https://github.com/TanTsiChen/autoTQFT/releases/tag/manuscript-materials-v1",
+  "software_commit": "86193a3a421e22ea33d8e792b3f38f557b606df0",
+  "packages": [
+    {
+      "name": "manuscript-categories.zip",
+      "scope": "Fig. 2 and SI C–E",
+      "guide": "manuscript-categories.md",
+      "url": "https://github.com/TanTsiChen/autoTQFT/releases/download/manuscript-materials-v1/manuscript-categories.zip",
+      "bytes": 52909379,
+      "sha256": "4daeff8e661869e7aa3f7d03a9ed6c4951242bdcd5df774e01dead9e4b32466d",
+      "file_count": 285,
+      "manifest": "manifests/manuscript-categories.sha256",
+      "history_keys": [
+        "parent",
+        "centre",
+        "coordinates",
+        "local",
+        "encoded",
+        "braid",
+        "physical",
+        "certificate",
+        "grouping"
+      ]
+    },
+    {
+      "name": "anyonwiki-verification.zip",
+      "scope": "Methods",
+      "guide": "anyonwiki-verification.md",
+      "url": "https://github.com/TanTsiChen/autoTQFT/releases/download/manuscript-materials-v1/anyonwiki-verification.zip",
+      "bytes": 201770,
+      "sha256": "2d412be2b6c6619900c85c4d5cfb17f09118c9b11098af2ee7ef6ff1d3e53fca",
+      "file_count": 8,
+      "manifest": "manifests/anyonwiki-verification.sha256",
+      "history_keys": [
+        "audit"
+      ]
+    },
+    {
+      "name": "numerical-benchmark-v2.zip",
+      "scope": "SI G and Table S2",
+      "guide": "numerical-benchmark-v2.md",
+      "url": "https://github.com/TanTsiChen/autoTQFT/releases/download/manuscript-materials-v1/numerical-benchmark-v2.zip",
+      "bytes": 313004,
+      "sha256": "6aa7fc588fd49aed3e08c242a08dac46846153be6b483eb9576ded6abaa09a80",
+      "file_count": 108,
+      "manifest": "manifests/numerical-benchmark-v2.sha256",
+      "history_keys": [
+        "benchmark"
+      ]
+    },
+    {
+      "name": "manuscript-figures.zip",
+      "scope": "Figs. 1–5 and SI",
+      "guide": "manuscript-figures.md",
+      "url": "https://github.com/TanTsiChen/autoTQFT/releases/download/manuscript-materials-v1/manuscript-figures.zip",
+      "bytes": 47582,
+      "sha256": "27662de57717949fa7587c6160aa7e962c25e4e71bd2caddc2bf61784226e248",
+      "file_count": 33,
+      "manifest": "manifests/manuscript-figures.sha256",
+      "history_keys": [
+        "development"
+      ]
+    }
+  ],
+  "related_releases": [
+    {
+      "tag": "table-s2-benchmark-data-v1",
+      "url": "https://github.com/TanTsiChen/autoTQFT/releases/tag/table-s2-benchmark-data-v1",
+      "published_utc": "2026-12-29T18:06:16Z",
+      "archives": [
+        {
+          "name": "table-s2-benchmark-data-v1.zip",
+          "created_utc": "2026-12-29T18:06:14Z",
+          "bytes": 262280,
+          "sha256": "6e3f90af3a6ec09a0295eca3dfeea04f9166db06c520c3f5e6172dfb9a3f70ad"
+        }
+      ]
+    },
+    {
+      "tag": "manuscript-model-data-v1",
+      "url": "https://github.com/TanTsiChen/autoTQFT/releases/tag/manuscript-model-data-v1",
+      "published_utc": "2026-12-30T06:55:06Z",
+      "archives": [
+        {
+          "name": "fibonacci-bilayer-v1.zip",
+          "created_utc": "2026-12-30T06:54:15Z",
+          "bytes": 435216494,
+          "sha256": "af67475185ee246f6bb077eff4fe8dbe3a153e239ec4ca605aa3e5d62180f1dc"
+        },
+        {
+          "name": "spin1-honeycomb-semion-v1.zip",
+          "created_utc": "2026-12-30T06:54:15Z",
+          "bytes": 2410393,
+          "sha256": "76ffdb94e96544eca559e7204e67e488cf2fe41d7dfc74cc455372515871f8b0"
+        },
+        {
+          "name": "two-species-boson-v1.zip",
+          "created_utc": "2026-12-30T06:54:15Z",
+          "bytes": 2629858,
+          "sha256": "f1c72f3dd598cb66d4f5c2a01fe3512cd5ecda0e93e44cce061fb0b47b591a99"
+        }
+      ]
+    }
+  ],
+  "records": {
+    "parent": {
+      "commit": "ba55df115f4d5b0f616915680e4bbf1527620063",
+      "committed_utc": "2026-10-16T15:29:04Z",
+      "path": "docs/reports/evidence/rank12-extension-2026-10-16/novelty-inputs.json.xz",
+      "sha256": "b84d32b0669337e8c7a943a2f9c3f3eab5a7fa89051384d34f662d59f86e345f",
+      "merged_utc": "2026-10-19T04:33:17Z",
+      "merge_commit": "99cd1fb6108a991413355056cfb60d011859a40a",
+      "description": "R′(4) associator coordinates in the rank-12 archive"
+    },
+    "centre": {
+      "commit": "8ddd02f7d61fad34a717e0a5d294d8b9d37526e2",
+      "committed_utc": "2026-11-05T00:23:52Z",
+      "path": "docs/reports/evidence/rprime4-topological-2026-11-04/manifest.json",
+      "sha256": "7dfe8e437dc86fb19f78b5c919a0dec44870eb1bc11e6a651f04a1572eec8623",
+      "description": "Unitary parent and Drinfeld centre"
+    },
+    "coordinates": {
+      "commit": "bcb449c7fa736f0dfced37950472d86f4e434544",
+      "committed_utc": "2026-11-09T05:09:54Z",
+      "path": "docs/reports/evidence/rank26-category-data-2026-11-09/source-data/rank26-category-data-20261108/coordinate-package-manifest.json",
+      "sha256": "e087beee3e004e0e32eed349ddb18047b5990e78da0df12a163a2a8e9233ed50",
+      "package_reference": "c9abb03d64a380417302bfb89ee1b6239af6d87a",
+      "description": "Fusion bases and braiding data"
+    },
+    "certificate": {
+      "commit": "0c3d60e72c5892f3bd931dbaf9a04165577d292b",
+      "committed_utc": "2026-11-11T18:46:42Z",
+      "path": "docs/reports/evidence/rank26-physics-2026-11-10/rank26-bosonic-fermionic-physics-certificate-20261111.zip",
+      "sha256": "c16b36e54befee540a31a2ae9a0a6b00931ca3ee943da73420277276bd0561f7",
+      "merged_utc": "2026-11-11T19:57:10Z",
+      "merge_commit": "a3d2642507cfde5e434fa7e999ab46348e41eebc",
+      "description": "Updated setup instructions in the verification archive"
+    },
+    "grouping": {
+      "commit": "9a4897e510e7eabbe6456d7e162589ec47571070",
+      "committed_utc": "2026-12-23T04:11:49Z",
+      "path": "docs/reports/grouped-encodings-2026-12-22.md",
+      "sha256": "f7119a0cad492c42897c8e8421a1bd6c6fa26b9667b709d5f497a9fc2848e573",
+      "description": "Encodings for all non-Abelian types"
+    },
+    "audit": {
+      "commit": "5a839f52b231446844ac64fd024d1cdad8975c85",
+      "committed_utc": "2026-11-05T16:04:25Z",
+      "path": "docs/reports/evidence/anyonwiki-current-2026-11-05/coverage.csv",
+      "sha256": "ba270d6d5ca93b947a413f253d288a9d3c1800502fbddec0fffbc5b581ef4c69",
+      "merged_utc": "2026-11-12T21:27:48Z",
+      "merge_commit": "09dd1e44d4fe1195060015663c3d432b2a17fb72",
+      "description": "AnyonWiki verification outcomes"
+    },
+    "bilayer": {
+      "commit": "e588827a38176f6d071f2a6263d869b7b1fc9237",
+      "committed_utc": "2026-11-09T08:21:34Z",
+      "path": "examples/fibonacci-spin-bilayer/README.md",
+      "sha256": "50701519ec4572661c870fd5f7197aa000975318021b071fc90449bdcafc7cb8",
+      "description": "Early bilayer example"
+    },
+    "spin1": {
+      "commit": "4d903fe04a7ab9ea396d03989208f3c4b85b543a",
+      "committed_utc": "2026-11-11T21:53:11Z",
+      "path": "examples/h47-spin1-honeycomb/results.json",
+      "sha256": "d2b53942272df33ac621dab7553ee5785b8ff5f1245085b592a293484ee02793",
+      "merged_utc": "2026-11-12T21:00:08Z",
+      "merge_commit": "e22d2134dce79690967ed019c993bb50288244c0",
+      "description": "Model and numerical results"
+    },
+    "reader": {
+      "commit": "cadff7a925022efd4ce2fc4f236123acd8b91694",
+      "committed_utc": "2026-11-11T22:07:47Z",
+      "path": "examples/h47-spin1-honeycomb/inspect_results.py",
+      "sha256": "86baba40aa851191734ce3c4278a882af2583b556fc1c17fc014da7199ca0eba",
+      "merged_utc": "2026-11-12T21:00:08Z",
+      "merge_commit": "e22d2134dce79690967ed019c993bb50288244c0",
+      "description": "Replay of three-cut ordering choices"
+    },
+    "benchmark": {
+      "commit": "0965f62f51c8785817983a91525571bbd7dc573f",
+      "committed_utc": "2026-10-24T20:59:18Z",
+      "description": "software revision"
+    },
+    "development": {
+      "commit": "07aa35e2ad1ea04f434b16cc990511195e95647c",
+      "committed_utc": "2026-11-29T04:59:59Z",
+      "description": "revision used to count development activity"
+    },
+    "software": {
+      "commit": "86193a3a421e22ea33d8e792b3f38f557b606df0",
+      "committed_utc": "2026-12-27T22:09:27Z",
+      "description": "software revision"
+    },
+    "braid": {
+      "commit": "fdc3bdf04c1af4e9fc1c4e8aef8eaaad383a5bfa",
+      "committed_utc": "2026-11-10T05:19:06Z",
+      "path": "docs/reports/evidence/braid-capability-2026-11-09/centre-qualification.json",
+      "sha256": "99318776d5c9a81b1ffcb0a3055fcd2e27c4a13ee8ea42a17e8ba9528b3cf02a",
+      "merge_commit": "a3d2642507cfde5e434fa7e999ab46348e41eebc",
+      "merged_utc": "2026-11-11T19:57:10Z",
+      "description": "Verification of the centre and the computational coordinates"
+    },
+    "physical": {
+      "commit": "d72b91d015b1b75859422353f99bdaa4eeaec6f7",
+      "committed_utc": "2026-11-10T06:23:34Z",
+      "path": "docs/reports/evidence/rank26-physics-2026-11-10/receipt.json",
+      "sha256": "f69f0a89d57c2d1b5dc290cf3d34f3d93d0b809ac4af551361311745c8ddc414",
+      "merge_commit": "a3d2642507cfde5e434fa7e999ab46348e41eebc",
+      "merged_utc": "2026-11-11T19:57:10Z",
+      "description": "Bosonic and even-parity fermionic universality"
+    },
+    "encoded": {
+      "commit": "fdc3bdf04c1af4e9fc1c4e8aef8eaaad383a5bfa",
+      "committed_utc": "2026-11-10T05:19:06Z",
+      "path": "docs/reports/evidence/braid-capability-2026-11-09/encoded-qualification.json",
+      "sha256": "8894c2524e7af42b3f8a88d9ca9745ca2843acc7c2d810627b8f404534d30b41",
+      "merge_commit": "a3d2642507cfde5e434fa7e999ab46348e41eebc",
+      "merged_utc": "2026-11-11T19:57:10Z",
+      "description": "Conditional proof of encoded universality"
+    },
+    "local": {
+      "commit": "fdc3bdf04c1af4e9fc1c4e8aef8eaaad383a5bfa",
+      "committed_utc": "2026-11-10T05:19:06Z",
+      "path": "docs/reports/evidence/braid-capability-2026-11-09/qualification.json",
+      "sha256": "7b72f6d2ce7b7e43c527a70e6ad758ffb8c1b11dc59fc5499f23831e7ec78b66",
+      "merge_commit": "a3d2642507cfde5e434fa7e999ab46348e41eebc",
+      "merged_utc": "2026-11-11T19:57:10Z",
+      "description": "Single-qutrit density and joint Lie rank"
+    }
+  },
+  "category_timeline": "category-timeline.md",
+  "date_scope": "File modification times and dated calculation records describe retained evidence. Git timestamps refer to the listed commits. GitHub merge and release times record separate events. None establishes priority of discovery.",
+  "category_calculations": {
+    "archive": "manuscript-categories.zip",
+    "archive_index": "research-path.json",
+    "stages": [
+      {
+        "part": "C",
+        "retained_file_utc": "2026-10-15T05:33:54Z",
+        "result": "The d-number test fails with remainder 336.",
+        "artifact": "construction/initial-search/data/FR_8_1_2_29-inventory.json"
+      },
+      {
+        "part": "C",
+        "retained_file_utc": "2026-10-15T05:33:54Z",
+        "result": "The d-number test fails with remainder 96.",
+        "artifact": "construction/initial-search/data/FR_8_1_2_30-inventory.json"
+      },
+      {
+        "part": "C",
+        "retained_file_utc": "2026-10-15T05:37:23Z",
+        "result": "A parallel R(2,2) calculation supplied permutation representative 51.",
+        "artifact": "construction/member-06/data/r22-monomial-phase-51.json"
+      },
+      {
+        "part": "C",
+        "retained_file_utc": "2026-10-15T06:22:20Z",
+        "result": "For FR_8_1_2_20 the obstruction calculation covers 32 components.",
+        "artifact": "construction/initial-search/data/v4-complete-obstruction.json"
+      },
+      {
+        "part": "C",
+        "retained_file_utc": "2026-10-15T06:29:46Z",
+        "result": "The invertible labels act on the two non-invertible ones. The first scalar equations reduce to three signs.",
+        "artifact": "construction/member-09/data/rprime4-initial.json"
+      },
+      {
+        "part": "C",
+        "retained_file_utc": "2026-10-15T06:32:24Z",
+        "result": "Apply representative 51 to pairs of channels in the multiplicity-four blocks.",
+        "artifact": "construction/member-09/data/rprime4-two-m-seed51.json"
+      },
+      {
+        "part": "C",
+        "retained_file_utc": "2026-10-15T06:40:14Z",
+        "result": "The first rigid choice used scalar class 1.",
+        "artifact": "construction/member-09/data/rprime4-chart-selection.json"
+      },
+      {
+        "part": "C",
+        "retained_file_utc": "2026-10-15T07:30:48Z",
+        "result": "The 42 branches of that fixed mixed point failed. This only rules out the selected point. The search continued in class 5."
+      },
+      {
+        "part": "C",
+        "retained_file_utc": "2026-10-15T08:46:01Z",
+        "result": "In class 5 the two binary indices use permutation representatives 51 and 0.",
+        "artifact": "construction/member-09/data/rprime4-two-bit-c5-high0.json"
+      },
+      {
+        "part": "C",
+        "retained_file_utc": "2026-10-15T08:46:06Z",
+        "result": "Phase relations leave 281 independent coefficients.",
+        "artifact": "construction/member-09/data/rprime4-two-bit-three-c5-high0.json"
+      },
+      {
+        "part": "C",
+        "retained_file_utc": "2026-10-15T08:56:01Z",
+        "result": "Choose a normal form for the boundary equations.",
+        "artifact": "construction/member-09/data/rprime4-c5-boundary-normal-form.json"
+      },
+      {
+        "part": "C",
+        "retained_file_utc": "2026-10-15T08:57:17Z",
+        "result": "The eigenvalue indices 1 and 5 leave 32 parameters.",
+        "artifact": "construction/member-09/data/rprime4-c5-linear-15.json"
+      },
+      {
+        "part": "C",
+        "retained_file_utc": "2026-10-15T08:57:17Z",
+        "result": "The negative rigidity root yields four more eliminations.",
+        "artifact": "construction/member-09/data/rprime4-c5-pointed-15--1.json"
+      },
+      {
+        "part": "C",
+        "retained_file_utc": "2026-10-15T09:07:56Z",
+        "result": "Form the reduced polynomial system for 28 parameters.",
+        "artifact": "construction/member-09/data/rprime4-c5-expanded-15--1.json.xz"
+      },
+      {
+        "part": "C",
+        "retained_file_utc": "2026-10-15T09:08:00Z",
+        "result": "Fit the selected equations with seed 490096.",
+        "artifact": "construction/member-09/data/rprime4-numeric-c5-expanded-15-490096.json"
+      },
+      {
+        "part": "C",
+        "retained_file_utc": "2026-10-15T09:12:30Z",
+        "result": "Fix two residual parameters and refine with 90-digit arithmetic.",
+        "artifact": "construction/member-09/data/rprime4-c5-refined-15--1.json"
+      },
+      {
+        "part": "C",
+        "retained_file_utc": "2026-10-15T09:15:16Z",
+        "result": "Recover the parameters as exact algebraic numbers.",
+        "artifact": "construction/member-09/data/rprime4-c5-exact-point.json"
+      },
+      {
+        "part": "C",
+        "retained_file_utc": "2026-10-15T09:16:22Z",
+        "result": "Encode the 19,257 non-unit associator entries for exact verification.",
+        "artifact": "construction/member-09/data/rprime4-c5-nf-v1.json"
+      },
+      {
+        "part": "D",
+        "record_date": "2026-11-04",
+        "result": "Change the field embedding and verify the positive forms.",
+        "artifact": "coordinates/certificates/rprime4-topological/ufc/unitary-witness.json"
+      },
+      {
+        "part": "D",
+        "record_date": "2026-11-04",
+        "result": "Compute the centre and isolate the bosonic and fermionic subcategories.",
+        "artifact": "coordinates/certificates/rprime4-topological/verification.json"
+      },
+      {
+        "part": "D",
+        "record_date": "2026-11-08",
+        "result": "Construct the half-braidings of all 26 bosonic simple objects.",
+        "artifact": "coordinates/source-data/rank26-centre-all26-20261108.json"
+      },
+      {
+        "part": "D",
+        "record_date": "2026-11-08",
+        "result": "Retain the fusion bases for all 676 ordered pairs.",
+        "artifact": "coordinates/source-data/rank26-category-data-20261108/fusion-bases-manifest.json"
+      },
+      {
+        "part": "D",
+        "record_date": "2026-11-08",
+        "result": "Compute 5,336 braiding blocks.",
+        "artifact": "coordinates/source-data/rank26-category-data-20261108/R-symbols-manifest.json"
+      },
+      {
+        "part": "E",
+        "record_date": "2026-11-09",
+        "result": "Compare the exchanges in the eleven sectors of three anyons of type 5.",
+        "artifact": "coordinates/source-data/rank26-universality-small-sectors-20261109.json"
+      },
+      {
+        "part": "E",
+        "record_date": "2026-11-09",
+        "result": "Compress a common interaction to all twelve fusion outcomes of a pair of qutrits.",
+        "artifact": "coordinates/source-data/rank26-uniform-qutrit-interaction-20261109.json"
+      },
+      {
+        "part": "E",
+        "record_date": "2026-12-22",
+        "result": "A grouping calculation extends the encoding to each of the 24 non-Abelian labels."
+      }
+    ],
+    "verification": {
+      "verified": {
+        "file_modified_utc": "2026-10-15T09:18:13Z",
+        "input_sha256": "ab3ad1988c52dbc8042a8a49afe10874799d27bd9385b76993fa58dcec9ecc19",
+        "archive_summary": "construction/original-verification.json"
+      },
+      "local": {
+        "file_modified_utc": "2026-11-10T02:00:43Z",
+        "commit_record": "local",
+        "field": "rank26"
+      },
+      "encoded": {
+        "file_modified_utc": "2026-11-10T02:36:33Z",
+        "result_sha256": "27f00ddace5c8558f77e991bda6aaaf65a1032a3d85bb49dc77c3217ddf88894",
+        "commit_record": "encoded"
+      },
+      "braid": {
+        "file_modified_utc": "2026-11-10T03:52:35Z",
+        "result_sha256": "dcd0881502a19e5f52c52c5491a5e9a594915e6373ccc7f45f2041ea276a3e03",
+        "commit_record": "braid"
+      },
+      "physical": {
+        "file_modified_utc": "2026-11-10T06:12:44Z",
+        "result_sha256": "15642907caf736384591096276657aa05d2387d5e0fa123d7d8af3cbf0a3bae2",
+        "commit_record": "physical"
+      }
+    }
+  },
+  "model_studies": [
+    {
+      "guide": "https://github.com/TanTsiChen/autoTQFT/blob/manuscript-model-data-v1/data/manuscript-models/fibonacci-bilayer-v1.md",
+      "first_recorded_start_utc": "2026-09-15T07:36:02.415Z",
+      "last_recorded_start_utc": "2026-11-11T09:23:20.070Z",
+      "commit_records": [
+        "bilayer"
+      ]
+    },
+    {
+      "guide": "https://github.com/TanTsiChen/autoTQFT/blob/manuscript-model-data-v1/data/manuscript-models/spin1-honeycomb-semion-v1.md",
+      "first_recorded_start_utc": "2026-10-28T17:22:17.133Z",
+      "last_recorded_start_utc": "2026-11-03T22:47:19.594Z",
+      "commit_records": [
+        "spin1",
+        "reader"
+      ]
+    },
+    {
+      "guide": "https://github.com/TanTsiChen/autoTQFT/blob/manuscript-model-data-v1/data/manuscript-models/two-species-boson-v1.md",
+      "first_recorded_start_utc": "2026-12-18T15:21:57.333Z",
+      "last_recorded_start_utc": "2026-12-18T19:48:46.835Z",
+      "commit_records": []
+    }
+  ]
+}

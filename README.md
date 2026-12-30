@@ -1,5 +1,7 @@
 # autoTQFT
 
+[Data and code for *Agentic exploration of topological quantum matter*](data/manuscript-materials/README.md)
+
 autoTQFT aims to automate propose-and-verify research for topological phases:
 search for and exactly verify categories, propose lattice models for a given
 typed TQFT target, and assess their low-energy realization using verifiable

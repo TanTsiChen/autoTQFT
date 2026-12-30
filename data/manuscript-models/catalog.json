@@ -1,0 +1,133 @@
+{
+  "schema": "manuscript-model-collections-v1",
+  "status": "release",
+  "base_commit": "86193a3a421e22ea33d8e792b3f38f557b606df0",
+  "publication_authorized": true,
+  "collections": [
+    {
+      "section": "H",
+      "id": "fibonacci-bilayer-v1",
+      "title": "Fibonacci spin bilayer",
+      "scope": "Category origin, semion compensation, bosonic precursor, spin-bilayer coupling trials, projected operators, finite spectra, local probes and MES overlaps.",
+      "outcome": "Finite-size signatures compatible with Fibonacci order. The microscopic condensation and thermodynamic phase are not established; the twist calculation remains unresolved.",
+      "publications": [
+        {
+          "commit": "e588827a3",
+          "scope": "Early spin-bilayer finite-evidence example; not the later coupling scan or complete trajectory."
+        }
+      ],
+      "status": "release",
+      "timing": {
+        "first_recorded_start": "2026-09-15T07:36:02.415Z",
+        "last_recorded_start": "2026-11-11T09:23:20.070Z",
+        "scope": "Bounds of retained research-process start events, not a continuous run or completion interval.",
+        "anchors": 341
+      },
+      "execution_source_commit": null,
+      "logical_files": 2321,
+      "unique_payloads": 1923,
+      "package": "fibonacci-bilayer-v1.zip",
+      "publication_url": "https://github.com/TanTsiChen/autoTQFT/releases/tag/manuscript-model-data-v1",
+      "asset": {
+        "filename": "fibonacci-bilayer-v1.zip",
+        "bytes": 435216494,
+        "sha256": "af67475185ee246f6bb077eff4fe8dbe3a153e239ec4ca605aa3e5d62180f1dc",
+        "scope": "Agent research records, calculation scripts, data and recorded numerical reductions supporting the manuscript.",
+        "url": "https://github.com/TanTsiChen/autoTQFT/releases/download/manuscript-model-data-v1/fibonacci-bilayer-v1.zip"
+      },
+      "context_note": "The early categorical work, bosonic investigations and spin-bilayer research are indexed as separate stages. The spin-bilayer records cover inquiries I0001-I0048.",
+      "figure_data": [
+        {
+          "figure": "Fig. 1b: momentum-resolved spectrum",
+          "data": "H/manuscript-values/spectrum.csv",
+          "manuscript_sources": [
+            "figures/fig1.tex",
+            "figures/fibonacci-spectrum.tex"
+          ]
+        },
+        {
+          "figure": "SI H: coupling-scan plots",
+          "data": "H/manuscript-values/coupling-scan.csv",
+          "manuscript_sources": [
+            "figures/fibonacci-bilayer-gaps.tex",
+            "figures/fibonacci-coupling-comparison.tex"
+          ]
+        }
+      ]
+    },
+    {
+      "section": "I",
+      "id": "spin1-honeycomb-semion-v1",
+      "title": "Spin-1 honeycomb semion candidate",
+      "scope": "Spin-1 model proposal, rectangular and tilted torus spectra, local tests, retained MES cuts and all recorded three-cut ordering branches.",
+      "outcome": "Finite-size semion-type signatures; the retained modular data do not uniquely establish the chirality. The original target was different from the inferred semion candidate.",
+      "publications": [
+        {
+          "commit": "4d903fe04",
+          "scope": "Model and numerical results."
+        },
+        {
+          "commit": "cadff7a92",
+          "scope": "Reader update replaying all retained three-cut alternatives."
+        }
+      ],
+      "status": "release",
+      "timing": {
+        "first_recorded_start": "2026-10-28T17:22:17.133Z",
+        "last_recorded_start": "2026-11-03T22:47:19.594Z",
+        "scope": "Bounds of retained research-process start events, not a continuous run or completion interval.",
+        "anchors": 55
+      },
+      "execution_source_commit": null,
+      "logical_files": 264,
+      "unique_payloads": 247,
+      "package": "spin1-honeycomb-semion-v1.zip",
+      "publication_url": "https://github.com/TanTsiChen/autoTQFT/releases/tag/manuscript-model-data-v1",
+      "asset": {
+        "filename": "spin1-honeycomb-semion-v1.zip",
+        "bytes": 2410393,
+        "sha256": "76ffdb94e96544eca559e7204e67e488cf2fe41d7dfc74cc455372515871f8b0",
+        "scope": "Agent research records, calculation scripts, data and recorded numerical reductions supporting the manuscript.",
+        "url": "https://github.com/TanTsiChen/autoTQFT/releases/download/manuscript-model-data-v1/spin1-honeycomb-semion-v1.zip"
+      }
+    },
+    {
+      "section": "J",
+      "id": "two-species-boson-v1",
+      "title": "Two-species sparse-contact bosons",
+      "scope": "Physical model and geometry, finite spectra and bounds, local observables, species-resolved Chern calculations and three-cut MES extraction.",
+      "outcome": "Finite spectra and response data for a joint two-species Hall candidate. Some response overlaps use legal trial subspaces with a full-rank projection argument; they are not all direct exact ground-state vectors.",
+      "publications": [
+        {
+          "commit": "07aa35e2ad1ea04f434b16cc990511195e95647c",
+          "scope": "Shared modular-data helper code only. This is not prior publication of this model study."
+        }
+      ],
+      "status": "release",
+      "timing": {
+        "first_recorded_start": "2026-12-18T15:21:57.333Z",
+        "last_recorded_start": "2026-12-18T19:48:46.835Z",
+        "scope": "Bounds of retained research-process start events, not a continuous run or completion interval.",
+        "anchors": 26
+      },
+      "execution_source_commit": null,
+      "logical_files": 506,
+      "unique_payloads": 415,
+      "package": "two-species-boson-v1.zip",
+      "publication_url": "https://github.com/TanTsiChen/autoTQFT/releases/tag/manuscript-model-data-v1",
+      "asset": {
+        "filename": "two-species-boson-v1.zip",
+        "bytes": 2629858,
+        "sha256": "f1c72f3dd598cb66d4f5c2a01fe3512cd5ecda0e93e44cce061fb0b47b591a99",
+        "scope": "Agent research records, calculation scripts, data and recorded numerical reductions supporting the manuscript.",
+        "url": "https://github.com/TanTsiChen/autoTQFT/releases/download/manuscript-model-data-v1/two-species-boson-v1.zip"
+      }
+    }
+  ],
+  "review_status": "packaged_material_review_passed",
+  "scope": "Agent research trajectories and the scripts, data and source material supporting the manuscript.",
+  "release": {
+    "tag": "manuscript-model-data-v1",
+    "url": "https://github.com/TanTsiChen/autoTQFT/releases/tag/manuscript-model-data-v1"
+  }
+}

@@ -1,5 +1,8 @@
 path,lifecycle
 .github/workflows/ci.yml,live-core
+data/manuscript-models/read_package.py,claim-scoped
+data/manuscript-models/read_package_test.py,claim-scoped
+data/manuscript-models/render_index.py,claim-scoped
 docs/reports/evidence/anyonwiki-current-2026-11-05/methods/bind_field_inputs.jl,claim-scoped
 docs/reports/evidence/anyonwiki-current-2026-11-05/methods/bootstrap_remote_prefix.py,claim-scoped
 docs/reports/evidence/anyonwiki-current-2026-11-05/methods/continue_remote.py,claim-scoped

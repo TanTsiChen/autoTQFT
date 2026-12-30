@@ -1,0 +1,32 @@
+{
+  "section": "J",
+  "id": "two-species-boson-v1",
+  "title": "Two-species sparse-contact bosons",
+  "scope": "Physical model and geometry, finite spectra and bounds, local observables, species-resolved Chern calculations and three-cut MES extraction.",
+  "outcome": "Finite spectra and response data for a joint two-species Hall candidate. Some response overlaps use legal trial subspaces with a full-rank projection argument; they are not all direct exact ground-state vectors.",
+  "publications": [
+    {
+      "commit": "07aa35e2ad1ea04f434b16cc990511195e95647c",
+      "scope": "Shared modular-data helper code only. This is not prior publication of this model study."
+    }
+  ],
+  "status": "release",
+  "timing": {
+    "first_recorded_start": "2026-12-18T15:21:57.333Z",
+    "last_recorded_start": "2026-12-18T19:48:46.835Z",
+    "scope": "Bounds of retained research-process start events, not a continuous run or completion interval.",
+    "anchors": 26
+  },
+  "execution_source_commit": null,
+  "logical_files": 506,
+  "unique_payloads": 415,
+  "package": "two-species-boson-v1.zip",
+  "publication_url": "https://github.com/TanTsiChen/autoTQFT/releases/tag/manuscript-model-data-v1",
+  "asset": {
+    "filename": "two-species-boson-v1.zip",
+    "bytes": 2629858,
+    "sha256": "f1c72f3dd598cb66d4f5c2a01fe3512cd5ecda0e93e44cce061fb0b47b591a99",
+    "scope": "Agent research records, calculation scripts, data and recorded numerical reductions supporting the manuscript.",
+    "url": "https://github.com/TanTsiChen/autoTQFT/releases/download/manuscript-model-data-v1/two-species-boson-v1.zip"
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "section": "H",
+  "id": "fibonacci-bilayer-v1",
+  "title": "Fibonacci spin bilayer",
+  "scope": "Category origin, semion compensation, bosonic precursor, spin-bilayer coupling trials, projected operators, finite spectra, local probes and MES overlaps.",
+  "outcome": "Finite-size signatures compatible with Fibonacci order. The microscopic condensation and thermodynamic phase are not established; the twist calculation remains unresolved.",
+  "publications": [
+    {
+      "commit": "e588827a3",
+      "scope": "Early spin-bilayer finite-evidence example; not the later coupling scan or complete trajectory."
+    }
+  ],
+  "status": "release",
+  "timing": {
+    "first_recorded_start": "2026-09-15T07:36:02.415Z",
+    "last_recorded_start": "2026-11-11T09:23:20.070Z",
+    "scope": "Bounds of retained research-process start events, not a continuous run or completion interval.",
+    "anchors": 341
+  },
+  "execution_source_commit": null,
+  "logical_files": 2321,
+  "unique_payloads": 1923,
+  "package": "fibonacci-bilayer-v1.zip",
+  "publication_url": "https://github.com/TanTsiChen/autoTQFT/releases/tag/manuscript-model-data-v1",
+  "asset": {
+    "filename": "fibonacci-bilayer-v1.zip",
+    "bytes": 435216494,
+    "sha256": "af67475185ee246f6bb077eff4fe8dbe3a153e239ec4ca605aa3e5d62180f1dc",
+    "scope": "Agent research records, calculation scripts, data and recorded numerical reductions supporting the manuscript.",
+    "url": "https://github.com/TanTsiChen/autoTQFT/releases/download/manuscript-model-data-v1/fibonacci-bilayer-v1.zip"
+  },
+  "context_note": "The early categorical work, bosonic investigations and spin-bilayer research are indexed as separate stages. The spin-bilayer records cover inquiries I0001-I0048.",
+  "figure_data": [
+    {
+      "figure": "Fig. 1b: momentum-resolved spectrum",
+      "data": "H/manuscript-values/spectrum.csv",
+      "manuscript_sources": [
+        "figures/fig1.tex",
+        "figures/fibonacci-spectrum.tex"
+      ]
+    },
+    {
+      "figure": "SI H: coupling-scan plots",
+      "data": "H/manuscript-values/coupling-scan.csv",
+      "manuscript_sources": [
+        "figures/fibonacci-bilayer-gaps.tex",
+        "figures/fibonacci-coupling-comparison.tex"
+      ]
+    }
+  ]
+}

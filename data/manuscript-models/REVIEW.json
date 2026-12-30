@@ -1,0 +1,64 @@
+{
+  "scope": "Packaged agent research records and supporting scripts, inputs and results for the manuscript.",
+  "privacy_findings_remaining": 0,
+  "adverse_and_positive_controls": 23,
+  "restore_controls": 7,
+  "scientific_replays": [
+    {
+      "collection": "fibonacci-bilayer-v1",
+      "status": "passed",
+      "scope": "Recorded data reduction only; no fresh solve or thermodynamic claim."
+    },
+    {
+      "collection": "spin1-honeycomb-semion-v1",
+      "status": "passed",
+      "scope": "Recorded data reduction only; no fresh solve or thermodynamic claim."
+    },
+    {
+      "collection": "two-species-boson-v1",
+      "status": "passed",
+      "scope": "Recorded data reduction only; no fresh solve or thermodynamic claim."
+    }
+  ],
+  "fresh_archive_extractions": "all passed",
+  "publication_authorized": true,
+  "repository_checks": {
+    "common_gate": "passed",
+    "source_lifecycle_inventory": "passed",
+    "relative_documentation_links": "passed",
+    "index_regeneration": "byte_identical",
+    "catalog_manifest_archive_consistency": "passed"
+  },
+  "scientific_payload_preservation": "Scientific payloads and execution anchors unchanged by publication metadata updates.",
+  "release": {
+    "tag": "manuscript-model-data-v1",
+    "url": "https://github.com/TanTsiChen/autoTQFT/releases/tag/manuscript-model-data-v1"
+  },
+  "core_assets": [
+    {
+      "asset": "fibonacci-bilayer-v1.zip",
+      "sha256": "af67475185ee246f6bb077eff4fe8dbe3a153e239ec4ca605aa3e5d62180f1dc",
+      "bytes": 435216494,
+      "privacy_review": "passed"
+    },
+    {
+      "asset": "spin1-honeycomb-semion-v1.zip",
+      "sha256": "76ffdb94e96544eca559e7204e67e488cf2fe41d7dfc74cc455372515871f8b0",
+      "bytes": 2410393,
+      "privacy_review": "passed"
+    },
+    {
+      "asset": "two-species-boson-v1.zip",
+      "sha256": "f1c72f3dd598cb66d4f5c2a01fe3512cd5ecda0e93e44cce061fb0b47b591a99",
+      "bytes": 2629858,
+      "privacy_review": "passed"
+    }
+  ],
+  "included_sections": [
+    "H",
+    "I",
+    "J"
+  ],
+  "archive_members_reviewed": 2612,
+  "retained_archive_bytes": "All three archives match their previously reviewed SHA-256 digests."
+}

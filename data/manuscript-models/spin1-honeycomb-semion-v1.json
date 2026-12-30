@@ -1,0 +1,36 @@
+{
+  "section": "I",
+  "id": "spin1-honeycomb-semion-v1",
+  "title": "Spin-1 honeycomb semion candidate",
+  "scope": "Spin-1 model proposal, rectangular and tilted torus spectra, local tests, retained MES cuts and all recorded three-cut ordering branches.",
+  "outcome": "Finite-size semion-type signatures; the retained modular data do not uniquely establish the chirality. The original target was different from the inferred semion candidate.",
+  "publications": [
+    {
+      "commit": "4d903fe04",
+      "scope": "Model and numerical results."
+    },
+    {
+      "commit": "cadff7a92",
+      "scope": "Reader update replaying all retained three-cut alternatives."
+    }
+  ],
+  "status": "release",
+  "timing": {
+    "first_recorded_start": "2026-10-28T17:22:17.133Z",
+    "last_recorded_start": "2026-11-03T22:47:19.594Z",
+    "scope": "Bounds of retained research-process start events, not a continuous run or completion interval.",
+    "anchors": 55
+  },
+  "execution_source_commit": null,
+  "logical_files": 264,
+  "unique_payloads": 247,
+  "package": "spin1-honeycomb-semion-v1.zip",
+  "publication_url": "https://github.com/TanTsiChen/autoTQFT/releases/tag/manuscript-model-data-v1",
+  "asset": {
+    "filename": "spin1-honeycomb-semion-v1.zip",
+    "bytes": 2410393,
+    "sha256": "76ffdb94e96544eca559e7204e67e488cf2fe41d7dfc74cc455372515871f8b0",
+    "scope": "Agent research records, calculation scripts, data and recorded numerical reductions supporting the manuscript.",
+    "url": "https://github.com/TanTsiChen/autoTQFT/releases/download/manuscript-model-data-v1/spin1-honeycomb-semion-v1.zip"
+  }
+}

@@ -1,0 +1,1694 @@
+{
+  "ALIASES.json": {
+    "bytes": 7309,
+    "sha256": "9ae5d9badd7e2b14dbee9b315835bf7e515368cd7d6415808b77f68fe501d9da"
+  },
+  "J/README.md": {
+    "bytes": 9272,
+    "sha256": "ca665abf7c7bc10924f1c1dd1f83920e83d9377a78f9cb2e8e2c32777fb0824b"
+  },
+  "J/REMOTE_COVERAGE.json": {
+    "bytes": 963,
+    "sha256": "8ff2e7443aa11a3772ac43a59c2046e7ec39887c865ab97cefdebcd8fa078b00"
+  },
+  "J/SOURCE_FILES.json": {
+    "bytes": 45183,
+    "sha256": "fea60040de2b77af96c118ea7bb1c14cc64004474cc1557238de16ac3d6b8b6c"
+  },
+  "J/calculation-code/crossing/audit.py": {
+    "bytes": 4903,
+    "sha256": "d7b0f25348d0a4129e70d80201c9f5a7740fe208944fc7dc470fb56fa127185c"
+  },
+  "J/calculation-code/crossing/bulk.py": {
+    "bytes": 352,
+    "sha256": "b1c809af3afb17b58446bc12919d783513c3e5773c023fbc0b8bde2b85bf3177"
+  },
+  "J/calculation-code/crossing/cover.py": {
+    "bytes": 2984,
+    "sha256": "a5c24c76dcef8a5187ab2d9aa19cd078b6dd7a6cab26004acdbd1fa0f345f109"
+  },
+  "J/calculation-code/crossing/flux.py": {
+    "bytes": 8716,
+    "sha256": "65fc52f6151c99088bc7766ca1870616f3aa436f79570f1ffcd1c988dbf6f768"
+  },
+  "J/calculation-code/crossing/geometry_links.py": {
+    "bytes": 3824,
+    "sha256": "f498804eef9fc6c7907f478a8fa12ba40e39c1fe133369f02052bbf4c75ff6cc"
+  },
+  "J/calculation-code/crossing/pair.py": {
+    "bytes": 5981,
+    "sha256": "29e70e68cd61ce2f1a19972873012c6b2ca8c51c5e07919d4b4cd9469c51263b"
+  },
+  "J/calculation-code/crossing/probe.py": {
+    "bytes": 172,
+    "sha256": "d147fb735984bb8c589c29ac82a72a462c959994bee6779e96603d91dce5b75a"
+  },
+  "J/calculation-code/crossing/response.py": {
+    "bytes": 536,
+    "sha256": "7ffceecc98d387b858d344dd56127bf083b3a281d9c7a6af5fd3db5937f9b4d8"
+  },
+  "J/calculation-code/crossing/rest.py": {
+    "bytes": 135,
+    "sha256": "5fe56f9db770f2202fddc8b7fbef0fe67ad39babb439159ad25bc5446f6ac975"
+  },
+  "J/calculation-code/crossing/three.py": {
+    "bytes": 110,
+    "sha256": "76f85ea264b66e73d3af4a894a7e5ddf622d4f0583736e702d141d1d7fb49ef3"
+  },
+  "J/calculation-code/mes/combine.py": {
+    "bytes": 563,
+    "sha256": "c0ec0b340bfb2e60a9ef4675b0c0b39eddaa04b2a1556b5277bdff144143a797"
+  },
+  "J/calculation-code/mes/compare.py": {
+    "bytes": 3992,
+    "sha256": "a53618a15c8d9d67963cbcd948fd154fff273fcd48d0e91a86cc5c0a83fb0e4b"
+  },
+  "J/calculation-code/mes/evaluate.py": {
+    "bytes": 3425,
+    "sha256": "df3e8a18dc21f1ffeed228df2b3fc70159232fec6602cfc5b7b1aebadb50cf9e"
+  },
+  "J/calculation-code/mes/highlights.py": {
+    "bytes": 2276,
+    "sha256": "2eb54c605d62029ff191126e9b0ddc3328f536b283c6c78c26e62a5146b63477"
+  },
+  "J/calculation-code/mes/landscape.py": {
+    "bytes": 3603,
+    "sha256": "613930ee40f920a79ca652ad6e0d293c68686159ee8650112202c7c329a4db04"
+  },
+  "J/calculation-code/mes/layout.py": {
+    "bytes": 3229,
+    "sha256": "0a8db71a66fd1c249895f0f4665eb812c710a9f59ed8c2653e15521cd7039a90"
+  },
+  "J/calculation-code/mes/measure.py": {
+    "bytes": 1675,
+    "sha256": "32f5521d5331e2da492fac7a109f2ffa375377c0a0376567b336e13f452b705e"
+  },
+  "J/calculation-code/mes/narrow.py": {
+    "bytes": 242,
+    "sha256": "2d390af9ada873b1b6e8458a842a1856f23851f4f0b6a9745f21b4fbb4df3c65"
+  },
+  "J/calculation-code/mes/packing.py": {
+    "bytes": 596,
+    "sha256": "23a16ae46eadecbdadbf0eb4048aa9c59752398754ae99d0eb2619543d2440e2"
+  },
+  "J/calculation-code/mes/placements.py": {
+    "bytes": 170,
+    "sha256": "18df05e29962fc5de33a7f31ab414460e7957a4fab8c065c50118a5c7cef4941"
+  },
+  "J/calculation-code/mes/refine.py": {
+    "bytes": 2046,
+    "sha256": "578434c4e78be575d997115c38c4a895bedfcb03d6684d1dee67ed7dcf9f3c67"
+  },
+  "J/calculation-code/mes/roots.py": {
+    "bytes": 7865,
+    "sha256": "82ab7dcc99ab2cf8b5368791e6e2080cac7aadb5c8e0ae6a5828905ed7829079"
+  },
+  "J/calculation-code/mes/spatial.py": {
+    "bytes": 6652,
+    "sha256": "68d7316561896148dc3a8395559962f73ace8f766c6f4fca4a7de9555443fc18"
+  },
+  "J/calculation-code/mes/synthesis.py": {
+    "bytes": 6035,
+    "sha256": "20953eaca0bc842a0f1e14e4f57c3118b10e31ff523f2effe477f7321b265624"
+  },
+  "J/calculation-code/mes/validate.py": {
+    "bytes": 1586,
+    "sha256": "1a022f754c867b0a1ffaeb7a36b19ea7f9d83bd71473f2d77078e5c78b2c7d72"
+  },
+  "J/calculation-code/mes/variation.py": {
+    "bytes": 278,
+    "sha256": "0cdc79e1204770b879929268b642150f42a81479ccf5295e43fcc357a067461d"
+  },
+  "J/calculation-code/mes/verify.py": {
+    "bytes": 6502,
+    "sha256": "685046c7d2230173d647060f07f027606b4d78e1e3bb46b1f947a01e4cce470d"
+  },
+  "J/calculation-code/mes/widths.py": {
+    "bytes": 150,
+    "sha256": "72a09ee752937a99d79e7e795266a27c8a4be32a34fc4239694b69b2f770ccee"
+  },
+  "J/calculation-code/modular/audit.py": {
+    "bytes": 11553,
+    "sha256": "fe34f1dde5e070e0ccdf610714dcd354dc8a66539953677e95e2a20f8682b0d5"
+  },
+  "J/calculation-code/modular/controls.py": {
+    "bytes": 5651,
+    "sha256": "89673f2d205a406205bc3475bda50861da6734a9e610001be6c05826945af4a8"
+  },
+  "J/calculation-code/modular/interfere.py": {
+    "bytes": 9434,
+    "sha256": "e1e7c163d9eb52a43b7c513332696f26ba8f256c6e9590139d258fa7b61c682b"
+  },
+  "J/calculation-code/oblique/comparison.py": {
+    "bytes": 3212,
+    "sha256": "beb979caaf68598550e3ed66a35da1d2a4f4d880e7e70358e0a8d96dca899af5"
+  },
+  "J/calculation-code/oblique/dual.py": {
+    "bytes": 5445,
+    "sha256": "ace6976fc31cf65852a87d78b98eb2a2e103da86fd40af022b0115cafaf17eda"
+  },
+  "J/calculation-code/oblique/geometry.py": {
+    "bytes": 3886,
+    "sha256": "16d044cc5e72a7e34ea71dfe012f6e939852c109f216a5fd42a18bcd1192cdb3"
+  },
+  "J/calculation-code/oblique/iterate.py": {
+    "bytes": 5491,
+    "sha256": "efce125538226c5c4958900a9e2bcbbe15769e586d37eda387575822177af8cb"
+  },
+  "J/calculation-code/oblique/packed.py": {
+    "bytes": 6855,
+    "sha256": "fba386c4b0cd3bf167073353a82bf7fdad168937aa71a9d1c19260ae38e1c1b2"
+  },
+  "J/calculation-code/oblique/physical_probes.py": {
+    "bytes": 7829,
+    "sha256": "803f17b1d0727f3085173d7fabad00088396b871ae71b9f0db175c38bcf8b3f5"
+  },
+  "J/calculation-code/oblique/primary.py": {
+    "bytes": 412,
+    "sha256": "af42f589efede09abb2d06fb4eb2f8f99090e54eb9d2df871453d1b7970e78ad"
+  },
+  "J/calculation-code/oblique/qualify.py": {
+    "bytes": 1728,
+    "sha256": "05f872dcf1486d133c67b9ebad39da5276fc7bb70339cd5da1721c103c07cede"
+  },
+  "J/calculation-code/oblique/triples.py": {
+    "bytes": 3504,
+    "sha256": "d3a3c311a3754ddd9fc57f565e529d8a27f1316ca3e01cb30c026fce78564b6a"
+  },
+  "J/calculation-code/square/berry.py": {
+    "bytes": 5860,
+    "sha256": "59ea07c1d80b0a1ebf70379cdd21322aff18bd6868473c61812ae0c81bff2520"
+  },
+  "J/calculation-code/square/check.py": {
+    "bytes": 3600,
+    "sha256": "ba0455d5ca5aea2746390c031364cc5ca8087c9f2560317094d2c5d8f1ea04d1"
+  },
+  "J/calculation-code/square/contact.py": {
+    "bytes": 9251,
+    "sha256": "23a4ead9da837c9ab21db9425db2a167325a74c6c343a99452c894b67c6ecec8"
+  },
+  "J/calculation-code/square/fine.py": {
+    "bytes": 4542,
+    "sha256": "49e62e1db1bf855a4be8b3641eba9c3f57c5ccb884c18f585907ff74c23d5c2c"
+  },
+  "J/calculation-code/square/grid.py": {
+    "bytes": 2095,
+    "sha256": "2e2390aa76bfc813da2a3fe6fa684b4387ac84387929ebdddc340936e9b563b2"
+  },
+  "J/calculation-code/square/local.py": {
+    "bytes": 5699,
+    "sha256": "1413d8b987553a45f7667398ed82fb74172855000218fa5fe2750961432d8983"
+  },
+  "J/calculation-code/square/measure8.py": {
+    "bytes": 211,
+    "sha256": "3790fca31a5ca86464430c85c4ff9a8f61c48114950da63ddd4982af24261b81"
+  },
+  "J/calculation-code/square/odd16.py": {
+    "bytes": 1045,
+    "sha256": "dab1a6c4699029e18f56cebd0a7e6938a5bc55d1513775a95d8b2226c3fdd465"
+  },
+  "J/calculation-code/square/physical.py": {
+    "bytes": 3438,
+    "sha256": "af07289315e0ad00247830d9ba5a2c11c5f4106ecfd372ca58cca6adbe4dcca1"
+  },
+  "J/calculation-code/square/zero.py": {
+    "bytes": 264,
+    "sha256": "78d32ecc3e5c04f88098da0eea1cb0739686785d7e4de5ff1b3a5313ffc86ccc"
+  },
+  "J/calculation-code/support/autotqft/__init__.py": {
+    "bytes": 78,
+    "sha256": "f62a76e6f3bdb0b1ba3d44596dadaf910e02ee7e28e82443412b96df70826328"
+  },
+  "J/calculation-code/support/autotqft/numerical/modular.py": {
+    "bytes": 14247,
+    "sha256": "56d99fb69b606f364b05dbf488babeb46fc485a2d7c8b461069f8d681b77de78"
+  },
+  "J/calculation-code/support/autotqft/numerical/precision.py": {
+    "bytes": 2422,
+    "sha256": "32e974398d8fd0d78fb4871f300f33064c6f34baa790a8558f57a1c99ce4d482"
+  },
+  "J/data/crossing/audit.json": {
+    "bytes": 4023,
+    "sha256": "aab4d35d28195d3d821493ae4f766b29d342bfdb8cd6effc8ad9be594dc631a1"
+  },
+  "J/data/crossing/bulk.json": {
+    "bytes": 507896,
+    "sha256": "691d3650054a3df5c0aace54b78a0c2004b84026c79f302f0a8ee0faa2e53b3b"
+  },
+  "J/data/crossing/cover.json": {
+    "bytes": 6280,
+    "sha256": "df124d4960ccd6c0eb4b7fef18d59012993d084d94bd6e08f3abbb1f42b4b7b6"
+  },
+  "J/data/crossing/legal32.npz": {
+    "bytes": 304364,
+    "sha256": "9aff4b25af105280256c294b44bc9f6cc4603091aac25536326e695eae8a3618"
+  },
+  "J/data/crossing/probe.json": {
+    "bytes": 13625,
+    "sha256": "595da7e93b952169bb05b668433248526b05437c5aef200ed176a7ed8b818d26"
+  },
+  "J/data/crossing/response.json": {
+    "bytes": 3454,
+    "sha256": "633eb21c94af5be6b62a97d4ac2b7b32f57ad474fdcd57e1f5304a6d48f5a72f"
+  },
+  "J/data/crossing/rest.json": {
+    "bytes": 45458,
+    "sha256": "d4049b79d65f00d1f299ee425b0b6bdf807d26461e5230d2243434f007ed4a94"
+  },
+  "J/data/crossing/three.json": {
+    "bytes": 9932,
+    "sha256": "d27b706e6eba5560311616df7fdf412bc170a3e4dc76f022514d9ee51e64e3d8"
+  },
+  "J/data/mes/D0.json": {
+    "bytes": 40358,
+    "sha256": "a90e102a701e611bccc4b7dd27d40e86e613c672e4e32d4140cfe08b95e647e4"
+  },
+  "J/data/mes/D1.json": {
+    "bytes": 40495,
+    "sha256": "2ffc93f90c987f2f74648f4e0bf6452953ced9079bd2567a51f6162be7f6c176"
+  },
+  "J/data/mes/D4.json": {
+    "bytes": 40404,
+    "sha256": "1defc93c631ba42efc866536a12f29a7e4fe3268d3cbd49d8dc3a31ae08c1cc0"
+  },
+  "J/data/mes/Dsym.json": {
+    "bytes": 40223,
+    "sha256": "143a0b0305619aa9854d8a38bd5047d91a04f2d445e5c66d715d65628b9301af"
+  },
+  "J/data/mes/P0.json": {
+    "bytes": 40167,
+    "sha256": "e29ad69f7e96dcd7256fc1369f10872275b703ffc8b76f8ef7153bc5d5a808d0"
+  },
+  "J/data/mes/P2.json": {
+    "bytes": 40268,
+    "sha256": "abd821590df42ca39faa0318a2d0a2db2cc465eb700c695cea66bd8625430654"
+  },
+  "J/data/mes/P3.json": {
+    "bytes": 40238,
+    "sha256": "f96b37261d7d586c287ed1cd8439a88c06ae554a298f54f6cba5331978974402"
+  },
+  "J/data/mes/P4.json": {
+    "bytes": 40327,
+    "sha256": "31e754c703c04029d1955e286f9a5deeab7eaa813317d082988e7a25027117f0"
+  },
+  "J/data/mes/P5.json": {
+    "bytes": 40381,
+    "sha256": "e51c32ea3cb8a8bf9af173246f91d8eacfb2eec6ae821a5d1a8b35a7d204ab0c"
+  },
+  "J/data/mes/Psym.json": {
+    "bytes": 40365,
+    "sha256": "3078de363bdb1949d4e61f4f34505bb69faa5dee00139b83a59ab3886c0d06c8"
+  },
+  "J/data/mes/Q0.json": {
+    "bytes": 40370,
+    "sha256": "b36e52ee872845c52d04ae934c197ed9bc31462c02269cb69fc5fb971f33d194"
+  },
+  "J/data/mes/comparisons.json": {
+    "bytes": 358467,
+    "sha256": "967d0268a668da37b8b31e61bea3a777b558475448abd9d3f946e307fbb527be"
+  },
+  "J/data/mes/geometry_checks.json": {
+    "bytes": 11414,
+    "sha256": "6b18eb9da65c002c7649780e70a09783704ee6763dae8f10d8cbaf51e4a437f9"
+  },
+  "J/data/mes/placements.json": {
+    "bytes": 153115,
+    "sha256": "56bf3e0f034f07645b1ea98e14872058ef4faad3cff06b4b39a2ecf40e66bd4d"
+  },
+  "J/data/mes/principal.json": {
+    "bytes": 49689,
+    "sha256": "60de6305a8a0d11cd08f8ea1803fe35b911ae95c079b0675ee33910085ad3624"
+  },
+  "J/data/mes/raycheck.json": {
+    "bytes": 748,
+    "sha256": "da1b34e967566e09d1a60c562612d4acc27841756168311f605f3ec14d895b3f"
+  },
+  "J/data/mes/refined.json": {
+    "bytes": 20692,
+    "sha256": "18b0a25a72c42178367be1a6e0d6cc44a54abc0178e034ad4d049b8fa529c9ca"
+  },
+  "J/data/mes/validation.json": {
+    "bytes": 4827,
+    "sha256": "a4f408e7b4eb4f86130db9f50e7ae703d09de9de06d32d3add8d82c1a3a54136"
+  },
+  "J/data/mes/widths.json": {
+    "bytes": 47826,
+    "sha256": "a41ed8c58dbb470387460a1fce4710c64b20b789f9502426bbe81c1a793f31d2"
+  },
+  "J/data/modular/audit.json": {
+    "bytes": 31174,
+    "sha256": "c6baad55d8507fe52aebcef3b58a72216d968f5f3e0b4f9286ca5c1efb5f10ed"
+  },
+  "J/data/modular/controls.json": {
+    "bytes": 38428,
+    "sha256": "02b073659f08f5200ab9ae52cec057611ff8a77abee1bfed7967e10c29049e56"
+  },
+  "J/data/modular/interference.json": {
+    "bytes": 443154,
+    "sha256": "40dcb7bd3159fcfa0e156e5b3ff7843fe34cad5d8c9627e12b83d329451b219b"
+  },
+  "J/data/oblique/comparison.json": {
+    "bytes": 3072,
+    "sha256": "f0738264ac5e1aba54add2efae9f13878e2e2697dfd8cfa07afa605e051ec8bc"
+  },
+  "J/data/oblique/dual.json": {
+    "bytes": 9200,
+    "sha256": "6f954de3cf6c14fe253d4d8769e187901ae3f40ba5c8f3e039076680e2412b23"
+  },
+  "J/data/oblique/geometry.json": {
+    "bytes": 9247,
+    "sha256": "359cf3d3430f631d8d796ede1506ddaa3fcb3ecf00a8e7d25d062cfbac236fc2"
+  },
+  "J/data/oblique/hamiltonian.txt": {
+    "bytes": 1808,
+    "sha256": "abaa5a8af8649ac843fa246834cdc03e8d54f4575844fe83176b19764b016c90"
+  },
+  "J/data/oblique/k0+0.json": {
+    "bytes": 9128,
+    "sha256": "92c74e751de1db97124f2df70a126fda71de1a31070509e840a8ca437cc337c2"
+  },
+  "J/data/oblique/k0+1.json": {
+    "bytes": 12771,
+    "sha256": "5e2b0fefb2e6cea388d02df91bb33984a7e9ab26ea506106ae1636efdf8d2d6f"
+  },
+  "J/data/oblique/k0-0.json": {
+    "bytes": 12999,
+    "sha256": "b9d5c3321e533c4c5f7c578cdab7da74c81b8377771fae2ea6d90f8c384fa58c"
+  },
+  "J/data/oblique/k0-2.json": {
+    "bytes": 13119,
+    "sha256": "029c3dbd0f926837e09ebf76dce39d88de42bc0b1af54f39977f807f30f97d82"
+  },
+  "J/data/oblique/physical_probes.json": {
+    "bytes": 13075,
+    "sha256": "3af681fb3b4cde897b18ab56c605796a8f773a07074dda68c08a7cf7c3f487d0"
+  },
+  "J/data/oblique/qualified.json": {
+    "bytes": 2533,
+    "sha256": "71c798c07328ccd96487b70d6ef078afd504bf26461e1006be5cc81e12a10f52"
+  },
+  "J/data/oblique/triples.json": {
+    "bytes": 9032,
+    "sha256": "c87f20f893d28827345117cdfb009f80a412fe7e4de8c0427d1a65cfe2fc2981"
+  },
+  "J/data/square/berry16.json": {
+    "bytes": 22763,
+    "sha256": "db85ee1a3abfbedec827f0607136d8246d87db08555b351d7006f903aca00b66"
+  },
+  "J/data/square/berry16.tsv": {
+    "bytes": 141859,
+    "sha256": "d125a871975f614ca4b2a45c9d17e6c16d6a657b3c47ea7de8b0c0e287f0765b"
+  },
+  "J/data/square/berry16AA_16.npz": {
+    "bytes": 170724,
+    "sha256": "548d1c590b0db1eabef9552c9a2be64110e735880d96fff350f6fd592999a0a7"
+  },
+  "J/data/square/berry16AB_16.npz": {
+    "bytes": 170724,
+    "sha256": "90daa67588920bab5a324fe4886b9fad08f07f11583f805c2b6a9285859fa584"
+  },
+  "J/data/square/berry8.json": {
+    "bytes": 37297,
+    "sha256": "89dc2fcd0bcc7011087d38edf7c017e07d9b551d367744fc621b4f3079f0d1db"
+  },
+  "J/data/square/berry8.tsv": {
+    "bytes": 43623,
+    "sha256": "b569028ac38641bd022ae3d6fa5e2b21c446cb05345fbcae912edb247a5bcc69"
+  },
+  "J/data/square/berry8AA_04.npz": {
+    "bytes": 11364,
+    "sha256": "9f534791849fd99b62c03cd4d3fa1462b26b91a0bc0340d8113e755b5cb1c058"
+  },
+  "J/data/square/berry8AA_08.npz": {
+    "bytes": 43236,
+    "sha256": "cfde3a7cc47242eab353686c419b394bfc82adbb33c9d0310705f1cf2d32bc72"
+  },
+  "J/data/square/berry8AB_04.npz": {
+    "bytes": 11364,
+    "sha256": "1ee9136939f128af4139c5339fee370d1ed7d1bb381e693d6255b2c72517b2c5"
+  },
+  "J/data/square/berry8AB_08.npz": {
+    "bytes": 43236,
+    "sha256": "948591fbc91a78a5b2305edc4fd080cfb3ed739cc8be7fff3746595b608a7f00"
+  },
+  "J/data/square/checks.json": {
+    "bytes": 24822,
+    "sha256": "51e8de2b95ebaef75cb0c5a60a6be98d6a727143492cbd22e3b3a2ce76927f3f"
+  },
+  "J/data/square/control16.json": {
+    "bytes": 1633,
+    "sha256": "2c9f564882ad18e556baccf48612b87db2f8d053d515a4af031bf435b9a1daf2"
+  },
+  "J/data/square/grid8.tsv": {
+    "bytes": 46479,
+    "sha256": "7d02cf60b01b5706149b100a20a01922181de27b36928ee7eb555f37dccf96fb"
+  },
+  "J/data/square/hamiltonian.txt": {
+    "bytes": 2101,
+    "sha256": "fbcc90c5789dab68715f55165ed41af6a9dcb63b2dff1eb94c32530420a19db2"
+  },
+  "J/data/square/local.json": {
+    "bytes": 34478,
+    "sha256": "5f841b528341ddda10ae209296905b49c33dd0598cd94be9b5fdb2cd6c4f870a"
+  },
+  "J/data/square/odd16.tsv": {
+    "bytes": 37535,
+    "sha256": "2043c4451a7a0dd7829f07107e3af3756cd8e83cb2d3c5a38a30a40c1c0241d1"
+  },
+  "J/data/square/zero.json": {
+    "bytes": 11625,
+    "sha256": "60dbeda023d9aa3953d2432bf9e2455617012403b301aefc26f714f0b3255a7c"
+  },
+  "J/independent-checks/independent-check-1/audit.md": {
+    "bytes": 13317,
+    "sha256": "6612c5aeb1f083c2fddecf24a34362577d4413b0be71d377452c58ea908ef3b7"
+  },
+  "J/independent-checks/independent-check-1/characters.json": {
+    "bytes": 643,
+    "sha256": "bec2934076b9ae946e6a700cd0ab38f8194f6e6434eb0926779b3ca35762ad52"
+  },
+  "J/independent-checks/independent-check-1/controls.md": {
+    "bytes": 7029,
+    "sha256": "95e388ffd7e0c4556a8bf94b0ad2ed84fd6e13f7b0c14ff3b2e8815ea00706e3"
+  },
+  "J/independent-checks/independent-check-1/edge-count.md": {
+    "bytes": 6985,
+    "sha256": "49c8fc4a93fd9ed76ce7f965c4cf782d0912a47f535a6f5506c9c5e93dc4b987"
+  },
+  "J/independent-checks/independent-check-2/boundary.md": {
+    "bytes": 6733,
+    "sha256": "010c91e3c848da16b1fea6bb8d0863e9dfb0c259e0ce473ea423d58b88b13216"
+  },
+  "J/independent-checks/independent-check-2/controls.md": {
+    "bytes": 5713,
+    "sha256": "0c4926d107f054195d49e70043817e4338e3b0a9918f1f572cf3ad586910fe27"
+  },
+  "J/independent-checks/independent-check-2/derivation.md": {
+    "bytes": 10112,
+    "sha256": "41d885c1635c06fc041c8e59a6e6ccce4da795320a981d721af9b0ae62a5fc15"
+  },
+  "J/independent-checks/independent-check-2/sparse.md": {
+    "bytes": 5716,
+    "sha256": "ed3beebc0b9bd2bd2025973927eb4f6e96604af9991647f96f9e447b8b6b6f26"
+  },
+  "J/independent-checks/independent-check-3/arithmetic.md": {
+    "bytes": 4340,
+    "sha256": "1d31a7b8c77389cd2144296f82dcd6fee93ece6e791d635293175b3d519aebfd"
+  },
+  "J/independent-checks/independent-check-3/controls.md": {
+    "bytes": 2191,
+    "sha256": "4c861c135de72eb455438667671875248affeac975970a206d75ff8f4e930565"
+  },
+  "J/independent-checks/independent-check-3/four-body.md": {
+    "bytes": 8103,
+    "sha256": "9b03ee72a75a9697a8c6d6ceefeb01d8ce628e0a3d7e81fcd601773e0937b0b4"
+  },
+  "J/independent-checks/independent-check-3/hand-checker.txt": {
+    "bytes": 4400,
+    "sha256": "09108c96561d018c347c6066ba207206e457e19dae5ea0d87422fc60e0afede4"
+  },
+  "J/independent-checks/independent-check-3/one-body.md": {
+    "bytes": 7727,
+    "sha256": "140aac160fd91782f67a067f1b7a0642af44c42269576a7f5d63cbfbe0f66373"
+  },
+  "J/independent-checks/independent-check-4/derivation.md": {
+    "bytes": 12401,
+    "sha256": "d95aa8ebc10acb27459c2e88f268db989bfe3829530c9e0d25d98e5f7aa3dfda"
+  },
+  "J/independent-checks/independent-check-4/manual.md": {
+    "bytes": 6395,
+    "sha256": "75b537084be7723cb0afeafebcedd661c2d8eca2cb6754635dcb46624971b106"
+  },
+  "J/independent-checks/independent-check-5/application.md": {
+    "bytes": 6144,
+    "sha256": "06ea96692d8dacc45a9ece9e97197eca50e2bf32c493b1d52dac993a2c1afae4"
+  },
+  "J/independent-checks/independent-check-5/checker.txt": {
+    "bytes": 7538,
+    "sha256": "62366abdebbf7530781c5bb8884839f62e9bce879309b671457c3ef6de753997"
+  },
+  "J/independent-checks/independent-check-5/control-inputs.md": {
+    "bytes": 2631,
+    "sha256": "7a0ec5c3a70901be5c9bad9abf4a8dfbc14bf11c0f211c5911d97d77bed4fc5b"
+  },
+  "J/independent-checks/independent-check-5/control-results.md": {
+    "bytes": 3368,
+    "sha256": "706c0bcf960dbf67df4e40e2e9cd276b206ca2172b7f83612ca3d4412aa3b890"
+  },
+  "J/independent-checks/independent-check-5/full-residual.md": {
+    "bytes": 4315,
+    "sha256": "5092ef3707ac7419eaf603c26952bc6c2ee9d0e2dded3ca44beb10804801df2d"
+  },
+  "J/independent-checks/independent-check-5/projection.md": {
+    "bytes": 5254,
+    "sha256": "0e23c70c0b6a647ebdfab157d1959fafe2d3f6566dfbce28d70016b84d6dccdd"
+  },
+  "J/prepare_run.py": {
+    "bytes": 3552,
+    "sha256": "519f1edcc8dfeb7b648ebdafdfcb843fdc7e331a4137dcbfb6f89babf1927e96"
+  },
+  "J/references.bib": {
+    "bytes": 2313,
+    "sha256": "8ae27ec8d9f207b6cadf430edfc3030ae22d27a82754578e386b01c26ccfe3aa"
+  },
+  "J/requirements.txt": {
+    "bytes": 208,
+    "sha256": "7c2729d74f49533a64384b2e4452cec8c55391fa16539223c37bd3e107ca5479"
+  },
+  "J/trajectory/crossing/comparison/assessment.md": {
+    "bytes": 22814,
+    "sha256": "d0a4a840dc9f65aa61cc93865090b325f818e7fd11e0a8c0f392f6b74d1152e6"
+  },
+  "J/trajectory/crossing/comparison/contact_check.json": {
+    "bytes": 995,
+    "sha256": "59e3c20c7065b047024a5d0d47e3acc9e8ea678f0482676e80d27efc84d16842"
+  },
+  "J/trajectory/crossing/comparison/contact_check.py": {
+    "bytes": 4699,
+    "sha256": "def2dd9001e8d701dc27224359bd4d199725835b06d883f307ae918cd426ff6b"
+  },
+  "J/trajectory/crossing/comparison/ket_checks.json": {
+    "bytes": 2036,
+    "sha256": "c0243145f309d21ba118a023cfca50edd2b08144fc98db4b7b44225692bb6aa7"
+  },
+  "J/trajectory/crossing/comparison/ket_checks.py": {
+    "bytes": 8315,
+    "sha256": "efbfcf2bbc16d18b49fd9b99cbd2f2e4cacfcdae868ab9e2df3d0d89b11808ff"
+  },
+  "J/trajectory/crossing/comparison/readout.json": {
+    "bytes": 7828,
+    "sha256": "f71c62f1c1569966fca56ab9a864a9082222fa4e3cfb654880e0ed895e115579"
+  },
+  "J/trajectory/crossing/comparison/readout.py": {
+    "bytes": 8151,
+    "sha256": "9d8b88678a2d50fbbc2deec6f02aa227489ebbbeca44b109705b9e737680c0b4"
+  },
+  "J/trajectory/crossing/numerical/bounds.md": {
+    "bytes": 20394,
+    "sha256": "0fb7b4285b126722b96ab0ce82aaabc95ebd9fa9ce66787626c3c3d88433f90e"
+  },
+  "J/trajectory/crossing/numerical/report.md": {
+    "bytes": 12020,
+    "sha256": "c1e0a57c9c406686625ac5a9a1136c11db578a1de95ee0141ad5386902be74e6"
+  },
+  "J/trajectory/crossing/numerical/three.json": {
+    "bytes": 10141,
+    "sha256": "ae6d8b3476b1c2c49174a711d86f97e8857fad77661d517ea0a0e02d100ebb5c"
+  },
+  "J/trajectory/cuts/comparison/assessment.md": {
+    "bytes": 22528,
+    "sha256": "9c41113883b029cddbbd2454f55d6e6ade35bafdbc5e0c258a28ae645f54c6d7"
+  },
+  "J/trajectory/cuts/comparison/audit.py": {
+    "bytes": 11521,
+    "sha256": "506321a3f6aa095345e93d4d4ab7b02481eb34f48ab7dc11c09d93717c32bc07"
+  },
+  "J/trajectory/cuts/comparison/checks.md": {
+    "bytes": 13135,
+    "sha256": "0283597ab8c23b481c385c130467fe6c35778a6bf25958d127bb2ba6f928cf83"
+  },
+  "J/trajectory/cuts/comparison/coherent.json": {
+    "bytes": 7099,
+    "sha256": "b5ae6136d2f217fee384334edc79fb10b5976cf1a3ae1830d079954caf16bedc"
+  },
+  "J/trajectory/cuts/comparison/coherent.py": {
+    "bytes": 6101,
+    "sha256": "dac0aeb34f6d86ed9263a87bfde89afa476ed8753d0e1bbd32bdd5fce2871243"
+  },
+  "J/trajectory/cuts/comparison/interfere.py": {
+    "bytes": 9407,
+    "sha256": "695a11a01186243e17fb061f3bfcb1407709a4d60fe9d8ce964ee3f397a64a27"
+  },
+  "J/trajectory/cuts/comparison/locations.txt": {
+    "bytes": 971,
+    "sha256": "2a4de24b1dd4f9f875d7977d6732ae9c4c4dab4a8915885ee26094b3b311642d"
+  },
+  "J/trajectory/cuts/comparison/normcheck.json": {
+    "bytes": 233,
+    "sha256": "13ec52572abe0696c10d6e12f60b06d0f866c7e94da16829293bb09cbb165272"
+  },
+  "J/trajectory/cuts/comparison/normcheck.py": {
+    "bytes": 1649,
+    "sha256": "448e73a70a082ef15d7e4b16bc21a19a1d14249bce5def77b9db1dc1c5080ddb"
+  },
+  "J/trajectory/cuts/comparison/principal.tsv": {
+    "bytes": 3120,
+    "sha256": "4b18a9c3a0ba313d83370d1664eb726e19c047b63bacf3c4d43e4ed2a1a2beaa"
+  },
+  "J/trajectory/cuts/numerical/highlights.txt": {
+    "bytes": 12358,
+    "sha256": "849aebf8214d14e8bc286fc39bacd43b97ad925f63e05dbbba6768650c863d38"
+  },
+  "J/trajectory/cuts/numerical/landscape.py": {
+    "bytes": 3526,
+    "sha256": "92563cdcf267b9cc2d6db945cb76e7aa976028a78bed2701c88ba7b18fa96d2c"
+  },
+  "J/trajectory/cuts/numerical/locations.txt": {
+    "bytes": 876,
+    "sha256": "aec2f8332ffbba068a4f54e494d890da4a41fa0d90153d6f32a4564688f311e8"
+  },
+  "J/trajectory/cuts/numerical/methods.md": {
+    "bytes": 12596,
+    "sha256": "57f3d8c9b622f363e96b8d963cd2da37c8acb2a3d26b9d5e65927e9924b45087"
+  },
+  "J/trajectory/cuts/numerical/report.md": {
+    "bytes": 17900,
+    "sha256": "5a15f35ca6576a5838ede1adb6e37235722055790b8e5470545d3267c4bbe276"
+  },
+  "J/trajectory/cuts/numerical/spatial.py": {
+    "bytes": 6725,
+    "sha256": "bf36cf203d578351d3196eedb90767704b0f2a77fb7d205854d6bc8d3f7e17e3"
+  },
+  "J/trajectory/cuts/numerical/summary.txt": {
+    "bytes": 1948,
+    "sha256": "e3124235905d3a762d590d6bf95e72cc0bdfa525b3c09ad64231aca42b85799e"
+  },
+  "J/trajectory/cuts/numerical/validation.json": {
+    "bytes": 4923,
+    "sha256": "7d29086f833596523c6ded6b138e20fa0dad71113455e7aa5569459bd4d0b71e"
+  },
+  "J/trajectory/dilution/comparison/C5.py": {
+    "bytes": 92,
+    "sha256": "31da7587b7a13dbefe74f8ca4b474e7f5d63c1132356779001c3679792a70cf6"
+  },
+  "J/trajectory/dilution/comparison/C7.py": {
+    "bytes": 92,
+    "sha256": "bec750287e56c5bc75c3853c232003bef11f3cae48a016400fcf4326ab90be61"
+  },
+  "J/trajectory/dilution/comparison/C8.py": {
+    "bytes": 92,
+    "sha256": "38ff862e00a56272fadfa1191eed260b611a14021eaa696fc05d3cefc6f78bdc"
+  },
+  "J/trajectory/dilution/comparison/audit.py": {
+    "bytes": 6589,
+    "sha256": "06114cf8a1db5bd70a03dc264e440e450c289c57ab52c844d58cbdf3bb558958"
+  },
+  "J/trajectory/dilution/comparison/checks.json": {
+    "bytes": 19588,
+    "sha256": "d03f507e13a3eb31941aac7bf02fb62a16989e1c0da3996c9159ed04d1134bda"
+  },
+  "J/trajectory/dilution/comparison/checks.py": {
+    "bytes": 4499,
+    "sha256": "88ec677815ddaab0ff173c753f7eacac19a4afd6cd66efff0f48b2dc70f1e31b"
+  },
+  "J/trajectory/dilution/comparison/history.json": {
+    "bytes": 3430,
+    "sha256": "eaf7188623593c4a4e78182789f39fc4f51ee9f8fa18018f051d55bb3face0c1"
+  },
+  "J/trajectory/dilution/comparison/occ5.py": {
+    "bytes": 102,
+    "sha256": "1eb64afffc082ca028b11e96a7ff614ddd94699b098ceda50919aa29586c8f62"
+  },
+  "J/trajectory/dilution/comparison/occ7.py": {
+    "bytes": 102,
+    "sha256": "72dd83671c6c6ac5a5808be09a895327e87c9a2a7989b91acdf62015499b01b0"
+  },
+  "J/trajectory/dilution/comparison/occ8.py": {
+    "bytes": 102,
+    "sha256": "8fc9aa9d16010da979c28d095dc386f599c18587717be1da88f27764f4b48a9d"
+  },
+  "J/trajectory/dilution/comparison/oldgrid.py": {
+    "bytes": 3571,
+    "sha256": "d646b0becdce4491a1dc9e64862012964b642c4b8d9dfcf6be90b8f52d25056f"
+  },
+  "J/trajectory/dilution/comparison/orb5.json": {
+    "bytes": 4180,
+    "sha256": "10754f3d294a7d7a87601e2969b12b1f55b4ef124dde05312983cd8299f9c533"
+  },
+  "J/trajectory/dilution/comparison/orb7.json": {
+    "bytes": 2486,
+    "sha256": "2fddba028dc436734e896b6f8d8d9f72aed74fddd6301e522db3db2b84d02141"
+  },
+  "J/trajectory/dilution/comparison/orb8.json": {
+    "bytes": 974,
+    "sha256": "149f3ba5dc0b4316f02ad1068455086bb7a79448de5f8b1f735b39c0588863ab"
+  },
+  "J/trajectory/dilution/comparison/orbitals.py": {
+    "bytes": 2056,
+    "sha256": "1e45989820de12f1a970ddedcfeebad3a905376a814f35ef88789cd3c3452adc"
+  },
+  "J/trajectory/dilution/comparison/partition.json": {
+    "bytes": 4260,
+    "sha256": "ff5a846a6540a47e54a9b3ee762b5d7dad59006026ee8b358de70c2dcd9eed62"
+  },
+  "J/trajectory/dilution/comparison/partition.py": {
+    "bytes": 2124,
+    "sha256": "bd23cd3e50d4041355bf4d7f23e02dbfa1bbd254af21845e48e5eded0fd1cdae"
+  },
+  "J/trajectory/dilution/comparison/partition.tsv": {
+    "bytes": 23216,
+    "sha256": "93d51d975079b7bea0f34cb8bb78c971787fd0052ab65fe09213aabaa9dcaa17"
+  },
+  "J/trajectory/dilution/comparison/quotient.json": {
+    "bytes": 3052,
+    "sha256": "8ae51b3cbc4115da00523a7a3c6106be8ff9e2f2fce05b0c49d013071946ce17"
+  },
+  "J/trajectory/dilution/comparison/quotient.py": {
+    "bytes": 1343,
+    "sha256": "d5cfae5a1305925850f3cf3e3445aa82b01f0b5d0c99a5382b60c6756b62533e"
+  },
+  "J/trajectory/dilution/comparison/reasoning.md": {
+    "bytes": 7828,
+    "sha256": "29eb6d2947809e46a49c4990af30964144a1ebf09ad4ab795f9f9ac38d0821e0"
+  },
+  "J/trajectory/dilution/comparison/report.md": {
+    "bytes": 17749,
+    "sha256": "569ac5e7d7d89dfbf57325a44828919c494b09418a6d634142b5aff6a5592f2e"
+  },
+  "J/trajectory/dilution/comparison/sources.md": {
+    "bytes": 7332,
+    "sha256": "f518884e85570f2e1ec1a5683abcee03fc92422cd5ee16954ecb4e7b811bd7e7"
+  },
+  "J/trajectory/dilution/comparison/state5.json": {
+    "bytes": 121852,
+    "sha256": "a7313df264a647805ec5768673ac2f411f37bb11c5af2985462267a1eaadf4ce"
+  },
+  "J/trajectory/dilution/comparison/state7.json": {
+    "bytes": 22797,
+    "sha256": "c96c32c464c70128084b9b66032ed4dcf3f5ecb252782557356092df8bd9a3d2"
+  },
+  "J/trajectory/dilution/comparison/state8.json": {
+    "bytes": 5021,
+    "sha256": "023b7020cc349d4d7e204a47a92098e37fa21cd593dde9531684826d3e01cb6c"
+  },
+  "J/trajectory/dilution/numerical/adapt.py": {
+    "bytes": 4462,
+    "sha256": "b53188ac5327e0273ed4b5cb814196abfc1e277bb63d731c48e761c7ddd65046"
+  },
+  "J/trajectory/dilution/numerical/adaptive1.json": {
+    "bytes": 709,
+    "sha256": "61be5da1153215bbb9e55870f063645a8b11fd2966513586d0cdefa9a1551a43"
+  },
+  "J/trajectory/dilution/numerical/adaptive12.json": {
+    "bytes": 889,
+    "sha256": "b41d76080bbec044b10f421c1090fa891de07729ae6dde00111d805059f13024"
+  },
+  "J/trajectory/dilution/numerical/adaptloc.json": {
+    "bytes": 3,
+    "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+  },
+  "J/trajectory/dilution/numerical/anchor5.py": {
+    "bytes": 99,
+    "sha256": "c2304e434d3a53ed5f5e4cfd0a4b176692acf02c46763793b2e9b584bda3580c"
+  },
+  "J/trajectory/dilution/numerical/anchor5loc.json": {
+    "bytes": 2246,
+    "sha256": "1932a50b08f59109a3c38fa513b0bead54bffaac0afd55ab4d0eb11f8e0ef56c"
+  },
+  "J/trajectory/dilution/numerical/anchor7.py": {
+    "bytes": 99,
+    "sha256": "e438387d046a212844d6d64143c3a155c0fb71a97797d7b1a4ff82922e7c06ec"
+  },
+  "J/trajectory/dilution/numerical/anchor7loc.json": {
+    "bytes": 2248,
+    "sha256": "af9f6d5258e82be6b3ea160a1f31fcb104863ec386a6b6fa77f4bd9ed3a6b30f"
+  },
+  "J/trajectory/dilution/numerical/anchors.py": {
+    "bytes": 889,
+    "sha256": "ef83d03567dd54b43bdc9ae8f16b64b55b1907ac39f5d3705c752b7dee26a1ce"
+  },
+  "J/trajectory/dilution/numerical/baseline.py": {
+    "bytes": 1863,
+    "sha256": "2146d8afe6524c135c1d0993fb931a03863ce42d31d0c7da68900eba3754a6c7"
+  },
+  "J/trajectory/dilution/numerical/baseoverlap.json": {
+    "bytes": 3586,
+    "sha256": "d005a71cff9f2e9d0e34a3d4ea87652bb640e8217253415746deec968617b2c9"
+  },
+  "J/trajectory/dilution/numerical/baseoverlap.tsv": {
+    "bytes": 26710,
+    "sha256": "b98b6a087d939a2c9b443451e3f99983cd625f24d3f34f6c5de4a065ece9088a"
+  },
+  "J/trajectory/dilution/numerical/bounds.md": {
+    "bytes": 7360,
+    "sha256": "f1cc37e12dfdb17b4f0739cfc1e97ac8100238d62cabf3451705825939efdd5d"
+  },
+  "J/trajectory/dilution/numerical/construction.md": {
+    "bytes": 8961,
+    "sha256": "55146e1fca2556582e222ee4eb0937d93c3a9e7a0c9e54731f2a216402202895"
+  },
+  "J/trajectory/dilution/numerical/control.py": {
+    "bytes": 3497,
+    "sha256": "02cac6645bf8498e371b81de32afb1e1e2a14d85405918ebea55c7dc57d28808"
+  },
+  "J/trajectory/dilution/numerical/dense-method.md": {
+    "bytes": 7215,
+    "sha256": "4f704cbe9ca2778e06cf4c2b928042315346cb9051b78e0c3650cddf305fc273"
+  },
+  "J/trajectory/dilution/numerical/dense.py": {
+    "bytes": 5393,
+    "sha256": "a30bfc1866f05e223454dcf6869cec6e850e5f10b66bd48d998b0f922b86bb16"
+  },
+  "J/trajectory/dilution/numerical/dense5.py": {
+    "bytes": 97,
+    "sha256": "98f3b374189553c59f47c6a86b6fc3cf55a752c2dabb93a1c2a9609fc0c669a0"
+  },
+  "J/trajectory/dilution/numerical/dense5_08_data.json": {
+    "bytes": 13073,
+    "sha256": "6bf5cac7b5b2ed3bcb73a2aea3283a23de59087e670e237976baba2cfb5cfcd9"
+  },
+  "J/trajectory/dilution/numerical/dense5_16_data.json": {
+    "bytes": 39099,
+    "sha256": "b143d47d6b830c9ac27ab42fd75c4d6608bd10ec674caab97070aad002d3d203"
+  },
+  "J/trajectory/dilution/numerical/dense7.py": {
+    "bytes": 97,
+    "sha256": "743b226405b696259434b2e397758bbe4d03262b82d71d3446fc6b6bdfdd364c"
+  },
+  "J/trajectory/dilution/numerical/dense7_16_data.json": {
+    "bytes": 18572,
+    "sha256": "f4a8d8cc865a7258adacbb856feba9d377671a954cec4ee62f9504106e191c0c"
+  },
+  "J/trajectory/dilution/numerical/dilute.py": {
+    "bytes": 8798,
+    "sha256": "351855013a37c39daffd44408b6af78ef43ae169b3afb2517232f1345b90449e"
+  },
+  "J/trajectory/dilution/numerical/extra5.json": {
+    "bytes": 3285,
+    "sha256": "47a7d1abc622b55b1cbd9b08699cab1f47e03a4fc8c9bf9b369c2850e07762ac"
+  },
+  "J/trajectory/dilution/numerical/extra5.py": {
+    "bytes": 1491,
+    "sha256": "78c0a95952c4bb32e849ceecbba9437e6aafa2185d9c6b2c34df9cc95ee0bac5"
+  },
+  "J/trajectory/dilution/numerical/extra7.json": {
+    "bytes": 3854,
+    "sha256": "9ef3a175ab4e721d0507263238b16a2acc1c2fcb4e24f24f094ebba315142be8"
+  },
+  "J/trajectory/dilution/numerical/extra7.py": {
+    "bytes": 1230,
+    "sha256": "bd9b409f33577a9582df5fc844015e32869812046e5ccd2c1ef660cbfe450fef"
+  },
+  "J/trajectory/dilution/numerical/fine5.py": {
+    "bytes": 136,
+    "sha256": "0994e88a12394dd126843ec8ad8c46bb2d8fbada71c6db2828ed15c9918a7cab"
+  },
+  "J/trajectory/dilution/numerical/fine5.tsv": {
+    "bytes": 29158,
+    "sha256": "d185afe04b28e11bd3913108118251893428261895a918b769dcc76a03c77524"
+  },
+  "J/trajectory/dilution/numerical/fine5loc.json": {
+    "bytes": 1697,
+    "sha256": "d46e2fafff034c6302e59e3cdec02f073b070745c47087bd13ed57913be87204"
+  },
+  "J/trajectory/dilution/numerical/fine7.py": {
+    "bytes": 134,
+    "sha256": "2d216a554a0659b062143448efd5cc53db8c1ec209fc1bea3fd3c6b200c06663"
+  },
+  "J/trajectory/dilution/numerical/fine7.tsv": {
+    "bytes": 21148,
+    "sha256": "f7a42459ce50749ec02f3242ce2f9e5dd4100d4bc7dc340beeb47de1179305a0"
+  },
+  "J/trajectory/dilution/numerical/fine7loc.json": {
+    "bytes": 1695,
+    "sha256": "81bbea1abc2a31937a354c574f3d78c040268809aa6d2edb24ae12755cdce090"
+  },
+  "J/trajectory/dilution/numerical/ground.py": {
+    "bytes": 1129,
+    "sha256": "c98db00e411b8a1522a8ca2d4a92432dcdd01cdbf7e7fb25b347e9bfbd5ef7e8"
+  },
+  "J/trajectory/dilution/numerical/ground5.json": {
+    "bytes": 7091,
+    "sha256": "ddc4521eea8eb1efb83209698238c864be10190b53d1798ec973ffe10f26fb90"
+  },
+  "J/trajectory/dilution/numerical/ground5.py": {
+    "bytes": 97,
+    "sha256": "eb3a0bc6668177242461d025de56185f5f42af1eadc6e46844e453b401067d7f"
+  },
+  "J/trajectory/dilution/numerical/ground7.json": {
+    "bytes": 7799,
+    "sha256": "052f18eb9986aa275c731b6326d943925ac240575e2ce27d8ae2c63e700dcbbc"
+  },
+  "J/trajectory/dilution/numerical/ground7.py": {
+    "bytes": 97,
+    "sha256": "0e32a9c08816fd9aa91a0062e5756a5a457bf4d8eeebb1a7edcaeb8379c3258d"
+  },
+  "J/trajectory/dilution/numerical/index.md": {
+    "bytes": 6265,
+    "sha256": "419204e6132c2d7988521b61d1064688492161cef5d2ca4c70d8064da77120cd"
+  },
+  "J/trajectory/dilution/numerical/link5.json": {
+    "bytes": 22085,
+    "sha256": "2dfde049e03d84c1af42231b43b42de6fb68880028dc76bbbf8f5278f551cc6c"
+  },
+  "J/trajectory/dilution/numerical/link5.py": {
+    "bytes": 155,
+    "sha256": "e4557e8cc108982e4cb4d3d13392e0e785cf916be933e8f7d384a1716763efcd"
+  },
+  "J/trajectory/dilution/numerical/link7.json": {
+    "bytes": 14913,
+    "sha256": "b8b4d65dc38c444ee7a41b4493cc2fdd048cfe616af04e318bc0f5faa1cfd46e"
+  },
+  "J/trajectory/dilution/numerical/link7.py": {
+    "bytes": 149,
+    "sha256": "66b3d90d77434146d02ab2ff96ea4f9b3cbf4757abe863a0755914533db0af90"
+  },
+  "J/trajectory/dilution/numerical/locations.tsv": {
+    "bytes": 2447,
+    "sha256": "e66992c46f33bbe449335b9bcd2fea131a2350e0394d0cfb12e032a6aaff3766"
+  },
+  "J/trajectory/dilution/numerical/mesh5.py": {
+    "bytes": 134,
+    "sha256": "335f9b2d4197e1884085edc6bb07e713e5bbf2bc9213d740ac3262e00451d547"
+  },
+  "J/trajectory/dilution/numerical/mesh5.tsv": {
+    "bytes": 10872,
+    "sha256": "1c9b6a9fb1738d451bf054682d6ccff0811472995e83f5370d813dfba026acfd"
+  },
+  "J/trajectory/dilution/numerical/mesh5loc.json": {
+    "bytes": 661,
+    "sha256": "8a8c4a056954a9232f8b0ff49f6e6891de02ee9b2dd289a42733130b1ebdd6e6"
+  },
+  "J/trajectory/dilution/numerical/mesh7.py": {
+    "bytes": 132,
+    "sha256": "d5b2d4dcf9541f024059e08903804a84ff069480ec9a4d48d4ed62c1adb134c4"
+  },
+  "J/trajectory/dilution/numerical/mesh7.tsv": {
+    "bytes": 8056,
+    "sha256": "d938d57dc99a9c1dbef7743fd8897e5b8c865b171e449c81cc70d5275aa5ee6e"
+  },
+  "J/trajectory/dilution/numerical/mesh7loc.json": {
+    "bytes": 659,
+    "sha256": "00196cdee941321557cfdf499765772faaa1a07573e70fb8d91b25dc5cd19aa4"
+  },
+  "J/trajectory/dilution/numerical/observe.py": {
+    "bytes": 4794,
+    "sha256": "7d6b68c89d891aeda7fc9adf93fc202fb489e7871b0876af700441e7915b93dd"
+  },
+  "J/trajectory/dilution/numerical/pairbounds.json": {
+    "bytes": 654,
+    "sha256": "0f922e8bb09c1a52efa4e85e084375e4f405fdf05446eb6c571d252443266a48"
+  },
+  "J/trajectory/dilution/numerical/pairbounds.py": {
+    "bytes": 1203,
+    "sha256": "6cdb00771299ad38e1202e1cf61f8ded55ae569f8446c6cc4bc72f24c256c205"
+  },
+  "J/trajectory/dilution/numerical/pilot5.py": {
+    "bytes": 126,
+    "sha256": "f634f328f9e3cdac31f9240bafc66c2cdcb82e0c8d6d2d070309cc7ec6caad70"
+  },
+  "J/trajectory/dilution/numerical/pilot5.tsv": {
+    "bytes": 1925,
+    "sha256": "fc8062916cd7a25c09f4ef5cb0b6b46f06936484d7bad985b15c8f452646d264"
+  },
+  "J/trajectory/dilution/numerical/pilot5loc.json": {
+    "bytes": 212,
+    "sha256": "d944d8fac469591965a50ad13ec53be95ebd5bf96f98a4793e911cc28ce8bd11"
+  },
+  "J/trajectory/dilution/numerical/pilot7.py": {
+    "bytes": 124,
+    "sha256": "433219c5a9e1df236388436e5f1ea57ba9bb3b5b009ca69c49b923887ffc2159"
+  },
+  "J/trajectory/dilution/numerical/pilot7.tsv": {
+    "bytes": 1495,
+    "sha256": "a7930c78f92715009292c98ef256c8464f6b24e59cefc2b055f2ca0adbda0166"
+  },
+  "J/trajectory/dilution/numerical/pilot7loc.json": {
+    "bytes": 210,
+    "sha256": "f95ad776c35a2fd170007be01f88eb7ec7616654b1d4d462fda793019022560b"
+  },
+  "J/trajectory/dilution/numerical/pre5.py": {
+    "bytes": 97,
+    "sha256": "ec15b1aca57eb78159398a1c4f020050de6bbd46bb2c58dfbda3d31ea1a45fd5"
+  },
+  "J/trajectory/dilution/numerical/raw5.json": {
+    "bytes": 52169,
+    "sha256": "d16fef533fc75644e28f57e74fe37710da302f6133c4f84e755e1b5208576f01"
+  },
+  "J/trajectory/dilution/numerical/raw5.py": {
+    "bytes": 150,
+    "sha256": "e8a172b091044da10d0086c0e79fb4b29dec6167d99b55422c34d4f07134239f"
+  },
+  "J/trajectory/dilution/numerical/raw7.json": {
+    "bytes": 37768,
+    "sha256": "dcaa740e7ec2b79064d7910acbcc0a8ba4c086531ee0eb36751d09d5eebc45a6"
+  },
+  "J/trajectory/dilution/numerical/raw7.py": {
+    "bytes": 143,
+    "sha256": "6d51ae7048bff959d851073facf5694a40edb100d550a176b84afed4328226c0"
+  },
+  "J/trajectory/dilution/numerical/ray5.json": {
+    "bytes": 3194,
+    "sha256": "a43d936388eede19b17a2b1bc873f6b9108f584606cf6b32612a5857514822a8"
+  },
+  "J/trajectory/dilution/numerical/ray5.py": {
+    "bytes": 143,
+    "sha256": "36ea84359d1c6c87e79a6cb00132b7979d07dc2915ead0d619e58ac6889842f3"
+  },
+  "J/trajectory/dilution/numerical/ref.py": {
+    "bytes": 5511,
+    "sha256": "6591a482c629b1cf7e002b4aed0b6ee3945952c0d5a0f3fef0ea14f779415682"
+  },
+  "J/trajectory/dilution/numerical/ref16.json": {
+    "bytes": 69408,
+    "sha256": "79ed349d1fea653b9350bdb9b4f1ca02ed2f22d7ac34f869b73c82bdebcbf405"
+  },
+  "J/trajectory/dilution/numerical/refs.py": {
+    "bytes": 544,
+    "sha256": "f6c1cd8c7b13976d6afe7cf5dec088d68477cfabdd89931eafedc6a2220906fb"
+  },
+  "J/trajectory/dilution/numerical/report.md": {
+    "bytes": 16197,
+    "sha256": "19e663d1afea6f132c04237a8d07ec0224351d6b1c5c35a8cc90249df540a990"
+  },
+  "J/trajectory/dilution/numerical/response.py": {
+    "bytes": 3707,
+    "sha256": "e748686c828a865f2986329e1a920a20270512f0ed09070ff3ca99a462dc3f6e"
+  },
+  "J/trajectory/dilution/numerical/special5.json": {
+    "bytes": 25578,
+    "sha256": "514ae29683e823f6c21c446d4cd3143564986726ce916605b503fae287fcf5cd"
+  },
+  "J/trajectory/dilution/numerical/special5.py": {
+    "bytes": 99,
+    "sha256": "53fab5bedbd1f602ee7d544bcf1334f35a6879c5659467bc1482f3a468e06765"
+  },
+  "J/trajectory/dilution/numerical/special7.json": {
+    "bytes": 16241,
+    "sha256": "844b18e16f2f668e971c71c2a84e1fcdfc6a8940e8c46b8eec8dba52feb57dd1"
+  },
+  "J/trajectory/dilution/numerical/special7.py": {
+    "bytes": 99,
+    "sha256": "ca53cc32d71873fa3ed94b23021eda7443a0e91bbf3c30d1929137b2f29453fc"
+  },
+  "J/trajectory/dilution/numerical/summarize.py": {
+    "bytes": 4123,
+    "sha256": "f749a6f0fa78e3524a1c261d4a35517ed84c127a92409b599d89bef32f1d38e1"
+  },
+  "J/trajectory/dilution/numerical/tables.py": {
+    "bytes": 314,
+    "sha256": "c63ded2be7c71176608f3c667bdff2e7f2bc6c574da94d2418d847147029f971"
+  },
+  "J/trajectory/dilution/numerical/tables.txt": {
+    "bytes": 14919,
+    "sha256": "d394312f6132323bb229c05652d2e2124bfd38dd46922032e81877e8bc16921b"
+  },
+  "J/trajectory/dilution/numerical/test5.json": {
+    "bytes": 15872,
+    "sha256": "27f8aced083ebf1d6ee45546aa4bd07ce172d5b5a6533d1bef50333c8bc70cd0"
+  },
+  "J/trajectory/dilution/numerical/test5.py": {
+    "bytes": 230,
+    "sha256": "f8250e6137490e1c896f17d27d43622f91c722ad9e93dcd238ebfa5fc5909844"
+  },
+  "J/trajectory/dilution/numerical/test7.json": {
+    "bytes": 7130,
+    "sha256": "cd67a0dd521ec5e24a1c58c2e480be8d2ec8604e3f439c1889ae0e6e9d0505ae"
+  },
+  "J/trajectory/dilution/numerical/test7.py": {
+    "bytes": 196,
+    "sha256": "9307914ebba7efc150fe9ab9da982bfacae8270b489d039e6881c7f6a5930dae"
+  },
+  "J/trajectory/dilution/numerical/transfer.py": {
+    "bytes": 2040,
+    "sha256": "5cde3ceebd0dbe9395a36c08bf1359d4ca68d1a07c7efee9108e79bc8f2452d1"
+  },
+  "J/trajectory/dilution/numerical/transfer5.json": {
+    "bytes": 1129,
+    "sha256": "111cfb92e0d99cba8b0c64e5feef9b5206dfd5847fcf4c7e95ccea7ee21d0bf3"
+  },
+  "J/trajectory/dilution/numerical/transfer5.py": {
+    "bytes": 101,
+    "sha256": "498b114e52d11946086fff8b2a5346e6a736d7026ae28d18b5b6f3802bd8eb29"
+  },
+  "J/trajectory/dilution/numerical/transfer7.json": {
+    "bytes": 728,
+    "sha256": "65265daff671a4657bd24457f87b5018452f712a53eccb6ebbf64bdc6457226c"
+  },
+  "J/trajectory/dilution/numerical/transfer7.py": {
+    "bytes": 101,
+    "sha256": "a55c34ca639788fd0516347e5c21411d66992491864a138fbf6642aaf39db2af"
+  },
+  "J/trajectory/dilution/numerical/validate.py": {
+    "bytes": 2247,
+    "sha256": "1103cc3b8749036ac0616d02c90c9e4072be567ca34c360b8a68332eeeb81321"
+  },
+  "J/trajectory/dilution/numerical/window.py": {
+    "bytes": 1315,
+    "sha256": "5e5123ae8274a018716dad517d5d690f562d36b675082d4ae72a23ae553f6109"
+  },
+  "J/trajectory/oblique/comparison/assessment.md": {
+    "bytes": 16456,
+    "sha256": "2356142030517929ae75ffa57eae485442f7edb7530f5b0efc77d0375c8f6209"
+  },
+  "J/trajectory/oblique/comparison/audit.json": {
+    "bytes": 1819,
+    "sha256": "b093ce8e26dd324a466932cf173fdca39bf8465c9ea2798340ae7020d9b0c309"
+  },
+  "J/trajectory/oblique/comparison/audit.py": {
+    "bytes": 2516,
+    "sha256": "7f73603128d4c6c54ab0e881605b29371b3d6e6646428a0cce63e373da512d7b"
+  },
+  "J/trajectory/oblique/comparison/checks.md": {
+    "bytes": 14615,
+    "sha256": "92b100ad768318692effc00a2fdf7004fba3e9c361375ca69bcfeeb8a73ebf7d"
+  },
+  "J/trajectory/oblique/comparison/compare_locals.py": {
+    "bytes": 8097,
+    "sha256": "eca60159d4bc898531a6be3bbc1cf4efb7014a4cc9b8a130e6363e351e01a313"
+  },
+  "J/trajectory/oblique/comparison/locals.json": {
+    "bytes": 27464,
+    "sha256": "7dea310404cdd1e76406526ec41785966dd257f312c69a5d74b05250911bedfa"
+  },
+  "J/trajectory/oblique/comparison/match.json": {
+    "bytes": 13764,
+    "sha256": "0116de29f397b9d6d65a1caf04fefd65537cda670813c6f389755a08d26df7b3"
+  },
+  "J/trajectory/oblique/comparison/match.py": {
+    "bytes": 7866,
+    "sha256": "c3f8f89a9045af17726c0b3bb55a3a846da6c2ae8d867da1d315be11ed8ede7b"
+  },
+  "J/trajectory/oblique/comparison/near.json": {
+    "bytes": 3097,
+    "sha256": "dc765dfdbd02d9fdcaf4cfa25b009ffc73eeedb9bdfbe89f7ce618332b989ecc"
+  },
+  "J/trajectory/oblique/comparison/near.py": {
+    "bytes": 3150,
+    "sha256": "901736e444d1c0a784e30c6000aef701724e6d7395c2065ab11d624abdf75062"
+  },
+  "J/trajectory/oblique/comparison/sample221.json": {
+    "bytes": 3298,
+    "sha256": "c34449dd6b2df748b0a7e4597aabd7543376b37ada4e0ed0d654ebeb20363c3f"
+  },
+  "J/trajectory/oblique/comparison/sample221.py": {
+    "bytes": 7190,
+    "sha256": "145505414eabec43524cf1131145743dcc06f2c8f191f4e167e813275c9795ac"
+  },
+  "J/trajectory/oblique/comparison/species.json": {
+    "bytes": 9836,
+    "sha256": "da22491f4e4a768721f36ae837dcee0f350578a885ab6bbcb508e043b2742e70"
+  },
+  "J/trajectory/oblique/comparison/species.py": {
+    "bytes": 2609,
+    "sha256": "dac8c3808fb9b87ca6c4ad6d05a0165154a808abbe4fb1b8933a06eb1d1fc8ec"
+  },
+  "J/trajectory/oblique/numerical/comparison.py": {
+    "bytes": 3177,
+    "sha256": "87357a644cad4d8ff1bbab90a43af6c553147c61cc879a407f0152e398badce1"
+  },
+  "J/trajectory/oblique/numerical/dual.json": {
+    "bytes": 9297,
+    "sha256": "d17b1b35d370bd480dd5a72573327f185031996d8a3b3677623db107875b0190"
+  },
+  "J/trajectory/oblique/numerical/method.md": {
+    "bytes": 10229,
+    "sha256": "df3585c852438e2b2957ea80f7443bb69dddba1d1056ee1dc5ea9c084dea9202"
+  },
+  "J/trajectory/oblique/numerical/physical_probes.json": {
+    "bytes": 13171,
+    "sha256": "c50b479a905de34fa8c01f2f04541661161126877508a89f6cab45bc7517223c"
+  },
+  "J/trajectory/oblique/numerical/probes.md": {
+    "bytes": 3422,
+    "sha256": "375f9eae59252d53709e10235aa8cba5dc20132904895b3c721d818d3a5fecc1"
+  },
+  "J/trajectory/oblique/numerical/report.md": {
+    "bytes": 12515,
+    "sha256": "3c4e42cc0fce96e201a3ad1781d6de92a3d3a419f5b65347cf513cf7a8076d10"
+  },
+  "J/trajectory/rotation/comparison/base_compare.py": {
+    "bytes": 3717,
+    "sha256": "b3256b453a0038b6ea21f8b84db883713e17e4c975478e30a7f8786ccdc95f52"
+  },
+  "J/trajectory/rotation/comparison/base_results.json": {
+    "bytes": 14636,
+    "sha256": "1c51ac1747afcb368233b578079321c743151037fec2aa66ba01819736bbe0d2"
+  },
+  "J/trajectory/rotation/comparison/comparison.md": {
+    "bytes": 17565,
+    "sha256": "2a085b2e3e463a147c6e9f029f45013e14b9898e1b74ff8f86bf9c7d78c375da"
+  },
+  "J/trajectory/rotation/comparison/overlaps.tsv": {
+    "bytes": 138985,
+    "sha256": "68fc498c471c461a76bb10e6635e51ec1fcd0f3d09190ef2af05e0605a86e7c6"
+  },
+  "J/trajectory/rotation/comparison/reference.py": {
+    "bytes": 5744,
+    "sha256": "420844feca3177857c2f050cdb678b44de120396f77b048e1d172f2c174fbd71"
+  },
+  "J/trajectory/rotation/comparison/sampled-space.md": {
+    "bytes": 11924,
+    "sha256": "1bf1093875ee0de4b0aa575e77603cfceb7c866f12375b2f708ca1644baa2282"
+  },
+  "J/trajectory/rotation/comparison/twist_compare.py": {
+    "bytes": 7496,
+    "sha256": "defc7c925557a0d6e53fd82d420949624d3b012dc012e9c31b1e5dc65d13d842"
+  },
+  "J/trajectory/rotation/comparison/twist_results.json": {
+    "bytes": 3662,
+    "sha256": "a7ada7308f938fff8d67e0bbad190af7d5c99c154b5d8c57d9d6f81d5d28fee7"
+  },
+  "J/trajectory/rotation/numerical/data-map.md": {
+    "bytes": 4222,
+    "sha256": "297981e0efc595b884b8cd7e6e8367b4c0ca38f7aaa2875116f0e7fa9c71a0c7"
+  },
+  "J/trajectory/rotation/numerical/grid8loc.json": {
+    "bytes": 196,
+    "sha256": "f2274754b068135d79127386125c301af2755391677c1cc9df8efb46f55d3c9f"
+  },
+  "J/trajectory/rotation/numerical/interpolation.md": {
+    "bytes": 5806,
+    "sha256": "8a6599d9627f0eec21e833e1e90aa15a6f51b4104e93f176c4e9c6ce998c92db"
+  },
+  "J/trajectory/rotation/numerical/kubo.json": {
+    "bytes": 8652,
+    "sha256": "a8eb887853487ef8e261156e4f6479b328af0cc19840a52b72a131dffd7d9ab6"
+  },
+  "J/trajectory/rotation/numerical/kubo.py": {
+    "bytes": 2197,
+    "sha256": "6408179b73cf6e2000402579940befc333cd3e17791c4e4fbdffe52da1d76d7e"
+  },
+  "J/trajectory/rotation/numerical/odd16loc.json": {
+    "bytes": 197,
+    "sha256": "5ae4f525befd66fc74a39f7e22e5133d384c1bc83ecbfbd7fda4ea6f8479b12a"
+  },
+  "J/trajectory/rotation/numerical/reduction.md": {
+    "bytes": 7454,
+    "sha256": "2e8fb78b0c42e7417278cf71b57e6724956287c1f7faa38374a4d3d415adc8c9"
+  },
+  "J/trajectory/rotation/numerical/report.md": {
+    "bytes": 19204,
+    "sha256": "15ca24a37d064d57de8841e208161b42c06671ab791f472b161080de188347ee"
+  },
+  "J/trajectory/shells/comparison/assessment.md": {
+    "bytes": 22660,
+    "sha256": "73194e0ea8932e505350b4eef353ba42fe7882740d981ee404865863a6076b81"
+  },
+  "J/trajectory/shells/comparison/audit5.py": {
+    "bytes": 98,
+    "sha256": "b148b1b1d668da6477bcc4f10de4348eee2f5c08a95ea543fc97e66967c9306c"
+  },
+  "J/trajectory/shells/comparison/audit7.py": {
+    "bytes": 98,
+    "sha256": "f78124b6fd76bd7addd1d9eb6025515ccc7d6a6a9ef891e2f716f972ad1f905b"
+  },
+  "J/trajectory/shells/comparison/bounds.py": {
+    "bytes": 3429,
+    "sha256": "bb36b710e545ef2303b9b46b869db3dddd71ae05fdd1bbb436565259fd023522"
+  },
+  "J/trajectory/shells/comparison/checks5.json": {
+    "bytes": 28944,
+    "sha256": "8556e590413f6150ffee248a6fb3fcb9f17ea3a0df8fb7a0baab5a672a938225"
+  },
+  "J/trajectory/shells/comparison/checks7.json": {
+    "bytes": 20436,
+    "sha256": "bea5ce3acef08ba2a175b75184228e1d2e219c83d777edcc7f3c5a78479246ac"
+  },
+  "J/trajectory/shells/comparison/contact5.json": {
+    "bytes": 14407,
+    "sha256": "a986de7ba75b6feb44a9802570f2a0a1e31b8029b5f541c724ccd12198b2faac"
+  },
+  "J/trajectory/shells/comparison/contact7.json": {
+    "bytes": 7146,
+    "sha256": "2295ae5e409e26d3bc67c93fa62c04ed0e4c4d86eaf3e711a8445ee4694076b7"
+  },
+  "J/trajectory/shells/comparison/contact_cover.json": {
+    "bytes": 660,
+    "sha256": "fdb0c107c627852edf7131f616140b0d226a95a6e971c4ab8d4bdbffb312ae87"
+  },
+  "J/trajectory/shells/comparison/contact_weights.py": {
+    "bytes": 1555,
+    "sha256": "c54cfac672a90faa3852cf966932d2bae1df51ad04eff7969daf220e4e9ef0b2"
+  },
+  "J/trajectory/shells/comparison/diag5.py": {
+    "bytes": 105,
+    "sha256": "3616427a2d330fa5b5bb6a1b09b9c28e60d983008f747e7534886865d103e61c"
+  },
+  "J/trajectory/shells/comparison/diag7.py": {
+    "bytes": 105,
+    "sha256": "a2bf1d2e9ca9a6ec0c63ac62d547eca3d316610103155d5682ab0bd0d8985cda"
+  },
+  "J/trajectory/shells/comparison/diagnostic.md": {
+    "bytes": 4780,
+    "sha256": "edff5d2793adcd1cfef1ed42c052d2521ccf91a494416440ecfe7052c64058ff"
+  },
+  "J/trajectory/shells/comparison/interpolation.md": {
+    "bytes": 9043,
+    "sha256": "184a5ad05c09ea1d88e3a276502fa33a7989eab6bf2c6b24e61d8bdf2c912126"
+  },
+  "J/trajectory/shells/comparison/more.py": {
+    "bytes": 1386,
+    "sha256": "bce3239a45a99aedf674b8d8011fd0d035ed86ac62ece01c03c46993b7ab7dcb"
+  },
+  "J/trajectory/shells/comparison/points5.tsv": {
+    "bytes": 55107,
+    "sha256": "f509111ae6bd3c52a488bf4cf60ef25b9611524739335ca9e7494cda475140a4"
+  },
+  "J/trajectory/shells/comparison/points7.tsv": {
+    "bytes": 47537,
+    "sha256": "5a9441aeb80920c8ff376204e22bb7d01aca7aac2f324eb9c33ed9cd284f10cb"
+  },
+  "J/trajectory/shells/comparison/retained.py": {
+    "bytes": 11997,
+    "sha256": "473198991ccbef7f84c58d58a9cc0a77d1dc915d6651227a6c3944c91a821064"
+  },
+  "J/trajectory/shells/comparison/summary.json": {
+    "bytes": 3075,
+    "sha256": "615e7faa1942cfd9fa888616e3492b2fca6e120e04d06d5e007e78f5f8654b1d"
+  },
+  "J/trajectory/shells/comparison/weights5.json": {
+    "bytes": 33704,
+    "sha256": "85a5fd8149af05a15f029fa425f7d2455916034050843f9711c359f2468a7bbd"
+  },
+  "J/trajectory/shells/comparison/weights5.py": {
+    "bytes": 105,
+    "sha256": "0dc45e5b2d5d958c41c7662ae9bda8c8d848d113b7bedac69e135ec0f4044362"
+  },
+  "J/trajectory/shells/comparison/weights7.json": {
+    "bytes": 29884,
+    "sha256": "d4895f13aa18734bdc77c1c3fa391a5d599b51300375ef3280c642813a882cb0"
+  },
+  "J/trajectory/shells/comparison/weights7.py": {
+    "bytes": 105,
+    "sha256": "d0a7891f5534a8d65f54c458d9d9817191066d8937b30601db7d7410eac9bbd1"
+  },
+  "J/trajectory/shells/comparison/witness.py": {
+    "bytes": 5071,
+    "sha256": "557a809126b25381542b799947d858d65a081576a749fb13bfc1de22e831e59c"
+  },
+  "J/trajectory/shells/numerical/all_twists.md": {
+    "bytes": 10663,
+    "sha256": "a68538c29d7d5cc28d76e741090888d19e6cc96626466e09119cf46cbe94371c"
+  },
+  "J/trajectory/shells/numerical/b5.py": {
+    "bytes": 98,
+    "sha256": "febeb59f7e0a50654abcf01bcfb79509fffa077e74c064726bff3c4c75128960"
+  },
+  "J/trajectory/shells/numerical/b7.py": {
+    "bytes": 98,
+    "sha256": "8e1fd0fb643f73be2b0150f92b0c479f0869ee9fd8a512f5c48f71653f5b927d"
+  },
+  "J/trajectory/shells/numerical/base5.json": {
+    "bytes": 147501,
+    "sha256": "4436f960eafad986e18c78dcef0b53fbefb70b97184dc2357072d4efa73da212"
+  },
+  "J/trajectory/shells/numerical/base5.py": {
+    "bytes": 120,
+    "sha256": "ac68403f8ff9151eddda52ebbf1976fe2e686d10f257cdba9691b7d6931c37da"
+  },
+  "J/trajectory/shells/numerical/base5.tsv": {
+    "bytes": 1870,
+    "sha256": "3c412f1e1d262a9f3898c0907ba908cb3647100574dd8bde7776abaf5f59544b"
+  },
+  "J/trajectory/shells/numerical/base5loc.json": {
+    "bytes": 229,
+    "sha256": "c612ad116dda6dd4d99352eb15f3c82b472811d77d9a1ee3734d3fb6b72f7c32"
+  },
+  "J/trajectory/shells/numerical/base7.json": {
+    "bytes": 36117,
+    "sha256": "4961280d89136a0d13c7908f3f6bb31c4836bde65fd9682c6c9f2b1288a04438"
+  },
+  "J/trajectory/shells/numerical/base7.py": {
+    "bytes": 118,
+    "sha256": "7b1a3e87172bce2135ca20ce3c0a8a37f350ee58819298246847ba8fd8511bd5"
+  },
+  "J/trajectory/shells/numerical/base7.tsv": {
+    "bytes": 1383,
+    "sha256": "a0e8071cbe5409e2b794d540cca4205ca1ccb91b42acaf05ad8d419e038cfd36"
+  },
+  "J/trajectory/shells/numerical/base7loc.json": {
+    "bytes": 227,
+    "sha256": "1c6bba2a08b7755bbc97dbd9c9e30d38aa686ad4d54537bf8b4b0cc26a232f25"
+  },
+  "J/trajectory/shells/numerical/base8.json": {
+    "bytes": 12540,
+    "sha256": "1fd538f5aab6236403e963d9c9b816947a505ae60fa329d76fcd2c1edc25e77f"
+  },
+  "J/trajectory/shells/numerical/base8.py": {
+    "bytes": 115,
+    "sha256": "222e54ddbe170369a2b160e5b908be04dc40851275183b8f7c1a23af158608b1"
+  },
+  "J/trajectory/shells/numerical/base8.tsv": {
+    "bytes": 529,
+    "sha256": "65e190dcc2c3e20dd80436cced922460bd0a9697c2cf7d425e6745171830d8b8"
+  },
+  "J/trajectory/shells/numerical/base8loc.json": {
+    "bytes": 167,
+    "sha256": "a6ab98230a94bf508b47c5d826a1ac15b0b6f20c54a3e0eda5cee697757e8b75"
+  },
+  "J/trajectory/shells/numerical/branch.py": {
+    "bytes": 4772,
+    "sha256": "bb3579e0462c9c8fb2ecb5c5e87343e83f4ec5098aaa20cc9e383496146119cf"
+  },
+  "J/trajectory/shells/numerical/branch5.json": {
+    "bytes": 1519,
+    "sha256": "e093e8ef69cb52ae2ba0f991f1f530ece1d2975f38328cc608f44785204c556d"
+  },
+  "J/trajectory/shells/numerical/branch7.json": {
+    "bytes": 2574,
+    "sha256": "f47d33d2f9bbef5d722c4804cc4c28717c12a0960e6265399c024d3e09d85c9b"
+  },
+  "J/trajectory/shells/numerical/cover.json": {
+    "bytes": 2430,
+    "sha256": "5eea9741f015720ece17470a128b70e58d201e0d2a3e06c3260a6c9b229c316f"
+  },
+  "J/trajectory/shells/numerical/cover.py": {
+    "bytes": 3405,
+    "sha256": "31785c994313ff1bbd8b64fb679e8a11d763c75defab67a08018d3fe33598d83"
+  },
+  "J/trajectory/shells/numerical/fine5.json": {
+    "bytes": 234863,
+    "sha256": "3d348a89c96f0a3ffc2d6c4bb16021815ab947589915e57181fa7a452cd34de2"
+  },
+  "J/trajectory/shells/numerical/fine5.py": {
+    "bytes": 124,
+    "sha256": "384a3b981796e61a5a5770241b0c754f56544cdb7ea90d2b419cff87f8cbc363"
+  },
+  "J/trajectory/shells/numerical/fine5.tsv": {
+    "bytes": 28333,
+    "sha256": "1b1b9c98a66c7b73ee1bcb506f066ad66bc820d1d4b6a871ecdf31a470e36c61"
+  },
+  "J/trajectory/shells/numerical/fine5loc.json": {
+    "bytes": 1715,
+    "sha256": "3ab3e2d2ece61cf6c78460a557f26003b3e74a7a3790e24c2e6b09ec84d05458"
+  },
+  "J/trajectory/shells/numerical/fine7.json": {
+    "bytes": 108859,
+    "sha256": "8054e6de68e8e07e97164f85b1433e8fd90cb3e63c4c246d217c880aa04c1453"
+  },
+  "J/trajectory/shells/numerical/fine7.py": {
+    "bytes": 122,
+    "sha256": "e5bba2b43b916a27488de0b4b202d236403161f877e023bf11a54950f701e9cc"
+  },
+  "J/trajectory/shells/numerical/fine7.tsv": {
+    "bytes": 20366,
+    "sha256": "6f36145cffef88961e2a6529b4c66141de9c5e08207ad0b4b3718bb80da74251"
+  },
+  "J/trajectory/shells/numerical/fine7loc.json": {
+    "bytes": 1713,
+    "sha256": "07e14e9fbdadfcd830353fbfe944bf30fdc96dbd66a2d9766ba035868f5e02d8"
+  },
+  "J/trajectory/shells/numerical/fresp5.json": {
+    "bytes": 14358,
+    "sha256": "e9c88d5bc615fc01472eb2e6b8cfe10ba211886630507b5321b9b5d615c52995"
+  },
+  "J/trajectory/shells/numerical/fresp5.py": {
+    "bytes": 101,
+    "sha256": "f95c3af7885d508755f78aa1ed55c6e980bf3a6556fc0932d53f7d90dfc2d6ab"
+  },
+  "J/trajectory/shells/numerical/fresp7.json": {
+    "bytes": 10528,
+    "sha256": "aad626219c63acfdd532e0df5b8415f75a95b894ef6311a32e4a74464c436533"
+  },
+  "J/trajectory/shells/numerical/fresp7.py": {
+    "bytes": 101,
+    "sha256": "f440e327bf10a1e6fd73c48d989471c0f59e41aa4de628c3b91769e691235063"
+  },
+  "J/trajectory/shells/numerical/geometry.py": {
+    "bytes": 1997,
+    "sha256": "a2afabf99c6a5f48d5401e82018f92e4e38c6e243cc2ee65a40014d157703782"
+  },
+  "J/trajectory/shells/numerical/grid5.json": {
+    "bytes": 81214,
+    "sha256": "4a7c25a85800ff1ce17dc0953bfca1add91806f891eaa034924f5e5cf828275b"
+  },
+  "J/trajectory/shells/numerical/grid5.py": {
+    "bytes": 122,
+    "sha256": "b6c779a678ea22843bdfc5b9735fc7cc25d6d2545695188615dff23666826ee4"
+  },
+  "J/trajectory/shells/numerical/grid5.tsv": {
+    "bytes": 9879,
+    "sha256": "b28aee61e7ed84ec149fff91e341a62ac0191cc590bf0c6b86c22e1761d355f3"
+  },
+  "J/trajectory/shells/numerical/grid5loc.json": {
+    "bytes": 679,
+    "sha256": "f5427896f1cf4100766f7160b3641f52b269f7152d79ecf71ba153e5b133c28a"
+  },
+  "J/trajectory/shells/numerical/grid7.json": {
+    "bytes": 37613,
+    "sha256": "22e8c814a9dba66e55c2e6544f35d1efb931d40bfe8b42e0ece333728d72ca48"
+  },
+  "J/trajectory/shells/numerical/grid7.py": {
+    "bytes": 120,
+    "sha256": "181662767cf9a6cd78bad5b9f6657b67f78dcfb23ea58c0e530fb611f8490ea6"
+  },
+  "J/trajectory/shells/numerical/grid7.tsv": {
+    "bytes": 7115,
+    "sha256": "5522ee17ace3f8f31f2052357662f6ca3d2b897993aa035d427f017cdd8925af"
+  },
+  "J/trajectory/shells/numerical/grid7loc.json": {
+    "bytes": 677,
+    "sha256": "d4306f42c363ff9a8db21ddb3869f7b39421253e471b51b1a9aaa989b0c49935"
+  },
+  "J/trajectory/shells/numerical/links.py": {
+    "bytes": 521,
+    "sha256": "136362562d1699ac2c770f08d944d5482a8139b8c5a7535aab0bc51dda23a38b"
+  },
+  "J/trajectory/shells/numerical/methods.md": {
+    "bytes": 11574,
+    "sha256": "2d733bbacbb1beede8c0575f44fb8ecb40539114f048a37db3800c885979c755"
+  },
+  "J/trajectory/shells/numerical/nnfactors.json": {
+    "bytes": 20178,
+    "sha256": "a1bae5dbea99a00254f8987355ebdb9edd72c002cc8677665326196c64f079d2"
+  },
+  "J/trajectory/shells/numerical/off.py": {
+    "bytes": 1996,
+    "sha256": "77b6926177ea205f633d58c058f1d6be9b0ac20546d4fa879623770072d1d0bf"
+  },
+  "J/trajectory/shells/numerical/off5.json": {
+    "bytes": 10239,
+    "sha256": "f2f2f1ec1f76717ab3c5587a33118f8d32ad1e74b72853c16b3b232a8370b64f"
+  },
+  "J/trajectory/shells/numerical/off5.py": {
+    "bytes": 154,
+    "sha256": "e381721609c621ed6754e2aa6fac9ae48dee82fdb216da70eafddf4ab9d94b6f"
+  },
+  "J/trajectory/shells/numerical/off5loc.json": {
+    "bytes": 229,
+    "sha256": "68057c7da224ae511fb0ef0d08afabc7ba2f58080552ea3f99b4f9732e64b2b9"
+  },
+  "J/trajectory/shells/numerical/off7.json": {
+    "bytes": 6735,
+    "sha256": "25249c36bbc1db93af4eccb7f47e46490c9cbd899bfd360449df2b3531053dbf"
+  },
+  "J/trajectory/shells/numerical/off7.py": {
+    "bytes": 170,
+    "sha256": "f40e939dd5e2c420ff277ac8a221d990b32d0b7ab75c99f86584aae980091ac9"
+  },
+  "J/trajectory/shells/numerical/off7loc.json": {
+    "bytes": 270,
+    "sha256": "e0996168cf50f6a79959aea63d06f35d581c2305e8c136da4af39c5698b96f39"
+  },
+  "J/trajectory/shells/numerical/physical_tables.txt": {
+    "bytes": 17301,
+    "sha256": "18396abc2737cc50b08ba06511d8b9a7cc6e368dbb5ae3f830573e1f69481ef2"
+  },
+  "J/trajectory/shells/numerical/report.md": {
+    "bytes": 15999,
+    "sha256": "32aa3d4c407abe2ff47cc35993e6a27a5430efc773879ff4269c2a552a09e027"
+  },
+  "J/trajectory/shells/numerical/resp5.json": {
+    "bytes": 28205,
+    "sha256": "ad4fbbab5f66f342948c4fa2679d101f4a522e414cbd0885c9b841ac75caa698"
+  },
+  "J/trajectory/shells/numerical/resp5.py": {
+    "bytes": 96,
+    "sha256": "90137a79253f3a476b303fbe2a9a4cd4f00d89f37de3c34c5b07d3fddf7cfe77"
+  },
+  "J/trajectory/shells/numerical/resp7.json": {
+    "bytes": 20410,
+    "sha256": "1f2bfd1a54965fa45b2ccff6ff11341ddc5ffe8952a9bad665062f803c00a5a2"
+  },
+  "J/trajectory/shells/numerical/resp7.py": {
+    "bytes": 96,
+    "sha256": "e24b65d6c3e4a79a09e964f177375c9b48dca2db18d9318d2f4e36b22c50e8a5"
+  },
+  "J/trajectory/shells/numerical/s5.py": {
+    "bytes": 98,
+    "sha256": "a7e832774887ffdd5380ea2a40240b30acbe3f424ebec45ffb8d1b3eb130eb1a"
+  },
+  "J/trajectory/shells/numerical/s7.py": {
+    "bytes": 98,
+    "sha256": "7743012d5650318707dcbac56a0833e9c81dbad02141e627ddae4f275f96d843"
+  },
+  "J/trajectory/shells/numerical/shell.py": {
+    "bytes": 4525,
+    "sha256": "6568526ec7ecb836690b086285149840476c377f56a3e5f523392bba21edcc04"
+  },
+  "J/trajectory/shells/numerical/smooth.py": {
+    "bytes": 5332,
+    "sha256": "fd2369937d3b6eba5ced505bae0d61e2b96ceba4d7325c749a172faed0820d2c"
+  },
+  "J/trajectory/shells/numerical/smooth5.json": {
+    "bytes": 8140,
+    "sha256": "7bea9d30696eb5d09e70dd94fd718ab9a6bca7a4cc4922d8c5758f604a2c1c5a"
+  },
+  "J/trajectory/shells/numerical/smooth7.json": {
+    "bytes": 8132,
+    "sha256": "692ea2a849247c8ad673329a5ebe696f02bc6190c53113cd5c015431378578d8"
+  },
+  "J/trajectory/shells/numerical/split.md": {
+    "bytes": 7491,
+    "sha256": "616264f8def860d48df5b7a446ce143a36a7572d9949727b8a581aba6c266ba0"
+  },
+  "J/trajectory/shells/numerical/t5.py": {
+    "bytes": 101,
+    "sha256": "f3c59d32cd23d838b7e1fa77566c1c85beea367e1f7a040c7c4852d411c8b43c"
+  },
+  "J/trajectory/shells/numerical/t7.py": {
+    "bytes": 101,
+    "sha256": "ea4c24fe0e88850fe5af4efaa50f97c5cf1f0947d417d4d07039db64294cce5a"
+  },
+  "J/trajectory/shells/numerical/tables.py": {
+    "bytes": 3979,
+    "sha256": "d1b48d06ed614b52c059e3fb608bef93193001834ae946430b04213d8799a7cf"
+  },
+  "J/trajectory/shells/numerical/test.py": {
+    "bytes": 3949,
+    "sha256": "c00231afdae6b4aca88739c12df21bd4e758be6a5f543f449613f7a175074ec1"
+  },
+  "J/trajectory/shells/numerical/transfer.py": {
+    "bytes": 1529,
+    "sha256": "e70be563743939dfa83dd13da4fb1d6a7e1fe2e281923a74275ebe17d19f9608"
+  },
+  "J/trajectory/shells/numerical/transfer5.json": {
+    "bytes": 975,
+    "sha256": "3614176de01363f95e830475d594fa54e95b7e42375e8517d4dbd5206c5908ea"
+  },
+  "J/trajectory/shells/numerical/transfer7.json": {
+    "bytes": 1159,
+    "sha256": "079598f7edc56001351ba08adecc913be4d0adee0d0e83596d8f0b8e7172efd5"
+  },
+  "J/trajectory/shells/numerical/validation.json": {
+    "bytes": 32084,
+    "sha256": "d99c7010c7d558f3210588500a78130703eee44d60f788677e4c4ad89c31bb54"
+  },
+  "J/verification-results.json": {
+    "bytes": 5157,
+    "sha256": "e4ea1cefb968e3668b9b47d0299acb394a69d69e7f2b3409d6eec95f04722039"
+  },
+  "J/verify.py": {
+    "bytes": 11253,
+    "sha256": "cccda665a9111cabea22b5c68d3504c4f13679e9ef51aafebd4e6633c865c4ca"
+  },
+  "MANIFEST.json": {
+    "bytes": 250227,
+    "sha256": "acd0b4101e918af789c44c583dab6f0590a2fbaf25fd93c0f6705f97d3a28d35"
+  },
+  "README.md": {
+    "bytes": 2919,
+    "sha256": "ad4601bd24f40d432e728ce3fa840b58f3374edc64852b318d3082c464cf5f27"
+  },
+  "REVIEW.json": {
+    "bytes": 681,
+    "sha256": "14f697162164cdbee23061f46dd46c90061334895aadee66f2cb8ada9f87de93"
+  },
+  "TRAJECTORY.json": {
+    "bytes": 27587,
+    "sha256": "61b33888978d38756a7fefc4c3a33491070df317982f6fa4d94305acdaea3530"
+  },
+  "read_package.py": {
+    "bytes": 3311,
+    "sha256": "ffc06d9017cc256eb73dde9c2297b9020d86e7bc04eac8a2ca0fe8028b419f5f"
+  },
+  "replay.py": {
+    "bytes": 423,
+    "sha256": "d59311e011b0a6e5137d376f8244b8b42f958708d98f363735a740c155755102"
+  },
+  "requirements-replay.txt": {
+    "bytes": 30,
+    "sha256": "2872240ad39db3fa61ea202cac35a5579c482437efa38edec506dbdc0f870942"
+  }
+}

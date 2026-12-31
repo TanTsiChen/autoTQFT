@@ -12,7 +12,7 @@ observations can address the same physical questions.
 **[Category research](FUSION_CATEGORIES.md).** The first category calculations treated fusion rules with at most one
 independent channel per outcome. Extending exact verification to several
 channels made it possible to study more general fusion rules.
-The [AnyonWiki verification results](../STATUS.md#anyonwiki-validation) show how the verifier performs on published data.
+The [AnyonWiki verification results](../STATUS.md#anyonwiki-validation) show how the verifier performs on data from an independent public catalogue.
 
 **[Lattice research](LATTICE_MODELS.md).** A [common model format](guides/lattice-models.md#lattice-definition-interpretation) connects the search for
 microscopic interactions with numerical simulations. In the [benchmarks](numerics/benchmarks.md), the numerical agent investigates established models without knowing the target phase. In a new search the same procedure lets an unexpected

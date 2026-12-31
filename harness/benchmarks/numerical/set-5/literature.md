@@ -1,4 +1,4 @@
-# Published calculations for testset 5
+# Results in the literature for testset 5
 
 These are evaluator references for selected SU(2)-DMRG capability studies.
 They do not prescribe an algorithm, numerical parameters or a target phase

@@ -95,7 +95,7 @@ Deleting the entry leaves only four of the five required *F* entries in this inp
 
 ## External reference data
 
-The [AnyonWiki audit](../../STATUS.md#anyonwiki-validation) applies the same checks to published multiplicity-free data of ranks one through seven. The catalogue contained 989 links. Some point to the same input, leaving **619 distinct data sets**. Twelve distinct inputs, reached through 24 links, violated a pentagon or hexagon equation. An independent interval calculation on the original decimal data confirmed the violations.
+The [AnyonWiki audit](../../STATUS.md#anyonwiki-validation) applies the same checks to the multiplicity-free data of ranks one through seven in AnyonWiki, an independent public catalogue. The catalogue contained 989 links. Some point to the same input, leaving **619 distinct data sets**. Twelve distinct inputs, reached through 24 links, violated a pentagon or hexagon equation. An independent interval calculation on the original decimal data confirmed the violations.
 
 [Verification data and scripts](https://github.com/TanTsiChen/autoTQFT/blob/manuscript-materials-v1/data/manuscript-materials/anyonwiki-verification.md)
 

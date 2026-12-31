@@ -2,7 +2,7 @@
   "name": "@autotqft/dsh-bundle",
   "version": "0.1.0",
   "description": "autoTQFT proposal-host bundle for DeepSeek Harness: worker bridge, program tools, policy, accounting, and the autotqft-run surface",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "type": "module",
   "main": "lib/index.js",
   "types": "lib/index.d.ts",

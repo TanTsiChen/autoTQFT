@@ -1,4 +1,4 @@
-# Published calculations for testset 1
+# Results in the literature for testset 1
 
 This is evaluator information. Sizes below belong to the cited calculations,
 not to our campaigns or an agent's required schedule. See the shared

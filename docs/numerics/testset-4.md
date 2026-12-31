@@ -4,9 +4,11 @@
 
 The spin-½ kagome Hamiltonian combines nearest-neighbour exchange and scalar spin chirality on oriented triangles, with coefficients cos θ and sin θ. Case 401 uses θ = 0.05π. The literature obtains the modular matrices from a finite torus **constructed from infinite-cylinder states**. This dependence on infinite DMRG (iDMRG) determines the testset.
 
-[Published calculations](#published-calculations) · [Models and references](#models-and-references) · [Input manifest](../../harness/benchmarks/numerical/set-4/cases.json)
+[Results in the literature](#results-in-the-literature) · [Models and references](#models-and-references) · [Input manifest](../../harness/benchmarks/numerical/set-4/cases.json)
 
-## Published calculations
+## Results in the literature
+
+**These calculations come from the earlier literature, not from autoTQFT.** Each row cites the paper that reported it. For our agent's own calculations, see the [agent results](benchmark-results.md).
 
 XC and XT denote the cylinder and torus geometries used in the reference. ES denotes the entanglement spectrum.
 

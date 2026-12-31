@@ -1,4 +1,4 @@
-# Published diagnostics
+# Diagnostics in the literature
 
 [Numerical agent benchmarks](README.md) · [Documentation](../../../docs/README.md)
 

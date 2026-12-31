@@ -46,7 +46,7 @@
   - [Agent design](NUMERICAL_SIMULATIONS.md#agent-design)
   - Numerical methods — [Exact diagonalization](numerics/solvers.md) · [DMRG](numerics/dmrg.md)
   - [Topological signatures](NUMERICAL_SIMULATIONS.md#topological-signatures) — [Degeneracy and gap](numerics/measurements.md) · [Local indistinguishability](numerics/local-observables.md) · [Modular data](numerics/modular-data.md) · [Topological entanglement entropy](numerics/entropy.md)
-  - [Numerical agent benchmarks](numerics/benchmarks.md) — [Models](numerics/benchmarks.md#model-catalogue) · [Published calculations](numerics/benchmarks.md#published-calculations) · [Agent results](numerics/benchmark-results.md)
+  - [Numerical agent benchmarks](numerics/benchmarks.md) — [Models](numerics/benchmarks.md#model-catalogue) · [Results in the literature](numerics/benchmarks.md#results-in-the-literature) · [Agent results](numerics/benchmark-results.md)
 
 <a id="research-archive"></a>
 

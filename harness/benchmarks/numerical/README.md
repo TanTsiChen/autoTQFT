@@ -5,12 +5,12 @@ without access to the proposed topological order. The [Testset 1 example](../../
 uses six of the same inputs for direct calculations on small tori.
 For results from autonomous studies, see the [numerical research reports](../../../docs/reports/README.md#numerical-methods-and-benchmarks).
 
-[**All models by current case number**](../../../docs/numerics/benchmarks.md#model-catalogue) · [Published calculations by testset](../../../docs/numerics/benchmarks.md#published-calculations) · [Agent results](../../../docs/numerics/benchmarks.md#agent-results)
+[**All models by current case number**](../../../docs/numerics/benchmarks.md#model-catalogue) · [Results in the literature by testset](../../../docs/numerics/benchmarks.md#results-in-the-literature) · [Agent results](../../../docs/numerics/benchmarks.md#agent-results)
 
 | Numerical agent benchmarks | Topics |
 | --- | --- |
 | **[Model identifiers](#current-and-historical-identifiers)** | Current and historical case identifiers |
-| <a id="published-methods-and-topological-evidence"></a>**[Published diagnostics](reference-results.md)** | Methods and evidence reported in the literature |
+| <a id="published-methods-and-topological-evidence"></a>**[Diagnostics in the literature](reference-results.md)** | Methods and evidence reported in the literature |
 | <a id="physical-inputs"></a>**[Prepare physical inputs](physical-inputs.md)** | Hamiltonians and physical constraints for numerical calculations |
 | <a id="evaluator-information"></a><a id="modular-extraction-review"></a>**[Assess a study](evaluation.md)** | Evaluator information and modular data |
 

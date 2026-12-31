@@ -2,11 +2,13 @@
 
 [autoTQFT](../../README.md) · [Numerical agent benchmarks](benchmarks.md) · [All models](benchmarks.md#model-catalogue) · [Agent results](benchmarks.md#agent-results)
 
-The published finite-cylinder calculations use DMRG with non-Abelian SU(2) symmetry. The current [TeNPy workflow](dmrg.md) can exploit Abelian charges such as total spin along the *z* axis. Its bond dimension counts states, whereas an SU(2) calculation can count whole multiplets. All three finite model definitions are available. Implementing the reference SU(2) method is a separate development goal.
+The finite-cylinder calculations in the literature use DMRG with non-Abelian SU(2) symmetry. The current [TeNPy workflow](dmrg.md) can exploit Abelian charges such as total spin along the *z* axis. Its bond dimension counts states, whereas an SU(2) calculation can count whole multiplets. All three finite model definitions are available. Implementing the reference SU(2) method is a separate development goal.
 
-[Published calculations](#published-calculations) · [Models and references](#models-and-references) · [Input manifest](../../harness/benchmarks/numerical/set-5/cases.json)
+[Results in the literature](#results-in-the-literature) · [Models and references](#models-and-references) · [Input manifest](../../harness/benchmarks/numerical/set-5/cases.json)
 
-## Published calculations
+## Results in the literature
+
+**These calculations come from the earlier literature, not from autoTQFT.** Each row cites the paper that reported it. For our agent's own calculations, see the [agent results](benchmark-results.md).
 
 Cylinder sizes give length × circumference in lattice units. ES denotes the entanglement spectrum. iDMRG uses an infinite cylinder.
 

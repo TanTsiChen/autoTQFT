@@ -40,7 +40,7 @@ physical inputs, including case-209's repeated local hexagon constraints.
 Input preparation is not a claim that all 10 have completed autonomous
 scientific qualification.
 
-[Published calculations](literature.md) records the methods, sizes, retained
+[Results in the literature](literature.md) records the methods, sizes, retained
 bond dimensions and actual topological observables, with source locations.
 
 | Case | Candidate | Local space | Primary reference | Input preparation |

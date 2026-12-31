@@ -10,7 +10,7 @@ The paper covers **14 candidate models**. Two parameter choices for the square-l
 
 ## Results on finite tori
 
-Select an ID for the published calculations on that model. The numbers in this table come from **autoTQFT** (Table S2 of the paper). The [full catalogue](benchmarks.md#model-catalogue) includes additional testsets outside this benchmark.
+Select an ID to see what the earlier literature reports for that model. The numbers in this table come from **autoTQFT** (Table S2 of the paper). The [full catalogue](benchmarks.md#model-catalogue) includes additional testsets outside this benchmark.
 
 - **Torus** gives the number of sites followed by the dimensions in unit cells or the translation vectors of a tilted torus. Kapit–Mueller lengths use the square-lattice spacing.
 - **q** is the candidate ground-state degeneracy at this size. [*w*/Δ](measurements.md#low-energy-spectrum) compares the splitting within the group with the gap to the next level.

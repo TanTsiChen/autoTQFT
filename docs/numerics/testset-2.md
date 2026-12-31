@@ -2,11 +2,13 @@
 
 [autoTQFT](../../README.md) · [Numerical agent benchmarks](benchmarks.md) · [All models](benchmarks.md#model-catalogue) · [Agent results](benchmarks.md#agent-results)
 
-The selected numerical calculations use finite tori or cylinders. Where the same model has several parameter choices, the table distinguishes which parameters were used for a particular observable. The first citation for each model below identifies the source used to build the benchmark.
+The reference calculations selected from the literature use finite tori or cylinders. Where the same model has several parameter choices, the table distinguishes which parameters were used for a particular observable. The first citation for each model below identifies the source used to build the benchmark.
 
-[Published calculations](#published-calculations) · [Models and references](#models-and-references) · [Input manifest](../../harness/benchmarks/numerical/set-2/cases.json)
+[Results in the literature](#results-in-the-literature) · [Models and references](#models-and-references) · [Input manifest](../../harness/benchmarks/numerical/set-2/cases.json)
 
-## Published calculations
+## Results in the literature
+
+**These calculations come from the earlier literature, not from autoTQFT.** Each row cites the paper that reported it. For our agent's own calculations, see the [agent results](benchmark-results.md).
 
 ED uses tori and DMRG uses cylinders. Dimensions give lattice periods in primitive units. ES denotes the entanglement spectrum.
 

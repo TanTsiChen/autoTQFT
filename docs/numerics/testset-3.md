@@ -7,9 +7,11 @@ Both cases use spinless fermions at one particle per three **retained band orbit
 > [!IMPORTANT]
 > Both [input pairs](../../harness/benchmarks/numerical/set-3/cases.json) are pending. A real-space Hamiltonian for case 103 would include degrees of freedom omitted by this projection.
 
-[Published calculations](#published-calculations) · [Models and references](#models-and-references) · [Input manifest](../../harness/benchmarks/numerical/set-3/cases.json)
+[Results in the literature](#results-in-the-literature) · [Models and references](#models-and-references) · [Input manifest](../../harness/benchmarks/numerical/set-3/cases.json)
 
-## Published calculations
+## Results in the literature
+
+**These calculations come from the earlier literature, not from autoTQFT.** Each row cites the paper that reported it. For our agent's own calculations, see the [agent results](benchmark-results.md).
 
 ED denotes exact diagonalization on a torus after projection. ES denotes the entanglement spectrum.
 

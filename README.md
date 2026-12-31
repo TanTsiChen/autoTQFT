@@ -11,6 +11,7 @@
   <a href="LICENSE"><img alt="Code licensed under Apache 2.0" src="https://img.shields.io/badge/code-Apache%202.0-2769a7"></a>
   <a href="LICENSES/CC-BY-4.0.txt"><img alt="Documentation and data licensed under CC BY 4.0" src="https://img.shields.io/badge/docs%20%26%20data-CC%20BY%204.0-067c79"></a>
   <a href="https://github.com/TanTsiChen/autoTQFT/actions/workflows/ci.yml?query=branch%3Amain"><img alt="Repository checks on main" src="https://github.com/TanTsiChen/autoTQFT/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+  <a href="https://arxiv.org/abs/2612.49146"><img alt="arXiv:2612.49146" src="https://img.shields.io/badge/arXiv-2612.49146-b31b1b"></a>
 </p>
 
 <p align="center">
@@ -86,6 +87,7 @@ Third-party software and data, including the [original AnyonWiki downloads](sour
 
 ## Paper
 
-*Agentic exploration of topological quantum matter*
+[*Agentic exploration of topological quantum matter*](https://arxiv.org/abs/2612.49146)<br>
+Qicheng Tang, Liangdong Hu, Naixu Guo, Wei Zhu and Jiaqi Cai (2026)
 
 [Supporting data and scripts](https://github.com/TanTsiChen/autoTQFT/blob/manuscript-materials-v1/data/manuscript-materials/README.md)

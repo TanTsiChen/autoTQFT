@@ -7,6 +7,14 @@ this is not the next-task priority or the capability ceiling. Target selection
 and microscopic restrictions are pilot choices, not universal proposer
 requirements. No Hamiltonian, model vendor or new phase is selected by this brief.
 
+**On this page**
+
+- [The scientific question and available input](#the-scientific-question-and-available-input)
+- [Requirements, preferences and free choices](#requirements-preferences-and-free-choices)
+- [Ready-to-use research instruction](#ready-to-use-research-instruction)
+- [First review material](#first-review-material)
+- [Concrete DSH implementation cut](#concrete-dsh-implementation-cut)
+
 The [first actual research episode](../../reports/open-lattice-research-and-scoped-stop-2026-09-09.md)
 used the ready-to-use instruction below with the later P0/A category artifact
 and its live checked interpretation. The original calibration bindings in this

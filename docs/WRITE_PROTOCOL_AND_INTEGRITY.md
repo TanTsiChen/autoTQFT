@@ -3,6 +3,24 @@
 **Audience:** knowledge-base, storage and integrity contributors
 **Status:** draft future design; no write protocol has been released
 
+<details>
+<summary><strong>Contents</strong></summary>
+
+- [1. Purpose](#1-purpose)
+- [2. Atomic write unit](#2-atomic-write-unit)
+- [3. Idempotency and concurrent writers](#3-idempotency-and-concurrent-writers)
+- [4. Ledger ordering and historical cutoffs](#4-ledger-ordering-and-historical-cutoffs)
+- [5. Snapshot publication](#5-snapshot-publication)
+- [6. Referential and semantic integrity](#6-referential-and-semantic-integrity)
+  - [6.1 Proposal, deliberation, and partial-task writes](#61-proposal-deliberation-and-partial-task-writes)
+  - [6.2 Raw artifacts and bounded projections](#62-raw-artifacts-and-bounded-projections)
+- [7. Canonical bytes and content hashing](#7-canonical-bytes-and-content-hashing)
+- [8. Backups, audit, and retention](#8-backups-audit-and-retention)
+- [9. Failure recovery](#9-failure-recovery)
+- [10. Conformance requirements](#10-conformance-requirements)
+
+</details>
+
 Current research retains complete proof and category results directly through
 their [scientific owners](ARCHITECTURE.md#one-complete-category-through-the-actual-owners).
 The old `kb-entry` ingestion/index stack is retired; the
@@ -47,7 +65,7 @@ task registry. The field lists and protocol below are unselected product
 designs, not instructions to wrap the current owners. Current schema and byte
 bindings remain authoritative for their actual formats. The
 [first matrix release](ROADMAP.md#first-matrix-research-release) and
-[retention policy](INSTALL_AND_OPERATE.md#close-completed-work-without-retaining-every-working-copy)
+[retention policy](guides/execution.md#close-completed-work-without-retaining-every-working-copy)
 do not require every temporary output, source checkout or historical protocol
 to be preserved indefinitely.
 

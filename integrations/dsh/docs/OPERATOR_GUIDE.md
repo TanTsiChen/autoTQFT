@@ -1,27 +1,24 @@
 # Operator guide: autoTQFT on DeepSeek Harness
 
-This guide is for a person who runs the integration: it explains the two
-surfaces, what to type for each program, what the typed outcomes mean, where
-results land, and how to clean up. Design and rationale live in
-[PRD.md](PRD.md) and [DECISIONS.md](DECISIONS.md); internals live in
-[DEVELOPER_GUIDE.md](DEVELOPER_GUIDE.md); failures in
-[TROUBLESHOOTING.md](TROUBLESHOOTING.md).
+Choose [the scientific role](../README.md#choose-a-research-role) before
+choosing a surface. Use the [browser](#2-the-browser-surface---mode-web)
+for interactive conversation and approval or an [accounted run](#3-accounted-runs---mode-run)
+for a headless task. The optional [operator surface](#24-the-operator-surface)
+helps inspect and dispatch separate jobs.
 
-Nothing you do here grants scientific authority. The model proposes; the
-exact completion, verification, identity, and evidence owners decide; you
-watch and approve.
+For new numerical research, follow the [ordinary-file instructions](../../../docs/guides/numerical-research.md#ordinary-file-numerical-research).
+Grant access to the physical files and the working directory. Keep
+theory and evaluation material for the subsequent comparison. The
+`numerical-study` program requires a retained task and original checkpoint
+for [recovery](../../../docs/guides/comparison.md#persistent-numerical-execution).
 
-A person, script or external agent can use the headless research run in
-section 3; the browser in section 2 supports interactive conversation and
-approval. The separate operator surface is an optional operations helper,
-not a required agent supervising every research run. The shared launcher
-selects one role: `free-exploration` and `method-development` expose category
-research, not a union of category, lattice and numerical contexts. See the
-[method-research operating instructions](../../../docs/INSTALL_AND_OPERATE.md#generated-category-method-research)
-for allowed inputs, execution grants and independent scientific products.
-This documents the current integration, not a mandatory successor launcher or
-search policy. The [deferred entry design](../../../docs/design/theory-development-execution-plan.md#research-entry-and-route-choice)
-keeps mathematical route choice separate and leaves entry placement open.
+An agent can propose constructions or assess numerical observations.
+Exact checks decide the mathematical claims they cover. A successful run
+records the operational outcome. Inspect the scientific result and its
+limitations separately.
+
+See [requirements](PRD.md), [decisions](DECISIONS.md), [implementation](DEVELOPER_GUIDE.md)
+and [troubleshooting](TROUBLESHOOTING.md) for details.
 
 ## 1. Prerequisites
 
@@ -29,24 +26,30 @@ keeps mathematical route choice separate and leaves entry placement open.
 |---|---|
 | repository environment | `source .autotqft/env.local` (`AUTOTQFT_PYTHON`, `AUTOTQFT_WORK`, Julia variables, relay variables) |
 | pinned dsh CLI | installed machine-locally (for example `npm install @deepseek-ai/dsh@0.1.2-rc.1` under the work root); export its path as `AUTOTQFT_DSH_BIN` |
-| built bundle | `cd integrations/dsh && corepack pnpm install && ./node_modules/.bin/tsc -b` |
+| built bundle | [Build the integration](running.md#operate) with pnpm 11.7.0 on `PATH`. The CLI invokes it when installing profiles. |
 | `tmux` | required for accounted runs and by the end-to-end test |
 | a relay route | `ANTHROPIC_BASE_URL` + `ANTHROPIC_AUTH_TOKEN` (route `relay-anthropic`) or `AUTOTQFT_CODEX_BASE_URL` + `OPENAI_API_KEY` (route `relay-openai`, Responses protocol) |
-| browser automation (e2e only) | a Python interpreter with `playwright` and its Chromium (the repository uses the `instrMCPdev` conda environment) |
+| browser automation (e2e only) | a Python interpreter with `playwright` and its Chromium |
 
-Every command below runs from the repository root unless stated.
+Start in the repository root. The examples use a named `tmux` session.
+After attaching, load the local environment and set `MODEL_ID` in the
+session that will run the command. For the `relay-openai` examples, choose
+a model served by that route.
+
+<details>
+<summary><strong>Use the browser and choose a program</strong></summary>
 
 ## 2. The browser surface (`--mode web`)
 
-Start it inside a named tmux session so it survives your terminal:
+Start a session with `tmux new-session -s autotqft-dsh-web -n compute`.
+In the new shell, start the browser service.
 
 ```sh
-tmux new-session -d -s autotqft-dsh-web -n compute \
-  "source .autotqft/env.local && export AUTOTQFT_DSH_BIN=<path to dsh> && \
-   cd integrations/dsh && node packages/bundle/lib/launch.js --mode web --port 3080 \
-   --program free-exploration --route relay-openai --model <model-id> --effort high \
-   --identity-budget 240 --run-root \"$AUTOTQFT_WORK/dsh-runs/web-$(date +%Y%m%d-%H%M%S)\" \
-   2>&1 | tee \"$AUTOTQFT_WORK/dsh-runs/logs/web.log\"; sleep 86400"
+source .autotqft/env.local
+test -x "${AUTOTQFT_DSH_BIN:?Set AUTOTQFT_DSH_BIN to the pinned dsh executable}"
+node integrations/dsh/packages/bundle/lib/launch.js --mode web --port 3080 \
+  --program free-exploration --route relay-openai --model "${MODEL_ID:?Set MODEL_ID}" --effort high \
+  --identity-budget 240 --run-root "$AUTOTQFT_WORK/dsh-runs/web-$(date +%Y%m%d-%H%M%S)"
 ```
 
 The launcher prints one `dsh web:` line holding the loopback URL with a
@@ -66,7 +69,7 @@ the exact verifier run, or **Reject**. Tool calls, the skill load, and the
 assistant's report render in the transcript; **Session log** downloads the
 dsh session JSONL.
 
-Watch progress in the tmux session: `tmux attach -t autotqft-dsh-web`. The
+To reconnect, use `tmux attach -t autotqft-dsh-web`. The
 `compute` window shows the server; open a second window with
 `tail -F <run root>/worker.log` to see the owners' progress events
 (`AUTOTQFT_PROGRESS ...` lines for completion, verification, identity, and
@@ -155,6 +158,11 @@ Method feedback names a complete positive proof with unknown identity
 Inspect the original typed verification record, not the reason text, to distinguish
 `mathematical_counterexample` from `contract_rejection`.
 
+</details>
+
+<details>
+<summary><strong>Inspect the identity budget and dispatch jobs</strong></summary>
+
 ### 2.3 The identity budget
 
 `--identity-budget <seconds>` (environment `AUTOTQFT_IDENTITY_WALL_SECONDS`)
@@ -178,13 +186,15 @@ It shows what each run reached, prepares the next role's input through the
 repository's existing writers, and starts that role only after you approve.
 It is not a scientific role: nothing it says or prepares is evidence.
 
+In a separate session, such as `tmux new-session -s autotqft-dsh-operator -n compute`,
+run the operator against your existing research directory.
+
 ```sh
-tmux new-session -d -s autotqft-dsh-operator -n compute \
-  "source .autotqft/env.local && cd integrations/dsh && \
-   node packages/bundle/lib/launch.js --mode web --port 3081 --program operator \
-   --operator-roots \"$AUTOTQFT_WORK/dsh-runs\" \
-   --run-root \"$AUTOTQFT_WORK/dsh-runs/operator-$(date +%Y%m%d-%H%M%S)\" \
-   2>&1 | tee \"$AUTOTQFT_WORK/dsh-runs/logs/operator.log\"; sleep 86400"
+source .autotqft/env.local
+test -x "${AUTOTQFT_DSH_BIN:?Set AUTOTQFT_DSH_BIN to the pinned dsh executable}"
+node integrations/dsh/packages/bundle/lib/launch.js --mode web --port 3081 --program operator \
+  --operator-roots "$AUTOTQFT_WORK/dsh-runs" \
+  --run-root "$AUTOTQFT_WORK/dsh-runs/operator-$(date +%Y%m%d-%H%M%S)"
 ```
 
 Open the printed URL. The session uses the **autoTQFT operator** preset. Ask
@@ -205,7 +215,7 @@ and appears in the inventory. For `lattice_task`, select either an existing
 `interpretation` file or an `interpretation_profile`; the matrix profile also
 takes `interpretation_witness` and `interpretation_seconds`. File paths are
 confined to the scanned roots. Follow the existing
-[supplied-witness instructions](../../../docs/INSTALL_AND_OPERATE.md#category-program-handoff)
+[supplied-witness instructions](../../../docs/guides/category-search/handoff.md#category-program-handoff)
 for the exact input and scope. An unavailable optional interpretation does not
 invalidate the complete category or confer a physical claim.
 
@@ -233,25 +243,28 @@ environment keys, tmux session and spawn observation), and the `operator` field
 of `worker/ledger.json`. The approval itself is in the dsh session log. No run
 manifest is written for the operator session.
 
-Numerical dispatches connect to the shared local pool when
-`AUTOTQFT_NUMERICAL_POOL` is set. Optional `AUTOTQFT_JOB_MEMORY_BYTES` and
-`AUTOTQFT_JOB_THREADS` supply explicit per-job ceilings; omission preserves
-their absence. `AUTOTQFT_JOB_REVIEW_SECONDS` sets the review interval. The
-receipt is written next to the prepared task and passed as
-`AUTOTQFT_NUMERICAL_EXECUTION`.
-Without a pool the numerical role runs its in-process dense pilots only.
+For a new [numerical investigation and comparison](../../../docs/guides/numerical-research/proposals.md),
+configure the file host's execution pool or PBS profile in its grants.
+The operator's `comparison` transition takes a frozen numerical run.
+
+</details>
+
+<details>
+<summary><strong>Run a headless task</strong></summary>
 
 ## 3. Accounted runs (`--mode run`)
 
 An accounted run is one agent turn over one program with the policy in
-`deny` mode and a run manifest written last. Run it inside tmux:
+`deny` mode and a run manifest written last. Start a session with
+`tmux new-session -s autotqft-dsh-run -n compute` and run the following
+commands in the new shell.
 
 ```sh
-tmux new-session -s autotqft-dsh-run
-source .autotqft/env.local; export AUTOTQFT_DSH_BIN=<path to dsh>
+source .autotqft/env.local
+test -x "${AUTOTQFT_DSH_BIN:?Set AUTOTQFT_DSH_BIN to the pinned dsh executable}"
 cd integrations/dsh
 node packages/bundle/lib/launch.js --mode run --program finite-symmetry \
-  --route relay-openai --model <model-id> --effort high \
+  --route relay-openai --model "${MODEL_ID:?Set MODEL_ID}" --effort high \
   --run-root "$AUTOTQFT_WORK/dsh-runs/$(date +%Y%m%d-%H%M%S)" \
   "Read the program-finite-symmetry skill. Propose four slots with distinct codes and validate the first. Report the typed outcomes verbatim."
 ```
@@ -283,7 +296,7 @@ Historical outcomes are feedback, not method certification; every reused categor
 is validated again. Explicit withdrawal blocks unchanged application, not
 inspection and reasoned derivation. For symmetry plus generated high-rank/matrix
 research, follow the existing
-[method launch instructions](../../../docs/INSTALL_AND_OPERATE.md#generated-category-method-research):
+[method launch instructions](../../../docs/guides/category-search.md#generated-category-method-research):
 selected inputs, confined Python/Julia grants, the separate request deadline,
 complete N/F versus N/F/R and downstream handoff.
 
@@ -339,6 +352,11 @@ validation and retained result stays separately readable and selectable for
 handoff. This measures
 validation CPU, not model/provider cost or whole research latency.
 
+</details>
+
+<details>
+<summary><strong>Inspect a run, test the installation and clean up</strong></summary>
+
 ## 4. Run root layout
 
 ```text
@@ -380,9 +398,10 @@ the method's recorded stop and withdrawal restrictions remain in force.
 ## 5. The interactive end-to-end test
 
 ```sh
-source .autotqft/env.local; export AUTOTQFT_DSH_BIN=<path to dsh>
-conda activate instrMCPdev        # or any interpreter with playwright + Chromium
-python integrations/dsh/e2e/dsh_e2e.py --model <model-id> --route relay-openai --effort high
+source .autotqft/env.local
+test -x "${AUTOTQFT_DSH_BIN:?Set AUTOTQFT_DSH_BIN to the pinned dsh executable}"
+# Use a Python environment with Playwright and Chromium installed.
+python integrations/dsh/e2e/dsh_e2e.py --model "${MODEL_ID:?Set MODEL_ID}" --route relay-openai --effort high
 ```
 
 The browser interpreter needs Playwright and Chromium. Repository outcome
@@ -438,6 +457,11 @@ Exit code 0 means every program passed.
   and the Julia processes it spawned; the driver kills the worker's process
   group, a manual `tmux kill-session` does not.
 
+</details>
+
+<details>
+<summary><strong>Look up environment variables</strong></summary>
+
 ## 7. Environment variable reference
 
 | variable | who sets it | meaning |
@@ -450,11 +474,12 @@ Exit code 0 means every program passed.
 | `AUTOTQFT_DSH_ROUTE`, `AUTOTQFT_DSH_MODEL`, `AUTOTQFT_DSH_EFFORT` | operator (or launcher flags) | selected route, model, reasoning effort |
 | `AUTOTQFT_RETAINED_ROOTS` | operator (`--retained-roots`) | path-separated original retained roots for parent-consuming programs, including stacking and gauging |
 | `AUTOTQFT_METHOD_ROOTS` | operator (`--method-roots`) | colon-separated research roots for untrusted method inspection/reuse and explicitly selected report or ordinary JSON inputs; no additional method/version quota |
-| `AUTOTQFT_METHOD_EXECUTION` | category research launch owner; local environment | Optional JSON with `backends`, `seconds`, `memory_bytes`, `output_bytes`, optionally `max_literal_degree` and `max_literal_bits`; explicit Python/Julia allocation and exact-input bounds. See the [method launch contract](../../../docs/INSTALL_AND_OPERATE.md#generated-category-method-research) for defaults and scope. No shared diagnostic default, source-writing, network or child-process expansion. Destination reuse needs its own grant. |
+| `AUTOTQFT_METHOD_EXECUTION` | category research launch owner; local environment | Optional JSON with `backends`, `seconds`, `memory_bytes`, `output_bytes`, optionally `max_literal_degree` and `max_literal_bits`; explicit Python/Julia allocation and exact-input bounds. See the [method launch contract](../../../docs/guides/category-search.md#generated-category-method-research) for defaults and scope. No shared diagnostic default, source-writing, network or child-process expansion. Destination reuse needs its own grant. |
 | `AUTOTQFT_IDENTITY_WALL_SECONDS` | operator (`--identity-budget`) | declared identity wall budget |
 | `AUTOTQFT_OPERATOR_ROOTS`, `AUTOTQFT_OPERATOR_BRIEFS` | operator (`--operator-roots`, `--operator-briefs`) | colon-separated directories the operator surface scans; optional brief catalogue |
-| `AUTOTQFT_NUMERICAL_POOL`, `AUTOTQFT_JOB_THREADS`, `AUTOTQFT_JOB_MEMORY_BYTES`, `AUTOTQFT_JOB_REVIEW_SECONDS` | env.local / shell | shared local numerical pool, optional per-job ceilings and review interval passed to `numerical_jobs.prepare` |
 | `AUTOTQFT_CHECKOUT`, `AUTOTQFT_RUN_ROOT`, `AUTOTQFT_PROGRAM`, `AUTOTQFT_DSH_PROFILE`, `AUTOTQFT_WORKSPACE`, `AUTOTQFT_POLICY_MODE`, `AUTOTQFT_TMUX_SESSION` | launcher | consumed by the bundle patches and the worker |
 | `DSH_HOME`, `DSH_TELEMETRY_DISABLED=1` | launcher | per-run harness home under the run root; telemetry off |
 
 Never commit any of their values; the repository holds names only.
+
+</details>

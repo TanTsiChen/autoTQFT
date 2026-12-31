@@ -7,6 +7,26 @@ evidence and remaining order are owned by
 with the detailed parallel decomposition in the
 [theory-side development execution plan](theory-development-execution-plan.md).
 
+<details>
+<summary><strong>Contents</strong></summary>
+
+- [1. Scientific purpose](#1-scientific-purpose)
+- [2. The benchmark denominator](#2-the-benchmark-denominator)
+- [3. Five different completeness questions](#3-five-different-completeness-questions)
+  - [3.1 Source-occurrence completeness](#31-source-occurrence-completeness)
+  - [3.2 Exact semantic-parse completeness](#32-exact-semantic-parse-completeness)
+  - [3.3 Source-proposition completeness](#33-source-proposition-completeness)
+  - [3.4 autoTQFT-product coverage](#34-autotqft-product-coverage)
+  - [3.5 Category identity, uniqueness, and record disposition](#35-category-identity-uniqueness-and-record-disposition)
+- [4. What counts as cover, refutation, and an open gap](#4-what-counts-as-cover-refutation-and-an-open-gap)
+- [5. Required causal separation](#5-required-causal-separation)
+- [6. Scientific-first efficiency policy](#6-scientific-first-efficiency-policy)
+- [7. Complete-benchmark acceptance sequence](#7-complete-benchmark-acceptance-sequence)
+  - [7.1 Selecting a finite denominator campaign](#71-selecting-a-finite-denominator-campaign)
+- [8. Claims do not inherit authority from an earlier stage](#8-claims-do-not-inherit-authority-from-an-earlier-stage)
+
+</details>
+
 ## 1. Scientific purpose
 
 The three external databases are finite scientific benchmarks for autoTQFT;
@@ -179,7 +199,7 @@ source occurrences. Time-for-space substitutions are not a default strategy.
 Historical toy-machine runs are soft diagnostics, not scientific acceptance
 constraints. Use the execution host's authorized capacity, local configuration
 and measured aggregate host safety, as specified
-in the [operating policy](../INSTALL_AND_OPERATE.md#memory-budget-and-host-safety).
+in the [operating policy](../guides/execution.md#memory-budget-and-host-safety).
 There is no need to wait for final validation to use that capacity. No wall-time,
 RAM, rank, fusion-multiplicity, or record-count budget is a permanent capability
 boundary.

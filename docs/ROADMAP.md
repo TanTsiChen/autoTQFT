@@ -1,32 +1,129 @@
-# Scientific roadmap and execution order
+# Development plan
 
-This file owns current work order and release acceptance. [Status](../STATUS.md)
-owns implemented/qualified/received facts; dated reports, Git and the task
-ledger retain execution history. The checkpoint selects the current finite
-unit, not a second roadmap.
+[autoTQFT](../README.md) · [Contents](README.md) · [Development](DEVELOPMENT.md)
 
-autoTQFT is in development. The goal is **whole-repository P1-A/P1-R closeout
-for the first agent-facing category/TQFT research release (M3)**. Build a
-clear, extensible research chain and qualified tools for discovering new
-complete categories, with high rank and genuine multiplicity as the principal
-scientific direction. Do not require universal completion/classification,
-exhaustive external reproduction, a guaranteed discovery or LLM superiority
-before releasing that framework.
+<a id="development-roadmap"></a>
 
-The [three research systems](ARCHITECTURE.md#research-systems-and-reusable-tools)
-need not share a software shape. Theory delivers a [programmable research package](ARCHITECTURE.md#theory-package-boundary),
-not only a fixed deterministic pipeline or a generic agent controller;
-research exposes its limits, supplies useful methods and qualifies improvements.
-Independent scientific results remain valuable but are not a second development
-completion target. A developer's case study alone does not demonstrate runtime
-agent capability. Neither a common memory service nor a dedicated continuation
-framework is a release prerequisite.
 
-Full-chain and numerical work proceeds under [ADR 0055](decisions/0055-category-to-lattice-research-and-incremental-ed-design.md)
-and the [parallel development plan](#parallel-category-to-lattice-development).
-Those owners retain their implementations. Theory supplies qualified inputs
-and reviews category meanings, without taking over lattice construction or
-blind numerical decisions.
+For the scientific aims and open questions, see the [research roadmap](RESEARCH_ROADMAP.md).
+This page sets software priorities and release criteria. The
+[status page](../STATUS.md) records which results and interfaces are
+available. The [architecture](ARCHITECTURE.md) maps them to code.
+
+[Priorities](#development-priorities) · [Open work](#open-work-and-acceptance) · [Predictions and comparison](#topological-predictions-and-comparison) · [Release criteria](development/project.md#release-criteria) · [Specifications and tests](development/specifications.md)
+
+<details>
+<summary><strong>Contents</strong></summary>
+
+- [Development priorities](#development-priorities)
+- [Open work and acceptance](#open-work-and-acceptance)
+- [Topological predictions and comparison](#topological-predictions-and-comparison)
+- [Governing scientific loop](#governing-scientific-loop)
+- [Priority order](#priority-order)
+  - [P0–P2 delivery sequence and acceptance](#p0p2-delivery-sequence-and-acceptance)
+  - [P1-A allocation: framework capability and research validation](#p1-a-allocation-framework-capability-and-research-validation)
+  - [Sustained execution and self-review](#sustained-execution-and-self-review)
+- [Parallel category-to-lattice development](#parallel-category-to-lattice-development)
+  - [Numerical input policy receiving](#numerical-input-policy-receiving)
+  - [Numerical research and independent target comparison](#numerical-research-and-independent-target-comparison)
+  - [Continuing construction and supporting work](#continuing-construction-and-supporting-work)
+  - [Numerical topological-extraction release](#numerical-topological-extraction-release)
+  - [Mathematical tools for lattice construction research](#mathematical-tools-for-lattice-construction-research)
+- [Theory development checkpoints](#theory-development-checkpoints)
+  - [M0 — active-mainline extraction publication boundary](#m0--active-mainline-extraction-publication-boundary)
+  - [P1-R — agreed scientific and architectural reconstruction](#p1-r--agreed-scientific-and-architectural-reconstruction)
+  - [P1-A — active rapid LLM-compatible symmetry search](#p1-a--active-rapid-llm-compatible-symmetry-search)
+  - [P1-B — preserve the closed selected Z5 scientific partition](#p1-b--preserve-the-closed-selected-z5-scientific-partition)
+  - [P1-C — bounded generic completion and the closed R4 reference](#p1-c--bounded-generic-completion-and-the-closed-r4-reference)
+  - [P2-A — closed frozen source-blind Z14 calibration](#p2-a--closed-frozen-source-blind-z14-calibration)
+  - [P2-B — bounded-enumeration and coverage algorithms](#p2-b--bounded-enumeration-and-coverage-algorithms)
+  - [Broader external coverage and P3 product layers](#broader-external-coverage-and-p3-product-layers)
+  - [Remaining task-ledger routing](#remaining-task-ledger-routing)
+- [Release nodes](#release-nodes)
+  - [First matrix research release](#first-matrix-research-release)
+  - [External evidence and issue admission](#external-evidence-and-issue-admission)
+  - [Readiness and publication](#readiness-and-publication)
+- [Long-computation policy](#long-computation-policy)
+- [M0 closure boundary and remaining refactor](#m0-closure-boundary-and-remaining-refactor)
+
+</details>
+
+<details>
+<summary><strong>Development priorities</strong></summary>
+
+## Development priorities
+
+1. Resolve demonstrated scientific errors on the affected path. Preserve
+   the original calculation and test both a valid result and the failure
+   that motivated the change.
+2. Extend [category research](#first-matrix-research-release) to larger
+   ranks and nontrivial fusion multiplicities. Evaluate construction,
+   exact verification and downstream use together.
+3. In parallel, improve [lattice research](#parallel-category-to-lattice-development)
+   and [independent numerical assessment](#numerical-topological-extraction-release).
+   Use concrete models to identify missing methods and limitations of the
+   feedback that guides the next proposal.
+
+The theory release combines research capability (P1-A) and the implementation
+and validation work needed to support it (P1-R). Its acceptance criteria,
+the numerical benchmark and the scientific assessment of individual
+models have different scopes. The [release requirements](#release-nodes)
+and [task routing](#remaining-task-ledger-routing) distinguish them.
+
+</details>
+
+<details>
+<summary><strong>Open work and acceptance</strong></summary>
+
+## Open work and acceptance
+
+These questions span more than one component. Each row names the evidence
+still needed from the team responsible for the work. For the full backlog,
+see the [open issues](https://github.com/TanTsiChen/autoTQFT/issues?q=is%3Aissue+is%3Aopen)
+and the [task ledger](#remaining-task-ledger-routing).
+
+| Area | Current capability and next check |
+| --- | --- |
+| Category data | The reviewed cases of duplicate storage are resolved. Further work on [large theory inputs](https://github.com/TanTsiChen/autoTQFT/issues/352) should identify a consumer that still retains redundant data and measure peak memory through reuse. |
+| Lattice model search | Two independent searches considered different [construction routes](https://github.com/TanTsiChen/autoTQFT/issues/569) for the same target. Assess whether this leads to useful alternatives. When a calculation loses its scientific purpose, verify both the [decision to stop](https://github.com/TanTsiChen/autoTQFT/issues/580) and whether the job stopped. |
+| Scientific decisions | Assess [when a study has answered its question](https://github.com/TanTsiChen/autoTQFT/issues/612) separately from [where to spend the next allocation](https://github.com/TanTsiChen/autoTQFT/issues/626). [#649](https://github.com/TanTsiChen/autoTQFT/pull/649) passes time allocations to the research process. Check the decisions and their consequences in actual searches. |
+| Numerical methods | Three autonomous tests exercised sector selection, reuse of states and stopping decisions after [#636](https://github.com/TanTsiChen/autoTQFT/pull/636). The next step is to [review these results in the integrated workflow](https://github.com/TanTsiChen/autoTQFT/issues/632). Broader benchmarks have separate acceptance criteria. |
+| Numerical records | The [archive reader](https://github.com/TanTsiChen/autoTQFT/issues/685) currently rejects extra files. Allow unrelated files alongside an archive while continuing to detect missing or modified arrays used by the result. |
+| Research continuity | A controlled session resumed after compaction. [Recovery of the original study](https://github.com/TanTsiChen/autoTQFT/issues/606) remains unresolved. The waiting controls in [#630](https://github.com/TanTsiChen/autoTQFT/pull/630) also need [evidence from the calling agent](https://github.com/TanTsiChen/autoTQFT/issues/629) that routine status checks no longer trigger inference. |
+| Shared execution | [#595](https://github.com/TanTsiChen/autoTQFT/pull/595) separates access to history from command placement. Verify that [actual research commands](https://github.com/TanTsiChen/autoTQFT/issues/592) require only the selected inputs at the execution site and retain the original access restrictions. |
+| Agent interfaces | [DSH decoding](https://github.com/TanTsiChen/autoTQFT/issues/686) can reject a large floating-point argument that has an integer value. Distinguish floating-point parameters from exact integers and preserve exact coefficients. |
+
+</details>
+
+<details>
+<summary><strong>Topological predictions and comparison</strong></summary>
+
+## Topological predictions and comparison
+
+The [classification of the given braiding](../STATUS.md#topological-qualification)
+was merged in [#755](https://github.com/TanTsiChen/autoTQFT/pull/755).
+The remaining work builds on the existing calculations. The following
+items describe planned capabilities and the evidence needed for each.
+
+| Work | What a user should be able to establish | Check |
+| --- | --- | --- |
+| [Bosonic observables](https://github.com/TanTsiChen/autoTQFT/issues/750) | Obtain the supported modular data, dimensions, entropy and central-charge information for a verified unitary modular category. | Use independent examples with different labels, duals, braidings and bases. Check orientation, normalization and phase conventions. |
+| [Fermionic observables](https://github.com/TanTsiChen/autoTQFT/issues/751) | Identify which orbit data and state counts follow from the bulk and which parity or spin information requires a chosen extension. | Compare several super-modular inputs and different extensions of the same parent. Preserve unresolved quantities individually. |
+| [Agent access](https://github.com/TanTsiChen/autoTQFT/issues/752) | Request and reuse the original predictions with their assumptions. | Inspect the actual agent call and its result, including unsupported and partial cases. Keep theory information out of independent numerical tasks. |
+| [Scientific comparison](https://github.com/TanTsiChen/autoTQFT/issues/753) | Assess a physical target using the available theory and measurements, including externally specified predictions. | Check the reasoning when the interpreter supplies no answer or covers only part of the target. |
+| [Integrated lattice research](https://github.com/TanTsiChen/autoTQFT/issues/754) | Use the comparison to guide another calculation, a revised model or an explicitly limited conclusion. | Exercise actual proposals and independent numerical work with computed, supplied and incomplete predictions. |
+
+The interpreter answers a mathematical question deterministically. The
+comparison agent decides what the finite observations support. The proposed
+[finite-comparison repair](https://github.com/TanTsiChen/autoTQFT/pull/757)
+concerns missing spectral coverage and failed projections in existing
+comparison tools. A tool returning a number cannot resolve these limitations.
+These development tasks do not restrict category research to unitary inputs.
+
+</details>
+
+<details>
+<summary><strong>Governing scientific loop</strong></summary>
 
 ## Governing scientific loop
 
@@ -75,15 +172,17 @@ only claims depending on that result, not unrelated symmetry research.
 The [fixed-N decidability boundary](design/multiplicity.md#mathematical-decidability-and-executable-capability)
 distinguishes mathematical feasibility, equation generation and executable cost.
 
+</details>
+
+<details>
+<summary><strong>Priority order</strong></summary>
+
 ## Priority order
 
-The [2026-10-16 rank-12 research publication](reports/theory-rank12-extension-2026-10-16.txt)
-has a finite boundary: publish the original complete N/F record, selected
-reproducible novelty checks and primary-literature comparisons for independent
-review. Its construction is not automatically a new core tool or a release
-prerequisite. Stronger novelty/Morita claims must retain their stated proof
-dependencies; review/merge does not itself discharge them. This research packet
-does not reopen the closed reconstruction unit or change other sessions' work.
+The [rank-12 study](reports/theory-rank12-extension-2026-10-16.txt) illustrates
+the distinction between a research result and a reusable implementation.
+Review of a construction and its novelty claim is independent of whether a
+method should become a maintained tool.
 
 After concrete P0 correctness or relevant baseline work, **usable high-rank/
 genuine-multiplicity research capability is the highest theory development
@@ -175,7 +274,7 @@ resource preparation may proceed alongside bounded receiving:
    evidence. Predicted demand, allocated capacity and observed peak stay distinct;
    uncertain symbolic growth is not a mathematical rejection. No new scheduler,
    fixed global memory cap, automatic heavy retry or universal memory predictor.
-   Apply the [theory execution policy](INSTALL_AND_OPERATE.md#theory-environment-setup):
+   Apply the [theory execution policy](guides/environments.md#theory-environment-setup):
    use command-specific estimates and headroom for shared-host admission.
    Complete-input verification has a fixed predicate domain, while construction,
    completion and exact encoding need their own assessed requirements and growth
@@ -309,6 +408,9 @@ establishes sufficient whole-repository refactoring or release qualification.
 
 <a id="next-execution-sequence"></a>
 
+<details>
+<summary><strong>P0–P2 delivery sequence and acceptance</strong></summary>
+
 ### P0–P2 delivery sequence and acceptance
 
 The sequence above records the closed theory unit and orders remaining work.
@@ -333,6 +435,11 @@ P1-R or delay actual receiving until the final joint batch.
 | M3: joint closeout | Reconcile all [release capabilities](#release-nodes), P1-R conditions, retained scoped obligations and actual downstream use on the release candidate. | Normal G0/G1 and only claim-required additional assurance; original reads, independent evidence, current docs, actual receiving and storage closeout. Remote publication and M4 product/DB activation require separate authority. |
 
 <a id="p1-a-allocation-delivery-and-question-led-research"></a>
+
+</details>
+
+<details>
+<summary><strong>P1-A allocation: framework capability and research validation</strong></summary>
 
 ### P1-A allocation: framework capability and research validation
 
@@ -417,6 +524,11 @@ dependencies or agenda wholesale. No discovery is required for M3, and one does
 not discharge receiving, maintainability or physical claims. Runtime agents
 remain free to pursue their authorized scientific questions; this policy
 governs development work, not their research choices.
+
+</details>
+
+<details>
+<summary><strong>Sustained execution and self-review</strong></summary>
 
 ### Sustained execution and self-review
 
@@ -504,6 +616,13 @@ interpretation require their own premises and consumers. A menu label, selected
 example or installed optional package is not that capability. Preserve received
 pointed interpretation without reopening numerical implementation. The
 [task routing](#remaining-task-ledger-routing) keeps these obligations visible.
+
+</details>
+
+</details>
+
+<details>
+<summary><strong>Parallel category-to-lattice development</strong></summary>
 
 ## Parallel category-to-lattice development
 
@@ -737,6 +856,9 @@ units below record the completed increment's implementation order and regression
 criteria. Continuing construction work follows below; this developer release
 does not establish improved research yield or a microscopic phase.
 
+<details>
+<summary><strong>Numerical input policy receiving</strong></summary>
+
 ### Numerical input policy receiving
 
 The [earlier receiving](reports/numerical-blind-policy-receiving-2026-09-13.md)
@@ -748,6 +870,11 @@ context through preparation, continuations, direct workers and the actual
 launcher. The old informed-input route is not a current research option.
 Original studies preserve their actual exposure and remain readable for
 independent comparison. Current scientific scope and receiving follow below.
+
+</details>
+
+<details>
+<summary><strong>Numerical research and independent target comparison</strong></summary>
 
 ### Numerical research and independent target comparison
 
@@ -796,6 +923,11 @@ cutoff or compulsory high-cost observable bundle follows from a mismatch.
 The numerical [development queue](#numerical-topological-extraction-release)
 owns remaining numerical qualification; this section does not create a second
 serial development queue.
+
+</details>
+
+<details>
+<summary><strong>Continuing construction and supporting work</strong></summary>
 
 ### Continuing construction and supporting work
 
@@ -1189,6 +1321,11 @@ plan continues to its declared stopping conditions. Target-aware comparison
 still waits for frozen blind results. DMRG examples inform these interfaces
 without bringing DMRG implementation ahead of ED.
 
+</details>
+
+<details>
+<summary><strong>Numerical topological-extraction release</strong></summary>
+
 ### Numerical topological-extraction release
 
 **Completed dependency: #257 / #262.** PRs #262 -> #267 -> #271 are reviewed
@@ -1391,6 +1528,9 @@ Release requires three kinds of actual evidence:
    answers on the evaluator side and assess both achieved results and feasible
    opportunities missed by the agent.
 
+<details>
+<summary><strong>First-release benchmark and publication boundary</strong></summary>
+
 #### First-release benchmark and publication boundary
 
 **Full E2E acceptance requires every distinct model in testsets 1 and 2:**
@@ -1526,11 +1666,16 @@ frozen-caller adoption and physically different natural returns. The external
 attachment repair #715 is also received. Use these existing paths; research
 yield and decision quality remain separate qualifications. The
 [receiving closeout](reports/fullchain-receiving-closeout-2026-11-27.txt) records
-the measured scope and remaining comparison-input adoption under #717. Receive
-that input selection at a new useful inquiry without replaying completed science.
-[#671](https://github.com/TanTsiChen/autoTQFT/issues/671) separately owns faithful
-scientific scope in shared task preparation/re-entry. Neither repair changes
-within-inquiry numerical autonomy or supplies a scientific continuation rule.
+the measured scope. [#719](https://github.com/TanTsiChen/autoTQFT/pull/719)
+subsequently addressed #717 by sharing [comparison input selection](reports/fullchain-comparison-inputs-2026-11-26.txt)
+between local access and explicit remote preparation. Check the actual
+staged inputs at the next inquiry. Preserve the limitations of earlier studies.
+The [task-scope correction](reports/fullchain-owner-scope-2026-11-08.txt)
+for [#671](https://github.com/TanTsiChen/autoTQFT/issues/671) was merged
+in [#677](https://github.com/TanTsiChen/autoTQFT/pull/677). Check that the
+objective selected on entry persists across recovery. Keep the question
+of which investigation to continue separate from task preparation.
+
 [#553](https://github.com/TanTsiChen/autoTQFT/issues/553) retains continuing-owner
 adoption: use the shared task/position assembly at explicit continuing launch
 and re-entry, then qualify useful scientific decisions in production. The
@@ -1555,14 +1700,13 @@ explicit user pause when scheduling actual research adoption.
 Continue useful existing inquiries while qualifying these affected boundaries;
 do not restart completed calculations or gate unrelated search on all repairs.
 
-The full-chain admission window under [#623](https://github.com/TanTsiChen/autoTQFT/issues/623)
-can be developed and received independently of #622's remaining case-210 result.
-Qualify expiry, original-job access and explicit renewal first, then select
-actual research windows and adopt through the existing caller/owner handoff.
-Evaluate the next scientific decision and elapsed-time benefit in real searches;
-do not infer throughput from passing transport controls. Numerical owns
-within-inquiry methods/accuracy and its outstanding delivery. Neither a fixed
-duration nor a new scientific completion threshold is introduced.
+The [renewable time allocation](https://github.com/TanTsiChen/autoTQFT/issues/623) implemented in [#624](https://github.com/TanTsiChen/autoTQFT/pull/624) lets a
+researcher limit new work, inspect existing jobs after expiry and renew
+the allocation explicitly. See [allocation and renewal](guides/research-control/allocation.md).
+The remaining question is how the caller selects a useful interval and
+when an extension changes the next scientific decision. Evaluate this in
+real searches, separately from the numerical agent's [choice of effort](https://github.com/TanTsiChen/autoTQFT/issues/622)
+within one investigation.
 
 Run autonomous studies from the ordinary Hamiltonian and physical conditions
 on one clean common candidate, using the same general numerical role and
@@ -1667,6 +1811,11 @@ provide verified tools and evaluate that ability without prescribing a model's
 answer or next calculation. An unresolved model can be a valid scientific
 outcome; an unqualified required extraction capability stays open.
 
+</details>
+
+<details>
+<summary><strong>Quantity-level focused development and goal correction</strong></summary>
+
 #### Quantity-level focused development and goal correction
 
 Develop and test the dependency exposed by an actual trajectory. Solving states,
@@ -1702,6 +1851,11 @@ positive release capability. The next subproblem of one model is not
 automatically the project's next task. Scale studies and optional algorithm
 improvements follow concrete scientific value, not a compulsory largest size,
 bond dimension, optimizer count or universal numerical tolerance.
+
+</details>
+
+<details>
+<summary><strong>Strict numerical release acceptance</strong></summary>
 
 #### Strict numerical release acceptance
 
@@ -1761,6 +1915,13 @@ independent work. Unfinished category enumeration, novelty, database activation
 and experimental integration are not numerical release prerequisites. Future
 response, continuum, material or platform research follows separately justified
 questions; it must not grow this numerical release's target list.
+
+</details>
+
+</details>
+
+<details>
+<summary><strong>Mathematical tools for lattice construction research</strong></summary>
 
 ### Mathematical tools for lattice construction research
 
@@ -1870,12 +2031,21 @@ research space. General mathematical libraries, existing retained programs and
 independent checks supply capability without a second CAS or scheduler. Quantum
 double/Levin--Wen reproduction is useful calibration, not the research objective.
 
+</details>
+
+</details>
+
+<details>
+<summary><strong>Theory development checkpoints</strong></summary>
 
 ## Theory development checkpoints
 
 These checkpoints define remaining acceptance boundaries. Closed experiments
 and exact producing revisions belong in [status](../STATUS.md) and its linked
 reports; they are not another queue of tasks to rerun.
+
+<details>
+<summary><strong>M0 — active-mainline extraction publication boundary</strong></summary>
 
 ### M0 — active-mainline extraction publication boundary
 
@@ -1888,6 +2058,11 @@ M0 neither finishes physical P1-R nor gates disjoint search on inherited
 R4/Z14 computations.
 
 <a id="p1-r--physical-repository-focus-and-usability"></a>
+
+</details>
+
+<details>
+<summary><strong>P1-R — agreed scientific and architectural reconstruction</strong></summary>
 
 ### P1-R — agreed scientific and architectural reconstruction
 
@@ -2013,6 +2188,11 @@ implementation is not a cutover. Closed/rejected replacements stay in
 [status](../STATUS.md#repository-contraction-and-scientific-evidence), not the
 [active sequence](#next-execution-sequence).
 
+</details>
+
+<details>
+<summary><strong>P1-A — active rapid LLM-compatible symmetry search</strong></summary>
+
 ### P1-A — active rapid LLM-compatible symmetry search
 
 The [first-release table](#first-matrix-research-release) owns capability
@@ -2036,6 +2216,11 @@ in [status](../STATUS.md#rapid-llm-compatible-symmetry-lane). Do not repeat expo
 questions after refactoring. Their outcomes establish neither general LLM
 advantage nor general uselessness.
 
+</details>
+
+<details>
+<summary><strong>P1-B — preserve the closed selected Z5 scientific partition</strong></summary>
+
 ### P1-B — preserve the closed selected Z5 scientific partition
 
 The [selected theorem partition](reports/z5-theorem-partition-2026-09-10.md)
@@ -2046,6 +2231,11 @@ Never promote a provisional pair or saved Boolean into a fresh theorem.
 General C7 remains necessary outside this scope; partition, family coverage,
 physical refinements and novelty are different claims. This closed reference
 does not hold up another scientific question or P1-R.
+
+</details>
+
+<details>
+<summary><strong>P1-C — bounded generic completion and the closed R4 reference</strong></summary>
 
 ### P1-C — bounded generic completion and the closed R4 reference
 
@@ -2064,6 +2254,11 @@ An early witness proves existence only; a partial/empty proposal stream does
 not prove exhaustion or nonexistence. Alternative engines need the same full
 mathematical input or a proved transformation, not merely a similar presolve
 representation. Partial toric, CAS, numerical and verifier state is not resume.
+
+</details>
+
+<details>
+<summary><strong>P2-A — closed frozen source-blind Z14 calibration</strong></summary>
 
 ### P2-A — closed frozen source-blind Z14 calibration
 
@@ -2085,6 +2280,11 @@ proof/retention and generated-method integration are complete at the
 No broad pentagon restart, R/identity claim or additional Z17 family result
 follows.
 Completed DBs are outside conservative whole-unit attempt resume.
+
+</details>
+
+<details>
+<summary><strong>P2-B — bounded-enumeration and coverage algorithms</strong></summary>
 
 ### P2-B — bounded-enumeration and coverage algorithms
 
@@ -2111,6 +2311,11 @@ Both proposal coordinates must feed observations back into exact algorithms
 and the verifier. Proposer speed cannot compensate for lost completeness or
 an opaque downstream calculation.
 
+</details>
+
+<details>
+<summary><strong>Broader external coverage and P3 product layers</strong></summary>
+
 ### Broader external coverage and P3 product layers
 
 Named source-native assertion checks and relevant selected complete-object
@@ -2134,22 +2339,34 @@ minimum approved consumer of live retained results, not a retired compatibility
 product. T-KB-CHAR retains characterization/lineage migration; an L0 artifact
 covers only its exact released finite window. All open tasks are routed below.
 
+</details>
+
+<details>
+<summary><strong>Remaining task-ledger routing</strong></summary>
+
 ### Remaining task-ledger routing
 
-This table routes all currently open ledger tasks without treating historical
-titles, counts or `in_progress` labels as current capability or running
-processes. Reconcile old engineering tickets against present code before
-closing, superseding or implementing them. The ledger retains exact history;
-this roadmap selects execution from the current release scope, not historical
-task status. Retire superseded implementation duties with a reason and a named
-surviving responsibility where needed. Keep real continuing science visible
-without automatically making it first-release work.
+This table selects tasks that affect the research priorities and release
+criteria below. For **all open tasks**, run the following from the repository
+root after loading the local environment.
+
+```sh
+"$AUTOTQFT_PYTHON" -B scripts/task_ledger.py show
+```
+
+The [ledger](../tasks/README.md) records coordination. An `in_progress`
+entry can outlive a merged implementation. For example, comparison input
+preparation and notice handling landed in [#719](https://github.com/TanTsiChen/autoTQFT/pull/719) and [#722](https://github.com/TanTsiChen/autoTQFT/pull/722). Before
+resuming either task, check the remaining acceptance criteria against the
+merged work and the [handover](HANDOVER.md). Record completion with its
+evidence or name the successor for superseded work. Keep unresolved
+scientific questions visible under [open work](#open-work-and-acceptance).
 
 | Work | Existing tasks | When it enters execution |
 | --- | --- | --- |
 | Complete discovery, symmetry and method-neutral proposal | `T-DISCOVERY`, `T-SYM`, `T-AI-PROPOSE`, `T-LIT-KNOWLEDGE` | P1-A/P1-R capability duties now; independent discovery and further scientific results remain continuing research, not automatic M3 gates. Generic R4 has the explicit P1-C boundary above. Reuse the implemented solver/verifier owner rather than reopening its original construction ticket. Literature-informed and answer-blind methods retain distinct input contracts. |
 | Mathematical foundations and exact group-tool reuse | `T-SCI-REF`, `T-GAP-CAP-AUDIT` | At an affected mathematical/backend decision or selected external claim; use primary sources and fixed-workload controls, not another blanket audit or generic CAS adapter. |
-| Continuing scientific and architecture review | `T-SCI-ARCH-REVIEW` | Review affected claims and whole responsibilities at substantial capability, external-design receiving and refactoring boundaries; review the combined public chain and active documents at a release candidate. Follow the [existing self-review rule](../PROJECT_CONTINUITY.md#periodic-scientific-focus-review). Each bounded review produces findings and an execution correction; the ongoing maintenance task is not an indefinitely open release gate. The [2026-09-25 theory review is closed](reports/theory-scientific-architecture-review-2026-09-25.md), with scientific/architecture remediation and the all-active-document review still open. |
+| Continuing scientific and architecture review | `T-SCI-ARCH-REVIEW` | Review affected claims and whole responsibilities at substantial capability, external-design receiving and refactoring boundaries; review the combined public chain and active documents at a release candidate. Follow the [existing self-review rule](../PROJECT_CONTINUITY.md#periodic-scientific-focus-review). Each bounded review produces findings and an execution correction; the ongoing maintenance task is not an indefinitely open release gate. The [September theory review](reports/theory-scientific-architecture-review-2026-09-25.md) records its scientific and architectural findings. Check each remaining obligation against the actual release candidate. |
 | Contributed DSH construction-scope reconciliation | `T-DSH-P3` | The [theory-side catalogue reconciliation](reports/theory-scientific-architecture-review-2026-09-25.md#contributed-construction-catalogue-theory-scope-reconciliation--2026-10-01) maps the original terminology to current inputs, qualified selected gauging, pointed Z2 x Z4 extension and truthful unsupported orbifold exposure. Five actual Worker controls pass; no new production defect is identified. Full-chain co-reviews the proposed residual scope and any concrete unfinished consumer requirement before task closure. No public identifier removal, independent orbifold wrapper, general-gauging claim or new M3 constructor requirement follows from the menu. |
 | Optional operator integration | `T-DSH-OPERATOR` | Reconcile its remaining integration/publication scope with the owning full-chain session. Preserve category-role isolation; operator completion supplies neither scientific acceptance nor a reason to delay disjoint theory development. |
 | Mathematical construction research | `T-SYMBOLIC-STUDY` | Optional tools and retained methods inside lattice construction research. The dedicated symbolic producer is retired; actual construction progress and consequential reuse determine further capability work. Independent of category enumeration and F study completion. |
@@ -2202,6 +2419,13 @@ Publication and local cleanup follow [AGENTS](../AGENTS.md#privacy-and-publicati
 and the [worktree policy](../AGENTS.md#frozen-safe-copy). Preserve dirty work and
 needed frozen sources; no remote branch cleanup or publication is authorized
 by this roadmap. Neither operation waits for unrelated R4 computation.
+
+</details>
+
+</details>
+
+<details>
+<summary><strong>Release nodes</strong></summary>
 
 ## Release nodes
 
@@ -2346,16 +2570,26 @@ release tag, product writer or database activation.
 | M3 scientific candidate release | for the first matrix research release, all capabilities and P1-A/P1-R conditions above, with claim-required independent evidence and actual receiving | earlier scalar M3 evidence retains its smaller scope; no product activation |
 | M4 product/database release | separately reviewed trust, signatures, writer, migration, and rollback policy | no authority beyond the declared release scope |
 
+</details>
+
+<details>
+<summary><strong>Long-computation policy</strong></summary>
+
 ## Long-computation policy
 
 [AGENTS](../AGENTS.md#long-computations) and the
-[operating guide](INSTALL_AND_OPERATE.md#memory-budget-and-host-safety) own
+[operating guide](guides/execution.md#memory-budget-and-host-safety) own
 launch, observability, conservative resume and storage rules. Use prior route
 evidence, reusable immutable source/environment, fresh external outputs, actual
 tmux compute and one passive observer per worker. Instrument the long phase,
 not just liveness; report exact denominators or honest phase/native movement,
 with dynamic cadence and no invented ETA. A running computation does not block
 safe independent development.
+
+</details>
+
+<details>
+<summary><strong>M0 closure boundary and remaining refactor</strong></summary>
 
 ## M0 closure boundary and remaining refactor
 
@@ -2364,3 +2598,5 @@ first-extraction scope. Whole P1-R must still satisfy its
 [structural and physical conditions](#p1-r--physical-repository-focus-and-usability);
 closed Z5/R4 science does not supply repository-wide maintainability or product
 authority.
+
+</details>

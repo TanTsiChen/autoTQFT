@@ -1,16 +1,39 @@
 # Physical input for numerical consumers
 
-`autotqft.lattice.numerical_input.prepare_numerical_input(document)`
-prepares one consumer view of an existing `lattice-model@v2` definition. It
-serves the [agent information boundary](realization-protocol.md#agent-roles-and-information-boundaries)
-without adding fields to the physical contract or implementing a numerical
-method. Its implementation depends only on the public lattice interpreter.
+For a new investigation use `autotqft.lattice.numerical_input.prepare_numerical_study`
+with the model and its physical conditions. The [benchmark example](../../harness/benchmarks/numerical/README.md)
+shows the two inputs together. Use `prepare_numerical_input(document)`
+for the model view alone. A model view cannot determine which filling or
+magnetization the study requires.
 
-Fresh research uses the independent [numerical operations](../../prototype/autotqft/numerical/README.md)
-and ordinary physical/state files. Study-specific APIs and collection records
-described below remain contracts for original evidence and already submitted
-work, under the [retired-producer boundary](../ARCHITECTURE.md#full-chain-and-numerical-owners);
-they are not prerequisites or compatibility interfaces for new research.
+<details>
+<summary><strong>Contents</strong></summary>
+
+- [Input and output](#input-and-output)
+- [Physical research conditions](#physical-research-conditions)
+- [Responsibilities and limits](#responsibilities-and-limits)
+- [Local resource planning](#local-resource-planning)
+  - [Current implementation boundary](#current-implementation-boundary)
+    - [Original Study execution records](#original-study-execution-records)
+- [Numerical execution and scheduling](#numerical-execution-and-scheduling)
+  - [Execution lifetime and backend choice](#execution-lifetime-and-backend-choice)
+  - [Live supervision and interventions](#live-supervision-and-interventions)
+  - [Parallelism and lifecycle](#parallelism-and-lifecycle)
+  - [Cost estimates and numerical review](#cost-estimates-and-numerical-review)
+  - [Existing mechanisms and first implementation scope](#existing-mechanisms-and-first-implementation-scope)
+- [Numerical result and state lifecycle](#numerical-result-and-state-lifecycle)
+- [Separate numerical session](#separate-numerical-session)
+
+</details>
+
+Pass physical definitions to the [numerical operations](../../prototype/autotqft/numerical/README.md).
+The [agent information boundary](realization-protocol.md#agent-roles-and-information-boundaries)
+keeps the target answer out of a blind study. At each new size recompute
+the physical constraints and record the sectors actually covered.
+
+Study-specific APIs and collection records below describe
+[original evidence and already submitted work](../ARCHITECTURE.md#full-chain-and-numerical-owners).
+For fresh research see the [ordinary-file guide](../guides/numerical-research.md#ordinary-file-numerical-research).
 
 ## Input and output
 
@@ -123,7 +146,7 @@ recognition does not replace the requested numerical evidence.
 Validation happens on the trusted side: an invalid source can produce an error
 containing its original names. Do not send those errors or the original input
 path into the numerical context. The CLI refuses to overwrite an existing
-output. See [operating commands](../INSTALL_AND_OPERATE.md#physical-input-for-numerical-consumers).
+output. See [operating commands](../guides/lattice-models.md#physical-input-for-numerical-consumers).
 
 This transformation is not a filesystem sandbox. The separate numerical
 session below supplies restricted tools, skills and catalogue access.
@@ -1567,4 +1590,4 @@ enabled. Model recognition from physical data remains possible.
 Requests and observations use catalogue resource IDs relative to `numerical/`
 inside the run root. The host records `numerical_study` separately from category
 validation and lattice proposal. Initial analysis has no scientific admission
-authority. See [operating instructions](../INSTALL_AND_OPERATE.md#independent-numerical-session).
+authority. See [operating instructions](../guides/comparison.md#independent-numerical-session).

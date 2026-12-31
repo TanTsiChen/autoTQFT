@@ -3,6 +3,18 @@
 **Status:** maintained claim-scoped mathematical design. Current evidence and
 order belong to [status](../../STATUS.md) and the [roadmap](../ROADMAP.md).
 
+**On this page**
+
+- [1. Scientific purpose](#1-scientific-purpose)
+- [2. Exact product subject](#2-exact-product-subject)
+- [3. Exact mathematical projection](#3-exact-mathematical-projection)
+- [4. Current owners and independent qualification](#4-current-owners-and-independent-qualification)
+- [5. Complete relabelling fibre](#5-complete-relabelling-fibre)
+- [6. Typed outcomes](#6-typed-outcomes)
+- [7. Qualification controls](#7-qualification-controls)
+- [8. Efficiency boundary](#8-efficiency-boundary)
+- [9. Use and remaining scope](#9-use-and-remaining-scope)
+
 **Scope:** one complete scalar braided presentation, full exact category and
 pseudo-unitary modular checks, then a separate exact source-datum comparison.
 This scalar projection is not the general matrix category verifier.

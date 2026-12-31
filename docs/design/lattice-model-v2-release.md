@@ -6,6 +6,15 @@ historical structural skeleton. V2 defines a physical operator mechanically;
 it is suitable for human, LLM and programmatic authors and numerical consumers.
 It does not include an autonomous proposer or an ED/DMRG solver.
 
+**On this page**
+
+- [Release contents and authority](#release-contents-and-authority)
+- [Quick start](#quick-start)
+- [Concrete authoring acceptance: square fermion](#concrete-authoring-acceptance-square-fermion)
+- [Validation](#validation)
+- [Numerical consumer boundary](#numerical-consumer-boundary)
+- [Scope and compatibility](#scope-and-compatibility)
+
 ## Release contents and authority
 
 | Item | Entry |

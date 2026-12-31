@@ -75,7 +75,7 @@ values from names.
 
 ## 4. Inspect the converted result
 
-Run the [component and unified commands](../INSTALL_AND_OPERATE.md#lattice-definition-interpretation).
+Run the [component and unified commands](../guides/lattice-models.md#lattice-definition-interpretation).
 The generated view exposes the interpretation of the actual input. Check the
 local basis, complete pattern table, operand order, coefficient/field binding,
 boundary transport, and contribution counts against the source.

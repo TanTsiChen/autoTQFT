@@ -1,22 +1,61 @@
 # Category-to-lattice realization and evidence design
 
-**Audience:** theory, lattice-model, numerical-method, and experimental contributors
-**Status:** confirmed scientific requirements; concrete designs remain provisional
-**Purpose:** connect targets, model proposals, and physical evidence while keeping the lattice contract small
-**Decision:** [ADR 0055](../decisions/0055-category-to-lattice-research-and-incremental-ed-design.md)
+A realization study connects a theory, a proposed microscopic mechanism
+and finite-system evidence. The Hamiltonian and physical constraints can
+also be studied on their own. The [lattice contract](lattice-model-v2-release.md)
+contains the physical problem. Expectations about a phase belong with
+the theory and the subsequent comparison.
 
-The [scientific overview](../SCIENCE_OVERVIEW.md) owns the research objective.
-This page owns realization design requirements and unresolved design choices.
-The [roadmap](../ROADMAP.md) owns execution order, [status](../../STATUS.md)
-owns implemented capabilities, and [architecture](../ARCHITECTURE.md) owns
-live code. This document does not qualify an extractor, freeze a schema,
-establish a numerical result, or activate a scientific writer.
+<details>
+<summary><strong>Contents</strong></summary>
+
+- [1. Confirmed requirements and provisional choices](#1-confirmed-requirements-and-provisional-choices)
+- [2. The scientific unit](#2-the-scientific-unit)
+- [3. Logical responsibilities and connections](#3-logical-responsibilities-and-connections)
+  - [Handoffs and existing semantic owners](#handoffs-and-existing-semantic-owners)
+  - [Agent roles and information boundaries](#agent-roles-and-information-boundaries)
+  - [Independent entries and many-to-many relations](#independent-entries-and-many-to-many-relations)
+- [4. Development boundary with theory](#4-development-boundary-with-theory)
+  - [Verified external inputs for development](#verified-external-inputs-for-development)
+  - [Theory information for lattice proposal](#theory-information-for-lattice-proposal)
+- [5. Independence from desired outcomes](#5-independence-from-desired-outcomes)
+- [6. Evidence and conclusions](#6-evidence-and-conclusions)
+  - [Low-energy spectrum, geometry, and scaling](#low-energy-spectrum-geometry-and-scaling)
+  - [Physical predictions and measurement routes](#physical-predictions-and-measurement-routes)
+- [7. Lattice contract and staged numerical design](#7-lattice-contract-and-staged-numerical-design)
+  - [Human and AI use of the same contract](#human-and-ai-use-of-the-same-contract)
+  - [Derive contracts from calculation and validation needs](#derive-contracts-from-calculation-and-validation-needs)
+  - [Verification staged by computational cost](#verification-staged-by-computational-cost)
+  - [Method-specific issues already identified](#method-specific-issues-already-identified)
+- [8. Mechanisms, construction routes, and feedback](#8-mechanisms-construction-routes-and-feedback)
+  - [Construction capabilities and complementary outputs](#construction-capabilities-and-complementary-outputs)
+  - [Mechanisms and their four connections](#mechanisms-and-their-four-connections)
+  - [Search strategy as a research question](#search-strategy-as-a-research-question)
+  - [Retained knowledge and qualification across routes](#retained-knowledge-and-qualification-across-routes)
+
+</details>
+
+| Starting point | Decision to make |
+| --- | --- |
+| Category proof or independently specified theory | [What is the target and which predictions can be tested?](#2-the-scientific-unit) |
+| Proposed Hamiltonian | [Who prepares the physical input and who sees the target?](#agent-roles-and-information-boundaries) |
+| Numerical result | [What do these measurements support or exclude?](#6-evidence-and-conclusions) |
+| Revised mechanism | [What should the proposer investigate next?](#8-mechanisms-construction-routes-and-feedback) |
+
+[ADR 0055](../decisions/0055-category-to-lattice-research-and-incremental-ed-design.md)
+records the design decision. Use [project status](../../STATUS.md) for
+implemented capabilities and the [roadmap](../ROADMAP.md) for work still
+to be qualified.
 
 ## 1. Confirmed requirements and provisional choices
 
-The confirmed direction connects category proposal and exact verification to
-target-conditioned lattice proposal, numerical characterization, scoped evidence
-assessment and subsequent research. Full-chain automation serves the
+A target may come from verified category data or an independent source.
+The [TQFT interpreter](categorical-refinement-profiles.md#direct-interpretation-of-the-given-braiding)
+makes a deterministic decision about the presentation supplied to it.
+The comparison agent assesses what the finite observations imply for the
+target and alternatives. If an automatic prediction is unavailable, the
+agent can use separately justified predictions and explain what remains
+undetermined. Record the origin and scope of each prediction. Full-chain automation serves the
 [scientific-progress objective](lattice-proposer.md#scientific-progress-and-expert-intervention):
 reach and present valuable positive or adverse evidence and consequential choices
 for human assessment and guidance. Execution continuity is a supporting capability.
@@ -44,7 +83,7 @@ verification is staged by computational cost; it need not run the most
 expensive applicable observations on every candidate.
 
 General lattice models drive current framework development. The broader
-[scientific scope](../SCIENCE_OVERVIEW.md#from-category-to-realization) also
+[scientific scope](../SCIENTIFIC_METHODS.md#from-category-to-realization) also
 retains coupled-wire constructions, continuum many-body models such as FQHE
 candidates, and topological action presentations as complementary outputs.
 Section 8 distinguishes their roles; preserving them does not require the
@@ -236,6 +275,16 @@ independent experiment, measurement and size-analysis tools.
 
 ### Agent roles and information boundaries
 
+For a blind study the numerical agent chooses calculations, evaluates
+their accuracy and reports a physical assessment without the expected
+answer. The comparison agent receives this assessment along with the
+target. Both results inform the proposer's next decision. For example, if
+a spectrum covers only one parity sector, compare a prediction in that
+sector only when the relevant levels and gap were resolved. The total
+degeneracy across both parities needs additional evidence. This is a
+scientific requirement. [Tool coverage](../ROADMAP.md#topological-predictions-and-comparison)
+is tracked separately.
+
 The [three development sessions](../FULLCHAIN_PARALLEL_WORK.md#objective-and-allocation)
 are distinct from the scientific runtime below. Developers may know the target.
 Full-chain development frames research questions, organizes F studies and
@@ -262,7 +311,7 @@ does not keep accepted calculations or their declared numerical stages alive.
 | Role | Permitted scientific input | Output and excluded authority |
 | --- | --- | --- |
 | Category proposal | Its declared theory inputs, search context and retained completion/verification/identity feedback within that method's information policy | Analyze results and revise, continue or stop a proposal/search direction; exact completion, verification and identity keep their program owners |
-| Lattice proposal | Verified target, construction information, literature, constraints, frozen model/numerical checks and distinct target-aware analysis | Analyze feedback and revise, continue or stop a physical candidate or mechanism; candidate priorities/resource allocation remain an open ownership choice and do not confer numerical planning/analysis authority |
+| Lattice proposal | Specified target and its supporting evidence, construction information, literature, constraints, frozen model/numerical checks and distinct target-aware analysis | Analyze feedback and revise, continue or stop a physical candidate or mechanism; candidate priorities/resource allocation remain an open ownership choice and do not confer numerical planning/analysis authority |
 | Model checking and handoff | Physical definition and physical source needed for conformance | Mechanically checked physical input; explicit hypotheses and source lineage remain separate research inputs |
 | Numerical planning/execution | Physical model, policy, resources and eligible history; optional selected hypotheses | A contract-conforming study and raw results/quality; hypothesis-guided requests never establish numerical coverage |
 | Numerical analysis | Physical model, raw results and their quality, with actual input exposure | Frozen observables, scoped hypothesis-conditioned interpretations, candidate manifolds/gaps, competing explanations and limitations |

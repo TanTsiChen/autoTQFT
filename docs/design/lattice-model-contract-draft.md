@@ -8,6 +8,29 @@ The filename is retained for existing links. The
 [release and consumer guide](lattice-model-v2-release.md) gives supported
 capabilities, examples, commands, compatibility and validation evidence.
 
+<details>
+<summary><strong>Contents</strong></summary>
+
+- [1. Authority and scope](#1-authority-and-scope)
+  - [Contract completion map](#contract-completion-map)
+  - [Joint lattice, factor and coupling interface candidate](#joint-lattice-factor-and-coupling-interface-candidate)
+  - [Mechanical definition and formula conversion](#mechanical-definition-and-formula-conversion)
+- [2. Geometry and factor assignment](#2-geometry-and-factor-assignment)
+  - [F1. Geometry, factors and supports](#f1-geometry-factors-and-supports)
+  - [Common reference-cell construction](#common-reference-cell-construction)
+- [3. Local spaces and operator action](#3-local-spaces-and-operator-action)
+  - [Worked local-space and order example](#worked-local-space-and-order-example)
+- [4. Supports and Hamiltonian terms](#4-supports-and-hamiltonian-terms)
+  - [Concrete authoring example](#concrete-authoring-example)
+- [5. Scalars, conditions, and frozen fields](#5-scalars-conditions-and-frozen-fields)
+- [6. Boundary actions and numerical representations](#6-boundary-actions-and-numerical-representations)
+- [7. Interpreter and numerical handoff](#7-interpreter-and-numerical-handoff)
+  - [First common interpretation profile](#first-common-interpretation-profile)
+- [8. Validation and compatibility](#8-validation-and-compatibility)
+  - [Foundation review against existing definitions](#foundation-review-against-existing-definitions)
+
+</details>
+
 ## 1. Authority and scope
 
 The scientific chain is verified category data, candidate microscopic models,
@@ -391,7 +414,7 @@ and nonfinite numeric literals. Use it instead of a float-rounding loader.
 components as read-only and interpret a new input when changing parameters or
 geometry. It does not share mutable input definitions with the caller.
 There is no eigenproblem, phase classifier, theory-private import, or model
-selector. The [operation guide](../INSTALL_AND_OPERATE.md#lattice-definition-interpretation)
+selector. The [operation guide](../guides/lattice-models.md#lattice-definition-interpretation)
 gives commands for independent component inspection and the complete view.
 
 The result exposes physical factors/positions, local spaces and assignment,

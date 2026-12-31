@@ -15,12 +15,15 @@ facts, and dated reports retain the evidence and history.
 
 The durable direction is summarized by the
 [project principles](PROJECT_CONSTITUTION.md),
-[scientific overview](SCIENCE_OVERVIEW.md) and
+[research roadmap](RESEARCH_ROADMAP.md) and
 [system overview](SYSTEM_OVERVIEW.md):
 
 - proposals are separated from verification authority;
-- exact category search connects to lattice-model proposal and verifiable
-  numerical evidence through independently evolving scientific boundaries;
+- category construction, lattice proposal and numerical investigation can
+  start independently or exchange results through [defined inputs](SYSTEM_OVERVIEW.md#logical-flow).
+  The [numerical agent](design/realization-protocol.md#agent-roles-and-information-boundaries)
+  can assess the Hamiltonian without knowing the target. Comparison can
+  use predictions from a verified category or an independently specified theory.
 - Python is the default first-party control/search/accounting language; Julia
   is retained for proposition-selected exact kernels, measured threaded
   kernels, and independent/historical replay; cross-route execution is
@@ -58,8 +61,9 @@ owns those requirements and open choices; no numerical capability is qualified
 by accepting the direction.
 
 The [first matrix research release](ROADMAP.md#first-matrix-research-release)
-delivers an agent-facing high-rank/genuine-multiplicity research framework and
-qualified tools, not general category classification or guaranteed discovery.
+aims to support category research at higher rank and with nontrivial
+fusion multiplicities. A successful calculation alone cannot establish
+general classification or novelty.
 Research exposes limits and validates improvements; independent scientific
 results do not automatically extend framework scope or the release backlog.
 Complete supplied data need no missing-data solve. Experimental methods can
@@ -83,7 +87,7 @@ implementation or justified reuse and affected qualification.
 
 ## Foundation authority
 
-The [contributing guide](../CONTRIBUTING.md) and
+The [development guidelines](../CONTRIBUTING.md) and
 [governance contract](REPOSITORY_GOVERNANCE.md#gate-applicability-contract)
 own development and publication checks. The actual ordinary-push sequence is
 [`scripts/prepush_suites.sh`](../scripts/prepush_suites.sh); no second command

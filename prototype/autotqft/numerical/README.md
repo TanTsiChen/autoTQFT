@@ -1,14 +1,35 @@
 # Physical numerical operations
 
-These Python operations consume finite physical definitions, arrays and native tensors.
-Use ordinary scripts and scientific files; no study registry or
-producer session is needed. Function help owns argument conventions and
-numerical defaults.
+Use `autotqft.numerical` from a script or an independent research session.
+Exact diagonalization (ED) and the density matrix renormalization group
+(DMRG) use the same model and physical conditions. A calculation can start
+from a model definition or from retained states.
 
-Independent ED and finite-MPS operations share physical inputs and ordinary
-scientific files. The calling question determines the methods; neither the
-operations nor C has a research-mode parameter. Function help owns numerical
-defaults. Autonomous research qualification is separate from operation tests.
+- [`ed.solve`](ed.py) uses SLEPc for matrix-free ED. The default is
+  `method="lobpcg"`. Select `method="gd"` for block generalized Davidson.
+- [`mps.solve`](mps.py) runs finite-system two-site DMRG with
+  [TeNPy](https://doi.org/10.21468/SciPostPhysCodeb.41). Specify the maximum
+  bond dimension and number of sweeps in the solver options.
+
+1. Choose a lattice geometry, boundary conditions and observables suited to
+   the physical question.
+2. For a study at fixed filling or magnetization, [prepare the model and
+   conditions together](../../../docs/design/numerical-input.md). Determine
+   which sectors are relevant to the physical question.
+3. Choose [ED](ed-operations.md) or [finite MPS](mps-operations.md)
+   using [resource estimates](resource-requirements.md). Keep the solver
+   diagnostics and the basis of the retained states.
+4. Use the [measurement operations](#operations) to study those states.
+   Read the [entanglement guide](entanglement.md) before interpreting
+   entropies and overlaps.
+
+Function help gives argument conventions and defaults. The
+[research protocol](../../../docs/design/first-round-numerical-protocol.md)
+explains how to assess finite evidence. An optional [agent session](../../../docs/guides/numerical-research.md#ordinary-file-numerical-research)
+uses the same operations and ordinary files.
+
+<details>
+<summary><strong>Planning an independent numerical study</strong></summary>
 
 ## Research role
 
@@ -107,6 +128,11 @@ Investigate meaningful conflicting evidence. State unresolved observations
 and why the next calculation is useful or why to stop; do not repeat work
 just to complete an irrelevant requested window.
 
+</details>
+
+<details>
+<summary><strong>Python operations by input and observable</strong></summary>
+
 ## Operations
 
 For small result summaries, use `records.json_values` before
@@ -153,6 +179,8 @@ Do not reconstruct an absent full spectrum from a smaller saved state window.
 | Phase-fixed two-cut representative, three-cut S and generators from an explicitly justified physical action | `modular.phase_fixed_overlap`, `modular.s_from_three_cuts`, `modular.from_action` |
 | Conditional relative-spin branches using retained three-cut phases and explicit attachment/vacuum hypotheses | `modular.spins_from_three_cuts` |
 | Open subspace parallel transport from chronological orthonormal-frame overlaps; a closed operation additionally needs an explicit raw endpoint overlap | `modular.subspace_parallel_transport` |
+
+</details>
 
 ## Operation details on demand
 

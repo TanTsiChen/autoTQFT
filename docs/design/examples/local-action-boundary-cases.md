@@ -13,6 +13,16 @@ The [review report](../../reports/lattice-contract-semantic-closure-review-2026-
 records actual checks and limitations; the following rules define this small
 candidate vocabulary.
 
+**On this page**
+
+- [Source correspondence](#source-correspondence)
+- [Candidate semantics](#candidate-semantics)
+  - [Bases and scalar values](#bases-and-scalar-values)
+  - [Basis actions and ordered operators](#basis-actions-and-ordered-operators)
+  - [Boundary action and equivalent views](#boundary-action-and-equivalent-views)
+  - [Representation and compound projection](#representation-and-compound-projection)
+- [Generated review view](#generated-review-view)
+
 ## Source correspondence
 
 The pinned fork is `liangdonghu/autoTQFT:hu/lattice-numerics-architecture` at

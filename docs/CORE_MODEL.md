@@ -4,6 +4,18 @@
 **Status:** draft exploratory model; no vocabulary here is released
 **Purpose:** preserve scientific distinctions and explore future shared types
 
+**On this page**
+
+- [1. Authority and extension](#1-authority-and-extension)
+- [2. Canonical claim envelope](#2-canonical-claim-envelope)
+  - [2.1 Claim classes and epistemic classes](#21-claim-classes-and-epistemic-classes)
+  - [2.2 Outcome schemes](#22-outcome-schemes)
+- [3. Orthogonal operational and view axes](#3-orthogonal-operational-and-view-axes)
+- [4. Canonical artifact type names](#4-canonical-artifact-type-names)
+- [5. Collections, views, and work queues](#5-collections-views-and-work-queues)
+- [6. Initial profile prerequisite graph](#6-initial-profile-prerequisite-graph)
+- [7. View derivation rule](#7-view-derivation-rule)
+
 Scope: canonical records, status vocabularies, artifact type names, collections,
 views, and initial verification-profile prerequisites
 

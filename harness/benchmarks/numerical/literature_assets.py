@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import html
 import json
 from pathlib import Path
 import sqlite3
@@ -286,14 +287,18 @@ def render_index(data):
              f"{stats['papers']} inspected sources, {stats['study_records']} scoped study records.", "",
              "Order groups are literature labels, not verified category equivalence. Source claims do not certify this project's reproductions. "
              "ES/counting remains outside first-release standard measurements and acceptance.", "",
+             "<details>", "<summary><strong>Compare literature labels, inputs and release scope</strong></summary>", "",
              "| Entry | Literature order group | Initial asset | Input | Release scope |",
              "| --- | --- | --- | --- | --- |"]
     for m in data["models"]:
         order = orders[m["order_id"]]["label"] if m["order_id"] else "None: Ising control"
         lines.append(f"| [{cell(m['case_id']+': '+m['label'])}](#{m['case_id'].lower()}) | {cell(order)} | "
                      f"{'Yes' if m['initial_asset'] else 'No'} | {m['input']['status']} | {m['release_scope']} |")
+    lines += ["", "</details>"]
     for m in data["models"]:
-        lines += ["", f"## {m['case_id']}", "", m["label"]+".", "", m["construction"]["summary"], "",
+        label = html.escape(f"{m['case_id']} · {m['label']}")
+        lines += ["", "<details>", f"<summary><strong>{label}</strong></summary>", "",
+                  f"## {m['case_id']}", "", m["label"]+".", "", m["construction"]["summary"], "",
                   f"Input: **{m['input']['status']}**; mapping: `{m['reference_match']['status']}`. "
                   f"Literature support: `{m['literature_support']}`. Project reproduction: not assessed here."]
         if m["initial_asset"]:
@@ -310,7 +315,7 @@ def render_index(data):
             if absent:
                 lines += ["", "Not reported in the inspected references: "+", ".join(f"`{x}`" for x in absent)+"."]
         lines += ["", "Limits:", ""]+[f"- {x}" for x in m["limitations"]]
-        lines += ["", "[Back to catalogue](#testset-literature-assets)"]
+        lines += ["", "[Back to catalogue](#testset-literature-assets)", "", "</details>"]
     return "\n".join(lines)+"\n"
 
 

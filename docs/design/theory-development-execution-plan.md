@@ -6,6 +6,40 @@ owns priority and release acceptance; [Status](../../STATUS.md#current-code-stat
 owns current capability; [the checkpoint](../../tasks/checkpoint.json) names
 the selected finite work unit. Experiment chronology belongs in dated reports.
 
+<details>
+<summary><strong>Contents</strong></summary>
+
+- [Target research package](#target-research-package)
+  - [Implementation and receiving ownership](#implementation-and-receiving-ownership)
+- [Select and conclude a work unit](#select-and-conclude-a-work-unit)
+- [Modular-data and R-symbol literature inquiry](#modular-data-and-r-symbol-literature-inquiry)
+- [Framework-mainline reconstruction study](#framework-mainline-reconstruction-study)
+  - [Confirmed constraints](#confirmed-constraints)
+  - [Research role and transferable lessons](#research-role-and-transferable-lessons)
+  - [Minimum mainline scope](#minimum-mainline-scope)
+  - [Concrete inheritance and control-path cutover](#concrete-inheritance-and-control-path-cutover)
+  - [Theory research and the DSH adapter](#theory-research-and-the-dsh-adapter)
+  - [Research entry and route choice](#research-entry-and-route-choice)
+  - [Finite transition to the first release](#finite-transition-to-the-first-release)
+  - [Construction procedure for the successor](#construction-procedure-for-the-successor)
+  - [Stopping and reconsideration boundary](#stopping-and-reconsideration-boundary)
+  - [Executable support, not another harness](#executable-support-not-another-harness)
+  - [Semantic reconstruction acceptance](#semantic-reconstruction-acceptance)
+- [M0/P1-R — repository focus](#m0p1-r--repository-focus)
+  - [Remaining structural work units](#remaining-structural-work-units)
+- [Scientific implementation audit](#scientific-implementation-audit)
+  - [Post-P2 implementation decisions](#post-p2-implementation-decisions)
+- [Retained controls and case-specific boundaries](#retained-controls-and-case-specific-boundaries)
+  - [S1/S2 and non-pointed proposal calibration](#s1s2-and-non-pointed-proposal-calibration)
+  - [Z5 — theorem-scoped near-group comparison](#z5--theorem-scoped-near-group-comparison)
+  - [R4 — bounded exact-algebra research](#r4--bounded-exact-algebra-research)
+  - [Z14 and related nonintegral source methods](#z14-and-related-nonintegral-source-methods)
+- [Mathematics, performance and resume](#mathematics-performance-and-resume)
+  - [Complete verifier path qualification](#complete-verifier-path-qualification)
+- [Receiving and closeout](#receiving-and-closeout)
+
+</details>
+
 ## Target research package
 
 Deliver the [first matrix research release](../ROADMAP.md#first-matrix-research-release):
@@ -906,7 +940,7 @@ fresh primary verification in a receiving fixture would hide the open gap.
 This closes an already supported proof route; it does not force methods to use
 parent reuse or reopen deferred method-coupling/performance experiments.
 
-Use the [operator commands](../INSTALL_AND_OPERATE.md#theory-reconstruction-development-checks).
+Use the [operator commands](../guides/testing.md#theory-reconstruction-development-checks).
 Run affected probes before inheritance, after a responsibility is replaced and
 at its closeout. In the existing task record, state the input/result, necessary
 dependencies, actual behavior changed, evidence and remaining gap. Reconsider
@@ -1152,7 +1186,7 @@ Its intermediates are not a full category or a default engineering release gate.
 
 ## Mathematics, performance and resume
 
-Apply the [time-first memory policy](../INSTALL_AND_OPERATE.md#memory-budget-and-host-safety)
+Apply the [time-first memory policy](../guides/execution.md#memory-budget-and-host-safety)
 and [observability/lifetime rules](../../AGENTS.md#long-computations).
 Work addresses a framework capability/cost uncertainty, concrete tool gap or
 structural need. Research may discover that need; an existing production
@@ -1231,7 +1265,7 @@ Receiver acceptance records the actual accepting source; local tests are not
 that acceptance. Keep method, integration and publication completion separate.
 
 Follow the [documentation policy](../DOCUMENTATION.md) and
-[storage lifecycle](../INSTALL_AND_OPERATE.md#close-completed-work-without-retaining-every-working-copy).
+[storage lifecycle](../guides/execution.md#close-completed-work-without-retaining-every-working-copy).
 Update affected active instructions as implementations land, then review the
 combined current documentation at release. Preserve necessary scientific
 evidence and recoverable source/environment, not every temporary checkout.

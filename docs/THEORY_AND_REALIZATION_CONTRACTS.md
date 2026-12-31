@@ -4,6 +4,36 @@
 **Status:** draft scientific-contract candidate; not released
 **Purpose:** explore typed boundaries from fusion rules through lattice targets
 
+<details>
+<summary><strong>Contents</strong></summary>
+
+- [1. Why this boundary is mandatory](#1-why-this-boundary-is-mandatory)
+- [2. Strong scientific types](#2-strong-scientific-types)
+  - [2.1 Theory presentation envelope](#21-theory-presentation-envelope)
+  - [2.2 TQFT presentation](#22-tqft-presentation)
+  - [2.3 Construction claims](#23-construction-claims)
+  - [2.4 Initial typed-TQFT construction-readiness profile](#24-initial-typed-tqft-construction-readiness-profile)
+- [3. Initial categorical input contract](#3-initial-categorical-input-contract)
+  - [3.1 Based-ring input and BasedRingProfile@v1](#31-based-ring-input-and-basedringprofilev1)
+  - [3.2 Fusion-presentation schema-level requirements](#32-fusion-presentation-schema-level-requirements)
+  - [3.3 Atomic predicates for FusionCategoryProfile@v1](#33-atomic-predicates-for-fusioncategoryprofilev1)
+  - [3.4 Witness assembly](#34-witness-assembly)
+- [4. Branched categorical profiles](#4-branched-categorical-profiles)
+  - [4.1 Pivotal, spherical, braided, and ribbon data](#41-pivotal-spherical-braided-and-ribbon-data)
+  - [4.2 Unitary presentation versus unitarizability](#42-unitary-presentation-versus-unitarizability)
+  - [4.3 Modular and slightly degenerate branches](#43-modular-and-slightly-degenerate-branches)
+  - [4.4 Spin-TQFT release restriction](#44-spin-tqft-release-restriction)
+- [5. Exact completion and global obstruction contract](#5-exact-completion-and-global-obstruction-contract)
+- [6. Typed topological data](#6-typed-topological-data)
+  - [6.1 Relevant-data request and coverage](#61-relevant-data-request-and-coverage)
+- [7. Lattice realization target](#7-lattice-realization-target)
+- [8. Lattice-construction backend contract](#8-lattice-construction-backend-contract)
+- [9. Realization proposition vocabulary](#9-realization-proposition-vocabulary)
+- [10. Search-selection provenance](#10-search-selection-provenance)
+- [11. Non-normative primary anchors](#11-non-normative-primary-anchors)
+
+</details>
+
 *[Normativity regime, 2026-07-24 (docs/DOCUMENTATION.md): the MUST/SHOULD keywords in this draft are DESIGN-INTENT — binding only where a committed validator/hook/gate enforces them; the document becomes an immutable reference only upon versioned release through the rule-evolution gate.]*
 
 Scope: scientific type boundaries, categorical research, construction
@@ -714,7 +744,7 @@ it does not freeze their serialization or qualify an implementation.
 
 The lattice realization is the **primary realization target** and drives this
 contract's initial backend profile. The broader
-[scientific scope](SCIENCE_OVERVIEW.md#from-category-to-realization) retains
+[scientific scope](SCIENTIFIC_METHODS.md#from-category-to-realization) retains
 coupled-wire models, continuum many-body models, and action presentations.
 A topological action presents a TQFT; a continuum many-body Hamiltonian may
 instead be a distinct physical system whose IR is to be tested. This lattice

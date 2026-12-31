@@ -5,12 +5,65 @@ own current status, priorities, commands, or task history; those belong to
 [STATUS.md](STATUS.md), the [roadmap](docs/ROADMAP.md),
 [Install and operate](docs/INSTALL_AND_OPERATE.md), and `tasks/ledger.jsonl`.
 
+<details>
+<summary><strong>Contents</strong></summary>
+
+- [Preserve the scientific mainline](#preserve-the-scientific-mainline)
+  - [P1-R supports scientific research](#p1-r-supports-scientific-research)
+  - [Name proposal roles explicitly](#name-proposal-roles-explicitly)
+  - [Tie process obligations to a concrete purpose](#tie-process-obligations-to-a-concrete-purpose)
+  - [Periodic scientific-focus review](#periodic-scientific-focus-review)
+  - [Track concurrent theory development](#track-concurrent-theory-development)
+  - [Review contributed numerical methods and reuse verified evidence](#review-contributed-numerical-methods-and-reuse-verified-evidence)
+  - [Keep development branches and run snapshots distinct](#keep-development-branches-and-run-snapshots-distinct)
+  - [Complete objects, not attractive fragments](#complete-objects-not-attractive-fragments)
+  - [Keep coordinates and methods orthogonal](#keep-coordinates-and-methods-orthogonal)
+  - [Separate existence, enumeration, and novelty](#separate-existence-enumeration-and-novelty)
+- [Build trust at proposition boundaries](#build-trust-at-proposition-boundaries)
+  - [Qualify the verifier, then verify every candidate](#qualify-the-verifier-then-verify-every-candidate)
+  - [Treat identity and equivalence as science](#treat-identity-and-equivalence-as-science)
+  - [Preserve typed nonresults](#preserve-typed-nonresults)
+  - [Keep external claims source-local](#keep-external-claims-source-local)
+- [Make long computation inspectable](#make-long-computation-inspectable)
+  - [Use prior evidence to classify heavy work](#use-prior-evidence-to-classify-heavy-work)
+  - [Instrument the black box itself](#instrument-the-black-box-itself)
+  - [Separate process durability from resume](#separate-process-durability-from-resume)
+  - [Isolate heavy work](#isolate-heavy-work)
+- [Keep the repository shaped like the science](#keep-the-repository-shaped-like-the-science)
+  - [One owner per stage](#one-owner-per-stage)
+  - [Retire obsolete experiments without perpetual compatibility](#retire-obsolete-experiments-without-perpetual-compatibility)
+  - [Prefer minimal scientific machinery](#prefer-minimal-scientific-machinery)
+  - [Configure numerical threads per job](#configure-numerical-threads-per-job)
+  - [Choose languages per fixed workload](#choose-languages-per-fixed-workload)
+  - [Treat code quality as a correctness condition](#treat-code-quality-as-a-correctness-condition)
+  - [Audit the mathematics before changing its implementation](#audit-the-mathematics-before-changing-its-implementation)
+  - [Separate operation cost from acceptance](#separate-operation-cost-from-acceptance)
+  - [Qualify the complete verifier path](#qualify-the-complete-verifier-path)
+  - [Read a nonresult from its cause chain](#read-a-nonresult-from-its-cause-chain)
+  - [Probe integration seams with the smallest real request](#probe-integration-seams-with-the-smallest-real-request)
+  - [Children share descriptors and process groups](#children-share-descriptors-and-process-groups)
+  - [Keep physical-node observation and native allocation distinct](#keep-physical-node-observation-and-native-allocation-distinct)
+  - [Keep attempt denominators separate from successful outputs](#keep-attempt-denominators-separate-from-successful-outputs)
+  - [Exhaustive canonicalization dies on ties](#exhaustive-canonicalization-dies-on-ties)
+  - [Cleanup globs must not match evidence](#cleanup-globs-must-not-match-evidence)
+- [Keep collaboration controllable](#keep-collaboration-controllable)
+- [Keep documentation coherent](#keep-documentation-coherent)
+- [Human decisions remain explicit](#human-decisions-remain-explicit)
+
+</details>
+
 ## Preserve the scientific mainline
 
-The project connects exact category search and verification to lattice-model
-proposal and verifiable numerical evidence for the proposed low-energy TQFT.
-Retain enough evidence for another researcher to inspect each conclusion and
-its limits. Infrastructure serves these scientific responsibilities.
+A researcher may bring fusion rules, a target theory or a Hamiltonian.
+Keep each entry point useful independently. Exact verification answers
+questions about the supplied data. Physical interpretation records the
+additional assumptions behind predictions. Independent numerical work
+produces observations and an assessment before comparison with a target.
+
+When these systems are connected, preserve the input and evidence for
+each claim. An unresolved physical interpretation must leave the
+mathematical result available. A measurement remains useful even if the
+comparison requires a theory beyond the interpreter's supported cases.
 
 For full-chain research, automation should produce scientifically valuable points
 for human assessment and guidance, including credible positive leads and scoped
@@ -759,7 +812,7 @@ work primarily develops and tests the implementation; its resource settings
 remain local. A shared pool's capacity covers the aggregate concurrent work,
 not a separate allowance for every task. Production research uses the execution
 machine's actual authorized allocation, independently of local test settings. The
-[operating policy](docs/INSTALL_AND_OPERATE.md#memory-budget-and-host-safety)
+[operating policy](docs/guides/execution.md#memory-budget-and-host-safety)
 separates requirement estimates, authorized capacity, temporary availability
 and actual host-safety stops. Preserve old cost measurements without making
 their machine profiles prerequisites for current science. Carry capacity
@@ -1057,7 +1110,7 @@ settings. C passes the same declared thread allocation before Numba is imported.
 it does not itself enforce a process-wide CPU quota. Independent or nested
 thread pools can exceed N CPUs even when each library respects its setting.
 The person or agent preparing the environment follows
-[numerical environment setup](docs/INSTALL_AND_OPERATE.md#numerical-environment-setup)
+[numerical environment setup](docs/guides/environments.md#numerical-environment-setup)
 for compute-host backend selection and verification. Installed package names or
 thread variables alone do not establish actual linkage; C does not select it.
 The [execution guide](prototype/autotqft/execution/README.md#cpu-and-thread-semantics)

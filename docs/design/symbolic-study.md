@@ -1,5 +1,14 @@
 # Mathematical tools for lattice construction research
 
+**On this page**
+
+- [Purpose and position](#purpose-and-position)
+- [Reuse existing owners](#reuse-existing-owners)
+- [Inputs and results](#inputs-and-results)
+- [First reusable operation: expose the tensor expression](#first-reusable-operation-expose-the-tensor-expression)
+- [Jordan--Wigner as a research tool](#jordan--wigner-as-a-research-tool)
+- [Qualification and research value](#qualification-and-research-value)
+
 ## Purpose and position
 
 Symbolic research helps the **lattice proposer** derive, inspect and change

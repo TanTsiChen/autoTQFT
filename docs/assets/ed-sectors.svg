@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 636 185" width="636" height="185" role="img"><title>Sector decomposition of a Hamiltonian and the low-energy states in each block</title><rect width="100%" height="100%" rx="10" fill="#ffffff"/>
+<defs><marker id="a0" markerWidth="7" markerHeight="6" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 L1 3 Z" fill="#233343"/></marker><marker id="a1" markerWidth="7" markerHeight="6" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 L1 3 Z" fill="#295981"/></marker><marker id="a2" markerWidth="7" markerHeight="6" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 L1 3 Z" fill="#116962"/></marker><marker id="a3" markerWidth="7" markerHeight="6" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 L1 3 Z" fill="#994728"/></marker><marker id="a4" markerWidth="7" markerHeight="6" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 L1 3 Z" fill="#516477"/></marker></defs>
+<rect x="42" y="19" width="148" height="148" rx="0" stroke="#516477" stroke-width="1.6" fill="#fff"/>
+<rect x="42" y="19" width="36" height="36" rx="0" stroke="#994728" stroke-width="1.6" fill="#eff5fa"/>
+<text x="60.0" y="43.0" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="400" fill="#994728">0</text>
+<rect x="78" y="55" width="74" height="74" rx="0" stroke="#116962" stroke-width="1.6" fill="#ebf5f4"/>
+<text x="115.0" y="98.0" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="400" fill="#116962">1</text>
+<rect x="152" y="129" width="38" height="38" rx="0" stroke="#295981" stroke-width="1.6" fill="#eff5fa"/>
+<text x="171.0" y="154.0" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="400" fill="#295981">2</text>
+<path d="M211 93 L285 93" fill="none" stroke="#516477" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a4)"/>
+<path d="M329 87 L373 87" fill="none" stroke="#994728" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M329 70 L373 70" fill="none" stroke="#994728" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M329 49 L373 49" fill="none" stroke="#994728" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="351" y="173" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="600" fill="#994728">Sector 0</text>
+<path d="M431 145 L475 145" fill="none" stroke="#116962" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M431 101 L475 101" fill="none" stroke="#116962" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M431 62 L475 62" fill="none" stroke="#116962" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M431 33 L475 33" fill="none" stroke="#116962" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="453" y="173" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="600" fill="#116962">Sector 1</text>
+<path d="M533 144 L577 144" fill="none" stroke="#295981" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M533 65 L577 65" fill="none" stroke="#295981" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M533 55 L577 55" fill="none" stroke="#295981" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="555" y="173" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="600" fill="#295981">Sector 2</text>
+<path d="M304 151 L304 26" fill="none" stroke="#233343" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a0)"/>
+<text x="281" y="34" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="400" fill="#233343">E</text>
+</svg>

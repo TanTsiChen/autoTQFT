@@ -6,6 +6,33 @@ supported by replayable mathematics. A narrative proof, a non-Abelian fusion
 rule, an infinite braid image or a numerical gate fit cannot supply that answer
 on its own.
 
+**On this page**
+
+- [Inputs and claims](#inputs-and-claims)
+- [Exact mathematical rules](#exact-mathematical-rules)
+- [Calling the tools](#calling-the-tools)
+- [Global centre admission](#global-centre-admission)
+- [Ordinary complete category input](#ordinary-complete-category-input)
+
+<details>
+<summary>All sections</summary>
+
+- [Inputs and claims](#inputs-and-claims)
+- [Exact mathematical rules](#exact-mathematical-rules)
+  - [Local density](#local-density)
+  - [Finite image](#finite-image)
+  - [Joint control](#joint-control)
+  - [Explicit supplemented gate model](#explicit-supplemented-gate-model)
+  - [Category-derived encoded register](#category-derived-encoded-register)
+- [Calling the tools](#calling-the-tools)
+- [Global centre admission](#global-centre-admission)
+- [Ordinary complete category input](#ordinary-complete-category-input)
+  - [Global sufficient rules](#global-sufficient-rules)
+  - [Calling the ordinary entry](#calling-the-ordinary-entry)
+  - [Joined fermionic interpretation and physical readout](#joined-fermionic-interpretation-and-physical-readout)
+
+</details>
+
 This optional tool separates proposal search from exact acceptance. It adds
 mathematical functions to the existing category research tools, not another
 research host or proof registry. It checks finite braid representations, a

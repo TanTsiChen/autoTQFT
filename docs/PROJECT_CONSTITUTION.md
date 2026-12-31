@@ -4,6 +4,39 @@
 **Status:** active project philosophy
 **Purpose:** provide simple rules for resolving project-level trade-offs
 
+**On this page**
+
+- [Mission](#mission)
+- [Decision order](#decision-order)
+- [Principles](#principles)
+- [Boundary](#boundary)
+
+<details>
+<summary>All sections</summary>
+
+- [Mission](#mission)
+- [Decision order](#decision-order)
+- [Principles](#principles)
+  - [Propose freely; verify independently](#propose-freely-verify-independently)
+  - ["Verified" is lane-relative](#verified-is-lane-relative)
+  - [Push judgment into versioned policy](#push-judgment-into-versioned-policy)
+  - [Grade reflects evidence, not effort](#grade-reflects-evidence-not-effort)
+  - [Say exactly what the evidence establishes](#say-exactly-what-the-evidence-establishes)
+  - [Make external scientific dependencies traceable](#make-external-scientific-dependencies-traceable)
+  - [Scope completeness to the claim without weakening it](#scope-completeness-to-the-claim-without-weakening-it)
+  - [Separate proof soundness from search completeness](#separate-proof-soundness-from-search-completeness)
+  - [Exact means exact](#exact-means-exact)
+  - [Preserve proof, refutation and uncertainty](#preserve-proof-refutation-and-uncertainty)
+  - [Keep numerical evidence honest](#keep-numerical-evidence-honest)
+  - [Preserve provenance and history](#preserve-provenance-and-history)
+  - [Never truncate reusable information](#never-truncate-reusable-information)
+  - [Build durable foundations; keep mechanisms replaceable](#build-durable-foundations-keep-mechanisms-replaceable)
+  - [Avoid unjustified complexity](#avoid-unjustified-complexity)
+  - [Do not trade scientific adequacy for cost](#do-not-trade-scientific-adequacy-for-cost)
+- [Boundary](#boundary)
+
+</details>
+
 ## Mission
 
 Automate a complete propose-and-verify research loop for topological phases:
@@ -399,7 +432,7 @@ the evidence standard. Concurrent tasks must fit the execution host's actual
 authorized allocation with necessary operating-system and other-work headroom.
 Neither a memory amount nor a reserved fraction is a repository-wide default.
 Exact units and any separate safety stop belong in the
-[resource policy](INSTALL_AND_OPERATE.md#memory-budget-and-host-safety).
+[resource policy](guides/execution.md#memory-budget-and-host-safety).
 
 Within the authorized memory capacity, time complexity and complete-path elapsed
 time take priority over reducing space use. Prefer mathematical reductions

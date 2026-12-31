@@ -1,13 +1,26 @@
-# Theory prototype guide
+# Scientific packages
 
-`prototype/` contains the stage-owned scientific path and claim-specific
-mathematics, independent checks and research controls. Lifecycle describes
-integration scope, not scientific importance or a deletion list. Physical
-location alone does not establish ownership or whether a source is obsolete.
+The Python packages under `autotqft/` can be used directly. Choose an
+entry point by the data you have. The [first calculations](../docs/INSTALL_AND_OPERATE.md#first-calculations)
+show how to run a small example in each environment.
 
-Current status and priorities are owned by [STATUS.md](../STATUS.md) and the
-[roadmap](../docs/ROADMAP.md). This page owns only the source map and local
-development entrypoints.
+
+
+| Input | Entry point |
+| --- | --- |
+| A construction problem or complete category data | [Theory operations](#live-scientific-path) and [exact Julia kernels](jl/README.md) |
+| A verified category | [Physical interpretation](#physical-interpretation) |
+| A Hamiltonian or family of models | [Lattice specification](../docs/design/lattice-model-v2-release.md) and [physical conditions](../docs/design/lattice-physical-conditions.md) |
+| A finite system or retained numerical states | [Numerical operations](autotqft/numerical/README.md) |
+| A model proposal and independent assessment | [Model proposals and comparison](../docs/LATTICE_MODELS.md) |
+| A command with resource requirements | [Execution](autotqft/execution/README.md) |
+
+The rest of this guide covers theory. The [architecture](../docs/ARCHITECTURE.md)
+maps the research systems to the source tree. [Status](../STATUS.md)
+records the scope of each calculation.
+
+<details>
+<summary><strong>Construction and verification of a category</strong></summary>
 
 ## Live scientific path
 
@@ -20,7 +33,8 @@ complete supplied/generated N/F or N/F/R
   -> autotqft.evidence
 
 optional methods: autotqft.search / autotqft.completion
-optional claims: autotqft.identity / autotqft.verification.tqft
+optional claims: autotqft.identity
+physical interpretation of a retained proof: autotqft.evidence.tqft
 ```
 
 `autotqft.backends` supplies selected exact arithmetic, native process adapters
@@ -94,13 +108,42 @@ The fixed SO(5) point is not a general metaplectic solver. Both use ordinary com
 verification, identity and retained reads; no family label supplies validity.
 
 For complete supplied data or constructions beyond the built-in menu, use
-the existing [generated-method interface](../docs/INSTALL_AND_OPERATE.md#generated-category-method-research).
+the existing [generated-method interface](../docs/guides/category-search.md#generated-category-method-research).
 Its complete N/F and N/F/R profiles both accept scalar or genuine-multiplicity
 coordinates. Selected parents expose `spec` and available recorded splitting
 bases, coefficient coordinates and near-group sources; absence is not filled
 by reconstruction. These auxiliary inputs are not certified just by being
 recorded. Authorized experiments can revise methods and return research
 reports, but every new category crosses the same complete acceptance path.
+
+</details>
+
+<details>
+<summary><strong>Physical interpretation of verified data</strong></summary>
+
+## Physical interpretation
+
+After [verifying a presentation](../docs/guides/categories.md#verify-a-complete-presentation),
+use [`autotqft.evidence.tqft`](autotqft/evidence/tqft.py) to read the proof
+and request the calculation.
+
+- `qualify(root)` reports mathematical conclusions and a separate
+  `physical` decision about the supplied braiding. N/F alone can support
+  a state-sum calculation. Direct classification requires R.
+- `qualify_spin(root, extension_root, fermion=..., embedding=...)` uses
+  an explicitly selected modular extension and its relation to the parent.
+  Keep the extension and the spin and parity sectors with the result.
+
+[Qualification](autotqft/verification/qualification.py) and the existing
+[profile-based calculations](autotqft/verification/tqft.py) have different
+inputs. The [refinement guide](../docs/design/categorical-refinement-profiles.md)
+explains when to use each. A proof of coherence stands independently of a
+physical interpretation.
+
+</details>
+
+<details>
+<summary><strong>Interfacing with Julia</strong></summary>
 
 ## Exact Julia boundary
 
@@ -133,6 +176,11 @@ qualification/replay implementations, or historical scientific surfaces. They
 must not be imported into the live closure merely because they already exist.
 See [the Julia guide](jl/README.md).
 
+</details>
+
+<details>
+<summary><strong>Evidence for individual claims</strong></summary>
+
 ## Claim-scoped corpus
 
 The flat `prototype/*.py` tree and most `prototype/jl/*.jl` files preserve
@@ -151,6 +199,11 @@ The inventory check rejects unclassified sources, flat live owners, live
 dependencies on non-live source, live `sys.path` mutation, and cross-stage
 private calls. Retirement still requires scientific/source-binding review;
 classification is not permission for bulk deletion.
+
+</details>
+
+<details>
+<summary><strong>Setup and focused checks</strong></summary>
 
 ## Local environment
 
@@ -203,6 +256,11 @@ affected test and follow the frozen-source/monitoring policy before launch.
 The command that proves a claim is named by its owner; there is no implicit
 “run every prototype file” contract.
 
+</details>
+
+<details>
+<summary><strong>Development rules and research artifacts</strong></summary>
+
 ## Scientific development rules
 
 1. Add a new live responsibility to the existing stage that owns it. Create a
@@ -236,3 +294,5 @@ preserving original data and their scientific mapping.
 Likewise, an interrupted prefix, progress event, model response, solver log,
 or resume checkpoint has no standalone scientific authority. Only the owning
 claim validator can promote a terminal artifact.
+
+</details>

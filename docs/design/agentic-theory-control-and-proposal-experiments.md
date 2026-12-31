@@ -7,6 +7,28 @@ is implemented. It requires neither a new multi-agent topology nor model
 authority over scientific acceptance. Current capability is in
 [status](../../STATUS.md#rapid-llm-compatible-symmetry-lane).
 
+<details>
+<summary><strong>Contents</strong></summary>
+
+- [Decision](#decision)
+- [What the model may propose](#what-the-model-may-propose)
+- [Scientific interpretation of search feedback](#scientific-interpretation-of-search-feedback)
+  - [Mechanically checkable research claims](#mechanically-checkable-research-claims)
+  - [Scope of search conclusions](#scope-of-search-conclusions)
+  - [Relating local results to the original question](#relating-local-results-to-the-original-question)
+- [Candidate-specific method research](#candidate-specific-method-research)
+- [Initial matched calibration](#initial-matched-calibration)
+- [Success accounting](#success-accounting)
+- [First held-out S2 trial](#first-held-out-s2-trial)
+- [Current tools-on structure selection](#current-tools-on-structure-selection)
+- [LLM share policy](#llm-share-policy)
+- [Feedback boundary](#feedback-boundary)
+- [Source and authority firewall](#source-and-authority-firewall)
+- [Control workflow](#control-workflow)
+- [Qualification and allocation](#qualification-and-allocation)
+
+</details>
+
 ## Decision
 
 Coupled theory development and scientific review remain in the context-bearing
@@ -143,7 +165,7 @@ New proof generators are ordinary experimental methods;
 new trusted checkers require scientific and implementation review before
 adoption. The research agent cannot authorize its own replacement verifier.
 
-The [operator guide](../INSTALL_AND_OPERATE.md#checking-research-proofs) owns
+The [operator guide](../guides/proofs.md#checking-research-proofs) owns
 available commands and their implemented scope. Shared-host exposure is a
 separate receiving decision; documentation does not broaden an existing
 confined method's execution grants.

@@ -1,11 +1,24 @@
 # Shared command execution
 
-`autotqft.execution` is shared infrastructure for theory, lattice and numerical
-commands. Scientific callers supply their existing programs, environments and
-resource requirements, and interpret their own outputs. An exact verifier's
-mathematical runtime adapter remains inside its command; it does not need to
-depend on a numerical study or a common scientific-result protocol. All callers
-using one local host allocation share its configured pool.
+Use `autotqft.execution` to submit, observe and recover commands shared by
+theory, lattice and numerical research. A scientific caller chooses the
+calculation, supplies its environment and resource requirements, then
+interprets the output. Jobs sharing a local allocation use its configured
+resource pool.
+
+**On this page**
+
+- [CPU and thread semantics](#cpu-and-thread-semantics)
+- [Command interface](#command-interface)
+
+- For local tests, follow [test execution](../../../docs/guides/testing.md#choosing-test-execution).
+- For larger studies, plan [numerical resources](../numerical/resource-requirements.md)
+  and [long-running work](../../../docs/guides/execution.md#heavy-computations).
+- For a cluster deployment, check the [PBS instructions](PBS.md) and
+  the visibility of the submitted files from the compute host.
+- For an interrupted run, identify the [resume boundary](../../../docs/guides/execution/resources.md#minimal-resume-boundary)
+  before restarting. A completed command can still have an unresolved
+  scientific result.
 
 Operator configuration assigns theory and numerical computation to different
 physical hosts on remote machines, including clusters. Deployment owners check
@@ -15,7 +28,7 @@ may coexist within its shared authorized resource allocation. The two uses
 share this implementation.
 
 The caller selects the executor explicitly using the
-[test execution boundary](../../../docs/INSTALL_AND_OPERATE.md#choosing-test-execution)
+[test execution boundary](../../../docs/guides/testing.md#choosing-test-execution)
 and the command's authorized resources. Known-light numerical regression tests
 may run locally; a numerical module label does not require PBS. Loading a cluster
 profile does not route work, and a failed or waiting command does not trigger
@@ -63,7 +76,7 @@ numerical thread environment variables before command startup. Distinguish:
 
 The selected command's interpreter and installed libraries determine its
 backend. The person or agent preparing that environment owns
-[platform selection and native-runtime qualification](../../../docs/INSTALL_AND_OPERATE.md#numerical-environment-setup).
+[platform selection and native-runtime qualification](../../../docs/guides/environments/numerics.md#numerical-environment-setup).
 C sets per-job thread variables; it neither selects nor qualifies the backend.
 This includes `NUMBA_NUM_THREADS` for compiled matrix-free Hamiltonian actions;
 BLAS/OpenMP variables alone do not set Numba's pool size. Configure it before
@@ -96,6 +109,9 @@ The small public surface is:
   inspection rejects invalid arguments without rewriting the original.
 - `stop(job, force=False)`: request explicit process-group termination and return
   its current inspection. A request is not confirmation that the process exited.
+
+<details>
+<summary><strong>Inspect memory, CPU coverage and costs</strong></summary>
 
 Both local and PBS inspections include an execution-owned `cost` observation.
 `autotqft.execution.usage(observations)` summarizes those original jobs, retaining
@@ -147,6 +163,11 @@ to continue, change method or subject, or deliver a scoped assessment. Explicit
 operator allowances remain constraints; smaller budgets or command completion
 are not scientific objectives or evidence of physical identification.
 
+</details>
+
+<details>
+<summary><strong>Repeat submissions and check resource use</strong></summary>
+
 Repeating the same named submission returns the existing job. Reconnection uses
 `inspect`; it does not solve again. A waiting command can correct its resource
 estimate through the same submission without changing the command or environment.
@@ -183,6 +204,11 @@ An unstarted command has no invented zero-cost observation. Costs inform a
 reviewed estimate for a comparable operation; C never automatically shrinks a
 reservation from low current RSS. Retain needed cost observations alongside
 research notes before deleting an operational job directory.
+
+</details>
+
+<details>
+<summary><strong>Job isolation and recovery</strong></summary>
 
 Each job runs in an independent POSIX session, inheriting the submitting
 process's environment without saving a copy of that environment. Explicit
@@ -279,3 +305,5 @@ Running jobs keep their producing execution implementation. Do not switch a
 live pool created by the earlier two-group/lease runner to this implementation;
 finish or explicitly stop those jobs through their original source, then use a
 fresh pool. Scientific files need no conversion or operational job directory.
+
+</details>

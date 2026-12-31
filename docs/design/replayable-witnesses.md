@@ -5,6 +5,15 @@ owner or a global completeness rule. The mathematical implementation is
 `prototype/jl/src/Witness.jl` plus `prototype/jl/src/SparsePoly.jl`; its frozen
 round-trip fixture is `prototype/fixtures/witness_roundtrip.json`.
 
+**On this page**
+
+- [The witness (per completeness claim)](#the-witness-per-completeness-claim)
+- [The replayer (exact sparse arithmetic — no Groebner search engine)](#the-replayer-exact-sparse-arithmetic--no-groebner-search-engine)
+  - [Exact Laurent-character hexagon witness](#exact-laurent-character-hexagon-witness)
+  - [Exact coefficient-field binding](#exact-coefficient-field-binding)
+- [Cost and current execution boundary](#cost-and-current-execution-boundary)
+- [Implementation notes (what actually landed)](#implementation-notes-what-actually-landed)
+
 Problem this solves: an engine's `std`/`vdim`/`saturation` result alone does not
 certify the claimed ideal membership or count. The witnesses below permit a
 separate exact checker to prove those statements without trusting Singular's

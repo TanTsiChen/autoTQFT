@@ -10,6 +10,16 @@ source correctness and release authority remain separate
 validation-derived mapping from being mistaken for authenticated source
 evidence
 
+**On this page**
+
+- [1. Why this boundary is necessary](#1-why-this-boundary-is-necessary)
+- [2. Required snapshot authentication](#2-required-snapshot-authentication)
+- [3. Source-only projection](#3-source-only-projection)
+- [4. Counts are observations, not capability boundaries](#4-counts-are-observations-not-capability-boundaries)
+- [5. Independent replay and authority ceiling](#5-independent-replay-and-authority-ceiling)
+- [6. Mandatory one-fault controls](#6-mandatory-one-fault-controls)
+- [7. Current implementation and extension rule](#7-current-implementation-and-extension-rule)
+
 ## 1. Why this boundary is necessary
 
 External databases supply assertions to validate, not unquestioned answers.

@@ -6,6 +6,17 @@
 **Data:** [structured example](square-lattice-coupling-definition.json)  
 **Owner:** [joint interface candidate](../lattice-model-contract-draft.md#joint-lattice-factor-and-coupling-interface-candidate)
 
+**On this page**
+
+- [Source definition and changes](#source-definition-and-changes)
+- [Literal subset](#literal-subset)
+  - [Scalars and references](#scalars-and-references)
+  - [Geometry and physical factors](#geometry-and-physical-factors)
+  - [Lifted occurrences and boundary actions](#lifted-occurrences-and-boundary-actions)
+  - [Terms and validation](#terms-and-validation)
+- [What this example resolves and leaves open](#what-this-example-resolves-and-leaves-open)
+- [Derived binding view](#derived-binding-view)
+
 This example exercises data bindings before choosing a compact family
 language. It does not require AI proposals to list all finite-size terms,
 and it is not an ED implementation or a TQFT candidate. The source is a stated

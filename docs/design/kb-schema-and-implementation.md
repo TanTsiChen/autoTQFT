@@ -7,6 +7,18 @@ proposal implementations are retired and product activation is unimplemented
 **Purpose:** the concrete entity model, file/table structures, identity design, and write mechanics
 of the knowledge base — the level below the ADRs' principles.
 
+**On this page**
+
+- [Current research boundary](#current-research-boundary)
+- [1. Entity model (domain-driven)](#1-entity-model-domain-driven)
+- [2. Canonical layer (git text; ADR 0014)](#2-canonical-layer-git-text-adr-0014)
+- [Retired proposal-only Atlas registry snapshot](#retired-proposal-only-atlas-registry-snapshot)
+- [3. Derived index (SQLite, uncommitted; rebuilt from canon)](#3-derived-index-sqlite-uncommitted-rebuilt-from-canon)
+- [4. Write mechanics](#4-write-mechanics)
+- [5. Historical build plan (gap → wave)](#5-historical-build-plan-gap--wave)
+- [6. Independent-review refinements (2026-07-20)](#6-independent-review-refinements-2026-07-20)
+- [7. Product/annex separation (ruling 2026-07-20): the GENERATED DB carries NO external data and NO external source tags](#7-productannex-separation-ruling-2026-07-20-the-generated-db-carries-no-external-data-and-no-external-source-tags)
+
 ## Current research boundary
 
 Reviewed: 2026-09-25. The entity tables, DDL and product/genesis requirements

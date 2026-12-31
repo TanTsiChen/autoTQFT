@@ -3,6 +3,27 @@
 Documentation must make the scientific state easier to inspect than the Git
 history, not reproduce the Git history in prose.
 
+<details>
+<summary><strong>Contents</strong></summary>
+
+- [One fact, one current owner](#one-fact-one-current-owner)
+- [Document classes](#document-classes)
+  - [Current-facing documents](#current-facing-documents)
+  - [Stable contracts and designs](#stable-contracts-and-designs)
+  - [Architecture decision records](#architecture-decision-records)
+  - [Dated reports](#dated-reports)
+  - [Generated and machine-readable records](#generated-and-machine-readable-records)
+- [Whole-repository review scope](#whole-repository-review-scope)
+  - [Reconstruction guidance](#reconstruction-guidance)
+- [Required document shape](#required-document-shape)
+- [Language](#language)
+- [Scientific writing rules](#scientific-writing-rules)
+- [Paths, commands, and privacy](#paths-commands-and-privacy)
+- [Update protocol](#update-protocol)
+- [Preservation boundary](#preservation-boundary)
+
+</details>
+
 ## One fact, one current owner
 
 Current-facing information has one canonical owner:
@@ -12,12 +33,17 @@ Current-facing information has one canonical owner:
 | present scientific and code state | `STATUS.md` |
 | priorities, order, milestones, and open work | `docs/ROADMAP.md` |
 | live module and language ownership | `docs/ARCHITECTURE.md` |
-| installation and operational commands | `docs/INSTALL_AND_OPERATE.md` |
+| installation and operational commands | [Installation and operation index](INSTALL_AND_OPERATE.md#operation-index) and the task guides it links to |
 | durable collaboration lessons | `PROJECT_CONTINUITY.md` |
 | detailed task events | `tasks/ledger.jsonl` |
 
 Other documents link to these owners. They may summarize a stable premise in
 one sentence, but they do not maintain a competing timeline or priority list.
+
+The [documentation home](README.md) organizes scientific concepts, examples
+and tasks for readers. The [research roadmap](RESEARCH_ROADMAP.md) explains
+the scientific questions behind the work. Software priorities and release
+criteria belong in the [Development plan](ROADMAP.md).
 
 ## Document classes
 

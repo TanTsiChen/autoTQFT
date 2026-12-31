@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 710 254" width="710" height="254" role="img"><title>Starting with a fusion rule, a target phase or a Hamiltonian</title><rect width="100%" height="100%" rx="10" fill="#ffffff"/>
+<defs><marker id="a0" markerWidth="7" markerHeight="6" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 L1 3 Z" fill="#233343"/></marker><marker id="a1" markerWidth="7" markerHeight="6" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 L1 3 Z" fill="#295981"/></marker><marker id="a2" markerWidth="7" markerHeight="6" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 L1 3 Z" fill="#116962"/></marker><marker id="a3" markerWidth="7" markerHeight="6" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 L1 3 Z" fill="#994728"/></marker><marker id="a4" markerWidth="7" markerHeight="6" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 L1 3 Z" fill="#516477"/></marker></defs>
+<rect x="21.0" y="19" width="180" height="52" rx="7" stroke="#116962" stroke-width="1.6" fill="#e6f4f1"/>
+<text x="111" y="51" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="600" fill="#116962">Fusion rules</text>
+<rect x="265.0" y="19" width="180" height="52" rx="7" stroke="#116962" stroke-width="1.6" fill="#e6f4f1"/>
+<text x="355" y="51" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="600" fill="#116962">Construct data</text>
+<rect x="500.0" y="19" width="198" height="52" rx="7" stroke="#116962" stroke-width="1.6" fill="#e6f4f1"/>
+<text x="599" y="51" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="600" fill="#116962">Verify exactly</text>
+<path d="M205 45 L259 45" fill="none" stroke="#116962" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a2)"/>
+<path d="M449 45 L494 45" fill="none" stroke="#116962" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a2)"/>
+<rect x="21.0" y="101" width="180" height="52" rx="7" stroke="#295981" stroke-width="1.6" fill="#eff5fa"/>
+<text x="111" y="133" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="600" fill="#295981">Target order</text>
+<rect x="265.0" y="101" width="180" height="52" rx="7" stroke="#295981" stroke-width="1.6" fill="#eff5fa"/>
+<text x="355" y="133" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="600" fill="#295981">Propose a model</text>
+<rect x="500.0" y="101" width="198" height="52" rx="7" stroke="#295981" stroke-width="1.6" fill="#eff5fa"/>
+<text x="599" y="133" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="600" fill="#295981">Compare to theory</text>
+<path d="M205 127 L259 127" fill="none" stroke="#295981" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a1)"/>
+<path d="M449 127 L494 127" fill="none" stroke="#295981" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a1)"/>
+<rect x="21.0" y="183" width="180" height="52" rx="7" stroke="#994728" stroke-width="1.6" fill="#fff2ec"/>
+<text x="111" y="215" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="600" fill="#994728">Hamiltonian</text>
+<rect x="265.0" y="183" width="180" height="52" rx="7" stroke="#994728" stroke-width="1.6" fill="#fff2ec"/>
+<text x="355" y="215" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="600" fill="#994728">Simulate</text>
+<rect x="500.0" y="183" width="198" height="52" rx="7" stroke="#994728" stroke-width="1.6" fill="#fff2ec"/>
+<text x="599" y="215" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="600" fill="#994728">Assess signatures</text>
+<path d="M205 209 L259 209" fill="none" stroke="#994728" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a3)"/>
+<path d="M449 209 L494 209" fill="none" stroke="#994728" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a3)"/>
+</svg>

@@ -12,6 +12,15 @@ does not qualify unexecuted numerical stages or establish a new microscopic
 realization. Concrete interfaces and numerical extensions retain their own
 incremental review.
 
+**On this page**
+
+- [Calibration coverage and the proposal mainline](#calibration-coverage-and-the-proposal-mainline)
+- [Exact category input and the construction relation](#exact-category-input-and-the-construction-relation)
+  - [Preserve the modular convention](#preserve-the-modular-convention)
+- [Microscopic space and local operators](#microscopic-space-and-local-operators)
+- [Mechanical output and independent checks](#mechanical-output-and-independent-checks)
+- [Numerical calibration and reuse](#numerical-calibration-and-reuse)
+
 The existing [construction-backend responsibilities](../../THEORY_AND_REALIZATION_CONTRACTS.md#8-lattice-construction-backend-contract)
 and [proposal/assembly handoff](../category-proposal-input.md#proposal-and-assembly-consumer)
 remain the design owners. No new contract, global proposal strategy, or ED

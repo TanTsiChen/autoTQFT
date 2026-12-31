@@ -11,6 +11,29 @@ scientific owners. Facts about dsh come from the project skill
 [`.agents/skills/deepseek-harness`](../../../.agents/skills/deepseek-harness/SKILL.md)
 and are not restated here.
 
+<details>
+<summary><strong>Contents</strong></summary>
+
+- [1. Purpose](#1-purpose)
+- [2. Problem statement](#2-problem-statement)
+- [3. Constraints inherited from the repository](#3-constraints-inherited-from-the-repository)
+- [4. Goals and non-goals](#4-goals-and-non-goals)
+- [5. Vocabulary](#5-vocabulary)
+- [6. Architecture](#6-architecture)
+- [7. Bundle and profiles](#7-bundle-and-profiles)
+- [8. Programs on dsh](#8-programs-on-dsh)
+- [9. Firewall and budgets (native)](#9-firewall-and-budgets-native)
+- [10. Accounting and the run manifest](#10-accounting-and-the-run-manifest)
+- [11. One candidate, traced](#11-one-candidate-traced)
+- [12. Requirements](#12-requirements)
+- [13. Delivery phases](#13-delivery-phases)
+- [14. Risks](#14-risks)
+- [15. Nonclaims](#15-nonclaims)
+- [16. Implementation status (2026-09-07)](#16-implementation-status-2026-09-07)
+  - [Operator surface (2026-09-16)](#operator-surface-2026-09-16)
+
+</details>
+
 **Owner of this document tree:** `integrations/dsh/`. Main repository
 documents keep their owners. Decisions and dates are in
 [DECISIONS.md](DECISIONS.md).

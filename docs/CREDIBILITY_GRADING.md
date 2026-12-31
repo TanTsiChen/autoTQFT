@@ -4,6 +4,25 @@
 **Status:** draft exploratory contract; not released
 **Purpose:** describe claim-scoped evidence and possible assurance-labelled product views
 
+<details>
+<summary><strong>Contents</strong></summary>
+
+- [1. Core rule: evidence for the selected claim](#1-core-rule-evidence-for-the-selected-claim)
+- [2. Two guardrails that keep one label honest](#2-two-guardrails-that-keep-one-label-honest)
+- [3. A grade is ⟨lane, rung, scope⟩, not a number](#3-a-grade-is-lane-rung-scope-not-a-number)
+- [4. The lanes and their rungs](#4-the-lanes-and-their-rungs)
+  - [L1 — Exact algebraic (theory)](#l1--exact-algebraic-theory)
+  - [L2 — Exact finite](#l2--exact-finite)
+  - [L3 — Empirical numerical (lattice)](#l3--empirical-numerical-lattice)
+  - [L4 — Judgment](#l4--judgment)
+- [5. The unified VERIFIED label, derived](#5-the-unified-verified-label-derived)
+  - [5.1 These are display labels, not a parallel enum](#51-these-are-display-labels-not-a-parallel-enum)
+- [6. Higher assurance and the remaining gap](#6-higher-assurance-and-the-remaining-gap)
+- [7. The encoding common-mode: a permanent, lane-general audit gate](#7-the-encoding-common-mode-a-permanent-lane-general-audit-gate)
+- [8. Ownership and build discipline](#8-ownership-and-build-discipline)
+
+</details>
+
 No uniform `VERIFIED` view described below is released. Current theory work
 reports its exact claim-specific profile and achieved assurance directly.
 Formal assurance is selected for a particular claim, not required by the fact

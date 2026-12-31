@@ -4,6 +4,31 @@
 **Status:** candidate physical data; mechanical interpretation is incomplete
 **Purpose:** compare a source formula, its structured candidate and review view, including unresolved interpretation dependencies
 
+<details>
+<summary><strong>Contents</strong></summary>
+
+- [Source formula and conventions](#source-formula-and-conventions)
+- [Mechanical term and source correspondence](#mechanical-term-and-source-correspondence)
+  - [Domain used by this term](#domain-used-by-this-term)
+  - [Referencing the domain in H](#referencing-the-domain-in-h)
+- [Candidate encoding](#candidate-encoding)
+- [Finite-record expression grammar](#finite-record-expression-grammar)
+  - [Types, inputs and functions](#types-inputs-and-functions)
+  - [Expressions and evaluation](#expressions-and-evaluation)
+  - [The source construction and its consumer boundary](#the-source-construction-and-its-consumer-boundary)
+- [Name-independence audit](#name-independence-audit)
+- [Choices exposed for joint review](#choices-exposed-for-joint-review)
+- [Generated review view](#generated-review-view)
+  - [Geometry, local space and reference assembly](#geometry-local-space-and-reference-assembly)
+  - [Constructive support definitions](#constructive-support-definitions)
+  - [Parameters, support rows and coefficients](#parameters-support-rows-and-coefficients)
+  - [Reconstructed Hamiltonian](#reconstructed-hamiltonian)
+  - [Selected finite instance](#selected-finite-instance)
+  - [Retained symmetry claims](#retained-symmetry-claims)
+- [Checks performed](#checks-performed)
+
+</details>
+
 The [structured candidate](honeycomb-fermion-conversion.json) records the
 physical family and a separate review instance. Its support domains now use
 explicit typed constructions, with a [name-independence audit](#name-independence-audit).

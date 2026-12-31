@@ -13,6 +13,15 @@ construction below does not read lattice or support names as instructions.
 It connects to the existing local-space, field and term responsibilities;
 it does not independently specify a Hamiltonian.
 
+**On this page**
+
+- [Candidate data semantics](#candidate-data-semantics)
+  - [Geometry and patterns](#geometry-and-patterns)
+  - [Finite instance and anchor domain](#finite-instance-and-anchor-domain)
+- [Connection to factors, coefficients and terms](#connection-to-factors-coefficients-and-terms)
+- [Reuse and remaining decisions](#reuse-and-remaining-decisions)
+- [Derived comparison view](#derived-comparison-view)
+
 ## Candidate data semantics
 
 The format marker selects the following finite construction, with the same

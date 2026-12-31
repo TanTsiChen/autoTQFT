@@ -85,11 +85,24 @@ The following licenses apply to original autoTQFT materials in this repository a
 
 Third-party software and data, including the [original AnyonWiki downloads](sources/README.md#anyonwiki-data-and-attribution), retain their own terms.
 
-To credit autoTQFT, cite the [paper](#paper). [CITATION.cff](CITATION.cff) contains the reference.
-
 ## Paper
 
 [*Agentic exploration of topological quantum matter*](https://arxiv.org/abs/2612.49146)<br>
 Qicheng Tang, Liangdong Hu, Naixu Guo, Wei Zhu and Jiaqi Cai (2026)
 
-[Supporting data and scripts](https://github.com/TanTsiChen/autoTQFT/blob/manuscript-materials-v1/data/manuscript-materials/README.md)
+[Supporting data and scripts](https://github.com/TanTsiChen/autoTQFT/blob/manuscript-materials-v1/data/manuscript-materials/README.md) · [CITATION.cff](CITATION.cff)
+
+To credit autoTQFT, cite the [paper](https://arxiv.org/abs/2612.49146).
+
+```bibtex
+@misc{tang2026agenticexplorationtopologicalquantum,
+  title         = {Agentic exploration of topological quantum matter},
+  author        = {Qicheng Tang and Liangdong Hu and Naixu Guo and
+                   Wei Zhu and Jiaqi Cai},
+  year          = {2026},
+  eprint        = {2612.49146},
+  archivePrefix = {arXiv},
+  primaryClass  = {cond-mat.str-el},
+  url           = {https://arxiv.org/abs/2612.49146},
+}
+```

@@ -30,7 +30,7 @@ The numerical agent obtained these results on finite tori (Table S2 of the paper
 | [204](testset-2.md#case-204) | Kapit–Mueller, hard-core bosons, ν = ½ | 2 | 3.10 × 10⁻¹⁴ | 0.0030 | ≃ ±<i>i</i> | 0.138–0.160 | ED | 24 · (4,2), (−4,4)<br>24 · 6 × 4 (γ) |
 | [205](testset-2.md#case-205) | Honeycomb, bosons, ν = 1, nᵢ ≤ 2 | 3 | 0.22104 | 0.1392 | — | — | ED | 16 · (3,−1), (−1,3) |
 | [206](testset-2.md#case-206) | Kapit–Mueller, bosons, ν = 1, nᵢ ≤ 2 | 3 | 1.56 × 10⁻¹² | 0.0277 | — | 0.422–0.551 | ED | 16 · 4 × 4 |
-| [207](testset-2.md#case-207) | Kapit–Mueller, bosons, ν = 3/2, nᵢ ≤ 3 | 4 | 4.45 × 10⁻¹² | 0.0694 | — | — | ED | 16 · 4 × 4 |
+| [207](testset-2.md#case-207) | Kapit–Mueller, bosons, ν = 3/2, nᵢ ≤ 3 | 4 | 4.45 × 10⁻¹² | 0.0694 | — | — | ED (levels)<br>flat‑band states (*S*) | 16 · 4 × 4 |
 | [208-A](testset-2.md#case-208-a) | Square J₁–J₂–Jχ, (J₂, Jχ) = (0.5, 0.5) | 2 | 0.04076 | 0.0849 | ≃ ±<i>i</i> | 0.408–0.432 | ED | 24 · (1,5), (−5,−1) |
 | [209](testset-2.md#case-209) | Kagome bow-tie ring exchange | 4 | 0.19105 | 0.0045 | — | 0.375–0.396 | ED | 48 · 4 × 4 |
 | [210](testset-2.md#case-210) | Kagome Heisenberg, J₂ = J₃ = 0.6 | 2+2 | 1.16495 | 0.1100 | ≃ ±<i>i</i> | 0.106–0.110<br>0.452–0.478 | ED | 24 · (2,1), (−2,3) |

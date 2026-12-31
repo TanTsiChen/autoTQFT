@@ -6,11 +6,11 @@ The numerical agent investigated each Hamiltonian without knowing the proposed p
 
 The paper covers **14 candidate models**. Two parameter choices for the square-lattice spin model give **15 entries**. The agent obtained an estimate of the modular matrix for each entry. Two additional studies used the [Ising ferromagnet and paramagnet](#ising-models) to test whether the agent could recognize conventional phases.
 
-[Results on finite tori](#results-on-finite-tori) · [What limits the interpretation](#what-limits-the-interpretation) · [Data and scripts](https://github.com/TanTsiChen/autoTQFT/blob/manuscript-materials-v1/data/manuscript-materials/numerical-benchmark-v2.md)
+[Numerical results](#numerical-results-on-the-benchmark-models) · [What limits the interpretation](#what-limits-the-interpretation) · [Data and scripts](https://github.com/TanTsiChen/autoTQFT/blob/manuscript-materials-v1/data/manuscript-materials/numerical-benchmark-v2.md)
 
-## Results on finite tori
+## Numerical results on the benchmark models
 
-Select an ID to see what the earlier literature reports for that model. The numbers in this table come from **autoTQFT** (Table S2 of the paper). The [full catalogue](benchmarks.md#model-catalogue) includes additional testsets outside this benchmark.
+The numerical agent obtained these results on finite tori (Table S2 of the paper). Select an ID for the previously reported calculations on that model. The [full catalogue](benchmarks.md#model-catalogue) includes additional testsets outside this benchmark.
 
 - **Torus** gives the number of sites followed by the dimensions in unit cells or the translation vectors of a tilted torus. Kapit–Mueller lengths use the square-lattice spacing.
 - **q** is the candidate ground-state degeneracy at this size. [*w*/Δ](measurements.md#low-energy-spectrum) compares the splitting within the group with the gap to the next level.

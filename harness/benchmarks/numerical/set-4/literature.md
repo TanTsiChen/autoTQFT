@@ -1,4 +1,4 @@
-# Results in the literature for testset 4
+# Previously reported calculations for testset 4
 
 ## Case 401: kagome exchange and scalar chirality
 

@@ -6,7 +6,7 @@ The benchmarks evaluate how the **numerical agent** selects calculations and int
 
 The [paper’s results](benchmark-results.md) cover 15 candidate entries and two Ising controls. The catalogue below lists the current inputs, including cases outside that study.
 
-[Model catalogue](#model-catalogue) · [Results in the literature](#results-in-the-literature) · [Agent results](benchmark-results.md) · [Run a small example](#a-small-calculation-with-testset-1)
+[Model catalogue](#model-catalogue) · [Previously reported calculations](#previously-reported-calculations) · [Agent results](benchmark-results.md) · [Run a small example](#a-small-calculation-with-testset-1)
 
 <a id="benchmark-set"></a>
 
@@ -44,9 +44,9 @@ Select a **case number** for diagnostics, methods and sizes. Torus GSD gives the
 - **Filling and interactions.** ν is the filling of the lowest band and nᵢ is the occupation at site *i*. Fermions are spinless. Cases 101 and 209 have toric-code order as their reference. The spin exchange parameters in the table are in units of J₁. Jχ couples scalar spin chiralities.
 - **Degeneracy.** In case 105, spontaneous symmetry breaking accounts for the pair. For cases 210 and 502, the two time-reversed orders U(1)₂ and U(1)₋₂ each have two torus ground states. For case 302, [the gap may close as the system grows](testset-3.md#case-302).
 
-## Results in the literature
+## Previously reported calculations
 
-The following tables collect calculations **from earlier papers, not from autoTQFT**. They link each observable to the paper reporting it and distinguish calculations at different couplings, sizes and geometries.
+The tables link each observable to the paper reporting it and distinguish calculations at different couplings, sizes and geometries.
 
 - [**Testset 1** — Small systems and Ising controls](testset-1.md)
 - [**Testset 2** — Finite-system lattice models](testset-2.md)

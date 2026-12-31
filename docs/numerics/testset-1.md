@@ -4,11 +4,11 @@
 
 The first four cases concern topological order. The two transverse-field Ising inputs test whether the agent can distinguish broken symmetry and a conventional gapped phase from topological degeneracy. The [six-model example](../../examples/testset-1/README.md) runs on smaller lattices than most of the studies in the literature.
 
-[Results in the literature](#results-in-the-literature) · [Models and references](#models-and-references) · [Input manifest](../../harness/benchmarks/numerical/set-1/cases.json)
+[Previously reported calculations](#previously-reported-calculations) · [Models and references](#models-and-references) · [Input manifest](../../harness/benchmarks/numerical/set-1/cases.json)
 
-## Results in the literature
+## Previously reported calculations
 
-**These calculations come from the earlier literature, not from autoTQFT.** Each row cites the paper that reported it. Cases 105 and 106 are controls defined by this project. For our agent's own calculations, see the [agent results](benchmark-results.md).
+Cases 105 and 106 are project controls.
 
 ED uses periodic tori. Dimensions count unit cells. ES denotes the entanglement spectrum.
 

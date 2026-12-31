@@ -4,11 +4,9 @@
 
 The finite-cylinder calculations in the literature use DMRG with non-Abelian SU(2) symmetry. The current [TeNPy workflow](dmrg.md) can exploit Abelian charges such as total spin along the *z* axis. Its bond dimension counts states, whereas an SU(2) calculation can count whole multiplets. All three finite model definitions are available. Implementing the reference SU(2) method is a separate development goal.
 
-[Results in the literature](#results-in-the-literature) · [Models and references](#models-and-references) · [Input manifest](../../harness/benchmarks/numerical/set-5/cases.json)
+[Previously reported calculations](#previously-reported-calculations) · [Models and references](#models-and-references) · [Input manifest](../../harness/benchmarks/numerical/set-5/cases.json)
 
-## Results in the literature
-
-**These calculations come from the earlier literature, not from autoTQFT.** Each row cites the paper that reported it. For our agent's own calculations, see the [agent results](benchmark-results.md).
+## Previously reported calculations
 
 Cylinder sizes give length × circumference in lattice units. ES denotes the entanglement spectrum. iDMRG uses an infinite cylinder.
 

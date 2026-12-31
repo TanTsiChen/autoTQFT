@@ -58,4 +58,4 @@ The agent first looks for a low-energy subspace and tests whether conventional s
 
 ## Numerical agent benchmarks
 
-How well does this procedure work when the target is withheld? Compare the [model catalogue and results in the literature](numerics/benchmarks.md) with the [agent’s results](numerics/benchmark-results.md). For one checkerboard model the modular matrix is close to the prediction even though the splitting exceeds the gap. The spectrum and matrix provide different information about the candidate subspace.
+How well does this procedure work when the target is withheld? Compare the [model catalogue and previously reported diagnostics](numerics/benchmarks.md) with the [agent’s results](numerics/benchmark-results.md). For one checkerboard model the modular matrix is close to the prediction even though the splitting exceeds the gap. The spectrum and matrix provide different information about the candidate subspace.

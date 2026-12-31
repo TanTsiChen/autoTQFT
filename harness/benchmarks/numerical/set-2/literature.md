@@ -1,4 +1,4 @@
-# Results in the literature for testset 2
+# Previously reported calculations for testset 2
 
 These are evaluator reference calculations, with method and observable kept
 together. They do not prescribe sizes, bonds or expected answers to an agent.

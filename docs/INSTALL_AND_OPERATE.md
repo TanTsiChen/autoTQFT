@@ -152,7 +152,7 @@ torus ground states: {'rat': [2, 1]}
 central charge mod 8: {'rat': [1, 1]}
 ```
 
-The entry `[1, 4]` gives the semion spin 1/4 modulo 1. A full 2π rotation produces the phase exp(2π<i>i</i>/4) = *i*. The theory has two ground states on a torus and chiral central charge 1 modulo 8.
+The entry `[1, 4]` is *h* = 1/4, defined modulo 1. The topological spin of the semion is the phase θ = exp(2π<i>i</i> <i>h</i>) = *i*, acquired under a full 2π rotation. The theory has two ground states on a torus and chiral central charge 1 modulo 8.
 
 [Read the semion matrices](../examples/semion/README.md) · [See how one wrong sign breaks a pentagon](category/verifier.md#worked-example-with-one-wrong-sign) · [Interpret other outcomes](category/interpreter.md#read-the-decision)
 

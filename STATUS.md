@@ -38,12 +38,16 @@ A positive result establishes the specified structure in the submitted bases.
 Equivalence, novelty, exhaustive coverage and physical interpretation each
 need additional evidence.
 
-For example, the [rank-six Rprime(4) study](docs/reports/theory-rprime4-receiving-2026-10-21.txt)
-verified complete N/F data for fusion rules already realized in an earlier
-project study. Whether the two associators are equivalent remains open.
-The earlier realization appears in the [rank-12 extension](docs/reports/theory-rank12-extension-2026-10-16.txt),
-which has maximum fusion multiplicity four. The report records the limits
-of the literature comparison and independent replay.
+For example, a construction completed on 15 October 2026 resolved the open
+categorification problem for the [rank-six fusion rules *R*′(4)](https://arxiv.org/abs/2608.06064),
+with maximum fusion multiplicity four. The verifier checked its complete N/F
+data and every pentagon equation. See the [research timeline](https://github.com/TanTsiChen/autoTQFT/blob/manuscript-materials-v1/data/manuscript-materials/category-timeline.md)
+and the [data and verification scripts](https://github.com/TanTsiChen/autoTQFT/blob/manuscript-materials-v1/data/manuscript-materials/manuscript-categories.md).
+The [rank-12 extension](docs/reports/theory-rank12-extension-2026-10-16.txt) builds on this category.
+
+A [later independent run](docs/reports/theory-rprime4-receiving-2026-10-21.txt)
+produced a second verified N/F presentation for the same fusion rules.
+Whether the two associators are equivalent remains open.
 
 </details>
 

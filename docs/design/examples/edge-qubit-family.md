@@ -81,10 +81,10 @@ under either cycle. The two boundary actions commute, including at corners.
 Write `A(x,y)` for the ordered X product on the star and `B(x,y)` for the
 ordered Z product on the plaquette. The complete Hamiltonian is
 
-\[
+```math
 H=-J_e\sum_{x,y}A(x,y)-J_m\sum_{x,y}B(x,y)
   -h_x\sum_{e\in E}X_e-h_z\sum_{e\in E}Z_e.
-\]
+```
 
 | Term ID | Coefficient | Exact domain | Ordered operator product | Counting/adjoint rule |
 |---|---|---|---|---|

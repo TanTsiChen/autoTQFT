@@ -49,6 +49,9 @@ The JSON records hashes for that file, the
 and geometric symmetry source. All data defining H in this example are
 inline; source links document origin rather than supply missing semantics.
 
+> [!NOTE]
+> The source repository `liangdonghu/autoTQFT` requires access from its owner.
+
 Read the [source formula](#source-formula-and-conventions), the
 [mechanical term](#mechanical-term-and-source-correspondence), then the
 [generated view](#generated-review-view). The concrete choices to inspect are
@@ -58,10 +61,10 @@ none of these spellings is a released interface.
 
 ## Source formula and conventions
 
-Write \(x=(i,j)\), \(A_x=(i,j,A)\), \(B_x=(i,j,B)\), with
-\(0\le i,j<L\) and integer \(L\ge3\). The source's three contributions are
+Write $x=(i,j)$, $`A_x=(i,j,A)`$, $`B_x=(i,j,B)`$, with
+$`0\le i,j<L`$ and integer $`L\ge3`$. The source's three contributions are
 
-\[
+```math
 \begin{aligned}
 H_{\rm NN}
 &=-\sum_{x,k}\left[
@@ -76,39 +79,39 @@ u_{\alpha,k}c^\dagger_{\alpha_{x+p_{\alpha,k}}}c_{\alpha_x}
 H_m&=m\sum_x(n_{A_x}-n_{B_x}),\qquad
 H=H_{\rm NN}+H_{\rm NNN}+H_m.
 \end{aligned}
-\]
+```
 
-Here \(k=0,1,2\), \(\alpha=A,B\), and the ordered displacement lists are
+Here $k=0,1,2$, $`\alpha=A,B`$, and the ordered displacement lists are
 
-\[
+```math
 \begin{aligned}
 \delta&=((0,0),(-1,0),(0,-1)),\\
 p_A&=((1,0),(0,-1),(-1,1)),\\
 p_B&=((1,-1),(-1,0),(0,1)).
 \end{aligned}
-\]
+```
 
-The source requires positive real \(t,t_2,m\), with
+The source requires positive real $`t,t_2,m`$, with
 
-\[
+```math
 \begin{aligned}
 v&=t(1,2,3),\\
 u_A&=t_2(e^{i\pi/5},2e^{i\pi/7},3e^{i\pi/11}),\\
 u_B&=t_2(5e^{i\pi/13},7e^{i\pi/17},11e^{i\pi/19}).
 \end{aligned}
-\]
+```
 
 Coefficient index and displacement index have the same order. Each directed
 record occurs once; reverse support records are excluded. A directed arrow
 `source -> destination` carries
-\(c^\dagger_{\mathrm{destination}}c_{\mathrm{source}}\). The reverse hopping
+$`c^\dagger_{\mathrm{destination}}c_{\mathrm{source}}`$. The reverse hopping
 is the explicitly written adjoint, including coefficient conjugation.
 
 Both cell directions are periodic and untwisted. Form each integer endpoint
 before reducing its coordinates modulo L; no boundary phase is added.
 Every site has one complete spinless local Fock space with ordered basis
-\((|0\rangle,|1\rangle)\). The source fixes
-\(\ell(i,j,\alpha)=2(i+Lj)+\mathrm{basis\_index}(\alpha)\),
+$`(|0\rangle,|1\rangle)`$. The source fixes
+$`\ell(i,j,\alpha)=2(i+Lj)+\mathrm{basis\_index}(\alpha)`$,
 with A before B. H acts on the full Fock space. These are properties and
 restrictions of this source family, not requirements for general Hamiltonians.
 
@@ -152,17 +155,17 @@ shows every loop and endpoint expression. The `rows` input has an explicit
 list-of-records type and the literal data displayed below. Both input names
 and function names can be changed with their references.
 
-For every anchor cell \(0\le i,j<L\), its complete row definition is:
+For every anchor cell $`0\le i,j<L`$, its complete row definition is:
 
 | Row ID | Source | Destination before boundary reduction |
 |---|---|---|
-| `p_A_0` | \((i,j,A)\) | \((i+1,j,A)\) |
-| `p_A_1` | \((i,j,A)\) | \((i,j-1,A)\) |
-| `p_A_2` | \((i,j,A)\) | \((i-1,j+1,A)\) |
+| `p_A_0` | $(i,j,A)$ | $(i+1,j,A)$ |
+| `p_A_1` | $(i,j,A)$ | $(i,j-1,A)$ |
+| `p_A_2` | $(i,j,A)$ | $(i-1,j+1,A)$ |
 
 Reduce both destination cell coordinates modulo L, retaining the original
 endpoint and winding. The source family requires L>=3. There are exactly
-\(3L^2\) records, each keyed by (domain ID, row ID, i, j). Reverse records
+$3L^2$ records, each keyed by (domain ID, row ID, i, j). Reverse records
 are excluded. The operator placement and any adjoint contribution are then
 specified by the Hamiltonian block, separately from this geometric domain.
 
@@ -228,9 +231,9 @@ complete coefficient-times-operator expression.
 | Geometry, representative cells and mode order | `lattice`, `parameters.L`, `hilbert.assembly` | Inline the cited coordinate rules; retain L>=3 and the reference order |
 | Local space, CAR and adjoints | `hilbert.local_spaces` and `hilbert.assembly` | Inline exact matrices, basis phases and parity embedding |
 | Ordered displacement/coefficient lists | `domains` and `fields` | Give each source row a stable ID and bind its coefficient to that ID |
-| \(H_{\rm NN}\) | `terms[H_NN]` | Represent each explicit pair by one ordered monomial plus its complete adjoint |
-| \(H_{\rm NNN}\) | `terms[H_NNN_A]`, `terms[H_NNN_B]` | Split the sublattice sum; retain its source group and both coefficient lists |
-| \(H_m\) | `terms[H_m_A]`, `terms[H_m_B]` | Split the two signed unary sums; do not add an adjoint |
+| $`H_{\rm NN}`$ | `terms[H_NN]` | Represent each explicit pair by one ordered monomial plus its complete adjoint |
+| $`H_{\rm NNN}`$ | `terms[H_NNN_A]`, `terms[H_NNN_B]` | Split the sublattice sum; retain its source group and both coefficient lists |
+| $`H_m`$ | `terms[H_m_A]`, `terms[H_m_B]` | Split the two signed unary sums; do not add an adjoint |
 | Source symmetry analysis | `source_symmetry_claims` | Retain as source claims; structured symmetry-action conversion remains separate |
 | Selected finite values | `HamiltonianInstantiationSpec` | Choose L=3, t=1, t2=1/5 and m=2/7 in a declared energy unit for this review |
 
@@ -489,10 +492,10 @@ renderer or general expression interpreter is claimed.
 
 ### Geometry, local space and reference assembly
 
-\[
+```math
 \mathbf a_1=(\frac{3}{2},\frac{1}{2}\,\sqrt{3}),\qquad
 \mathbf a_2=(\frac{3}{2},-\frac{1}{2}\,\sqrt{3}).
-\]
+```
 
 - `A`: basis position `(0, 0)`.
 - `B`: basis position `(1, 0)`.
@@ -595,22 +598,22 @@ determine enumeration and endpoint construction; row labels alone do not.
 |---|---|---|---|
 | `L` | integer >= 3 | `cell_count` | $3$ |
 | `t` | real > 0 | `energy` | $1$ |
-| `t2` | real > 0 | `energy` | $\frac{1}{5}$ |
-| `m` | real > 0 | `energy` | $\frac{2}{7}$ |
+| `t2` | real > 0 | `energy` | $`\frac{1}{5}`$ |
+| `m` | real > 0 | `energy` | $`\frac{2}{7}`$ |
 
 Energy values are expressed in the instance's `E_ref`; the source family fixes no energy unit.
 
 | Domain | Row ID | Source | Destination offset and basis | Forward coefficient | Reverse coefficient |
 |---|---|---|---|---|---|
 | `NN_AB` | `delta_0` | `(0, 0, 'A')` | `(0, 0, 'B')` | $-t$ | $-t$ |
-| `NN_AB` | `delta_1` | `(0, 0, 'A')` | `(-1, 0, 'B')` | $-2\,t$ | $-2\,t$ |
-| `NN_AB` | `delta_2` | `(0, 0, 'A')` | `(0, -1, 'B')` | $-3\,t$ | $-3\,t$ |
-| `NNN_A_CCW` | `p_A_0` | `(0, 0, 'A')` | `(1, 0, 'A')` | $t_2\,e^{i\pi/5}$ | $t_2\,e^{-i\pi/5}$ |
-| `NNN_A_CCW` | `p_A_1` | `(0, 0, 'A')` | `(0, -1, 'A')` | $2\,t_2\,e^{i\pi/7}$ | $2\,t_2\,e^{-i\pi/7}$ |
-| `NNN_A_CCW` | `p_A_2` | `(0, 0, 'A')` | `(-1, 1, 'A')` | $3\,t_2\,e^{i\pi/11}$ | $3\,t_2\,e^{-i\pi/11}$ |
-| `NNN_B_CCW` | `p_B_0` | `(0, 0, 'B')` | `(1, -1, 'B')` | $5\,t_2\,e^{i\pi/13}$ | $5\,t_2\,e^{-i\pi/13}$ |
-| `NNN_B_CCW` | `p_B_1` | `(0, 0, 'B')` | `(-1, 0, 'B')` | $7\,t_2\,e^{i\pi/17}$ | $7\,t_2\,e^{-i\pi/17}$ |
-| `NNN_B_CCW` | `p_B_2` | `(0, 0, 'B')` | `(0, 1, 'B')` | $11\,t_2\,e^{i\pi/19}$ | $11\,t_2\,e^{-i\pi/19}$ |
+| `NN_AB` | `delta_1` | `(0, 0, 'A')` | `(-1, 0, 'B')` | $`-2\,t`$ | $`-2\,t`$ |
+| `NN_AB` | `delta_2` | `(0, 0, 'A')` | `(0, -1, 'B')` | $`-3\,t`$ | $`-3\,t`$ |
+| `NNN_A_CCW` | `p_A_0` | `(0, 0, 'A')` | `(1, 0, 'A')` | $`t_2\,e^{i\pi/5}`$ | $`t_2\,e^{-i\pi/5}`$ |
+| `NNN_A_CCW` | `p_A_1` | `(0, 0, 'A')` | `(0, -1, 'A')` | $`2\,t_2\,e^{i\pi/7}`$ | $`2\,t_2\,e^{-i\pi/7}`$ |
+| `NNN_A_CCW` | `p_A_2` | `(0, 0, 'A')` | `(-1, 1, 'A')` | $`3\,t_2\,e^{i\pi/11}`$ | $`3\,t_2\,e^{-i\pi/11}`$ |
+| `NNN_B_CCW` | `p_B_0` | `(0, 0, 'B')` | `(1, -1, 'B')` | $`5\,t_2\,e^{i\pi/13}`$ | $`5\,t_2\,e^{-i\pi/13}`$ |
+| `NNN_B_CCW` | `p_B_1` | `(0, 0, 'B')` | `(-1, 0, 'B')` | $`7\,t_2\,e^{i\pi/17}`$ | $`7\,t_2\,e^{-i\pi/17}`$ |
+| `NNN_B_CCW` | `p_B_2` | `(0, 0, 'B')` | `(0, 1, 'B')` | $`11\,t_2\,e^{i\pi/19}`$ | $`11\,t_2\,e^{-i\pi/19}`$ |
 
 Every row is translated over all representative cells exactly once.
 No reverse support rows are generated. Named source/destination roles
@@ -619,37 +622,37 @@ Each unary site class contains one row on its stated sublattice.
 
 ### Reconstructed Hamiltonian
 
-For each bound record $b$, write $s_b=\mathrm{source}(b)$,
-$d_b=\mathrm{destination}(b)$, $x_b=\mathrm{site}(b)$ and
-$r_b=\mathrm{row\_id}(b)$ where the role exists.
+For each bound record $b$, write $`s_b=\mathrm{source}(b)`$,
+$`d_b=\mathrm{destination}(b)`$, $`x_b=\mathrm{site}(b)`$ and
+$`r_b=\mathrm{row\_id}(b)`$ where the role exists.
 
-Domain labels: $D_{\mathrm{NN}}$ = `NN_AB`, $D_A$ = `NNN_A_CCW`, $D_B$ = `NNN_B_CCW`, $S_A$ = `SITE_A`, $S_B$ = `SITE_B`.
+Domain labels: $`D_{\mathrm{NN}}`$ = `NN_AB`, $`D_A`$ = `NNN_A_CCW`, $`D_B`$ = `NNN_B_CCW`, $`S_A`$ = `SITE_A`, $`S_B`$ = `SITE_B`.
 
 Source contribution `H_NN` maps to `H_NN`.
 
-\[
+```math
 \begin{aligned}
 H_{\mathrm{NN}} &= \sum_{b\in D_{\mathrm{NN}}}\left[(-v_{r_b})c^\dagger_{d_b}\,c_{s_b} + (-v_{r_b})c^\dagger_{s_b}\,c_{d_b}\right].
 \end{aligned}
-\]
+```
 
 Source contribution `H_NNN` maps to `H_NNN_A`, `H_NNN_B`.
 
-\[
+```math
 \begin{aligned}
 H_{\mathrm{NNN}} &= \sum_{b\in D_A}\left[(u_{A,r_b})c^\dagger_{d_b}\,c_{s_b} + (\overline{u_{A,r_b}})c^\dagger_{s_b}\,c_{d_b}\right] \\
 &\quad + \sum_{b\in D_B}\left[(u_{B,r_b})c^\dagger_{d_b}\,c_{s_b} + (\overline{u_{B,r_b}})c^\dagger_{s_b}\,c_{d_b}\right].
 \end{aligned}
-\]
+```
 
 Source contribution `H_m` maps to `H_m_A`, `H_m_B`.
 
-\[
+```math
 \begin{aligned}
 H_m &= \sum_{b\in S_A}\left[(m)n_{x_b}\right] \\
 &\quad + \sum_{b\in S_B}\left[(-m)n_{x_b}\right].
 \end{aligned}
-\]
+```
 
 The field row index refers to the exact support-row ID in the table.
 The three source groups add to H. All generated adjoints include the

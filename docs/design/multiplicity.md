@@ -238,7 +238,7 @@ one supplied metric never proves non-unitarizability. Independent Kac–Peterson
 recomputations numerically recognize the N-level data of the two historical
 external-union multiplicity controls: (G2)_3 has rank 6 and `m_max = 2`; the neutral factor
 of (A2)_4 has rank 5, `m_max = 2`, and its sole coefficient greater than one is
-\(N^{(1,1),(1,1)}_{(1,1)}=2\). The exact matrix hexagon checker and one
+$`N^{(1,1),(1,1)}_{(1,1)}=2`$. The exact matrix hexagon checker and one
 independently constructed matrix F/R control now exist; general matrix F/R
 solving remains open.
 

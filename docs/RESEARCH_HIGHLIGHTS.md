@@ -84,7 +84,6 @@ The initial target was non-Abelian SU(2)₂ order in a spin-1 model. On finite t
 
 [Spin-1 honeycomb data and scripts](https://github.com/TanTsiChen/autoTQFT/blob/manuscript-model-data-v1/data/manuscript-models/spin1-honeycomb-semion-v1.md) · [Spin-1 honeycomb results](../examples/h47-spin1-honeycomb/README.md)
 
-
 ### Two species of bosons on rotated square lattices
 
 The two species share only one site in five on their respective lattices. Can repulsion at these sparse contacts produce a joint Hall state? The three low-lying states and the Hall response to boundary twists are consistent with a Halperin (221) state. On an oblique 108-site torus, a three-cut estimate of *S* differed from the SU(3)₁ prediction by 0.00660 in relative Frobenius norm. The largest system contained six particles. The topological spins remain unresolved.

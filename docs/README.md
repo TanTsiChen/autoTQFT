@@ -32,7 +32,7 @@
 - [Category search and construction](category/construction.md)
 - [Category verifier](category/verifier.md)
 - [TQFT interpreter](category/interpreter.md)
-- Further topics — [Category equivalence](category/equivalence.md) and [Topological quantum computation](category/quantum-computation.md)
+- Further topics — [Category equivalence](FUSION_CATEGORIES.md#category-equivalence) and [Topological quantum computation](category/quantum-computation.md)
 
 ## Lattice research
 

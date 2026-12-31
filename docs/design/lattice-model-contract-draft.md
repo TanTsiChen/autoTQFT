@@ -170,9 +170,9 @@ factor are different from distinct factors sharing a position.
 
 In dimension d, `vectors[k]` is the Cartesian vector a_k. For basis entry b,
 
-\[
+```math
  r(n,b)=r_0+\sum_{k=0}^{d-1} n_k a_k+\tau_b.
-\]
+```
 
 The current profile uses d independent real vectors in d Cartesian dimensions.
 The reference cell need not be primitive. Representatives satisfy

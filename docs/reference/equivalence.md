@@ -22,4 +22,4 @@ def compare_braidings(left_path, right_path):
 
 Read `scope`, `outcome` and `proof_kind` together. An unsuccessful witness or an unfinished calculation leaves open the possibility of another equivalence.
 
-[Equivalence and changes of basis](../category/equivalence.md) · [Scalar and matrix commands](../guides/equivalence.md)
+[Equivalence and changes of basis](../FUSION_CATEGORIES.md#category-equivalence) · [Scalar and matrix commands](../guides/equivalence.md)

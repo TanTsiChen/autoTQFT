@@ -539,9 +539,12 @@ places, but the adaptive loop above is not connected to the current worker:
   Connecting these requires truthful available-capacity input, not relabelling
   total memory as currently available memory.
 - Xiao's `xiao_update` branch at `956ebb0e8d8de92c768cc77672266b8925722469` accepts an explicit
-  [Dmax and builds a ramp](https://github.com/TanTsiChen/autoTQFT/blob/956ebb0e8d8de92c768cc77672266b8925722469/lattice_numerics/dmrg/DMRG_toric_code/dmrg_toric_code.jl#L32).
+  Dmax and builds a ramp in `lattice_numerics/dmrg/DMRG_toric_code/dmrg_toric_code.jl`, line 32.
   It also reports peak RSS, but does not select Dmax from current host headroom.
   Its Dmax-to-thread rule is an example-specific policy, not a general contract.
+
+The linked `liangdonghu/autoTQFT` repository requires access from its owner. The
+`xiao_update` commit is not on a published branch.
 
 Those source reviews informed the later execution and requirement-estimation
 work; they do not describe the current research interface. Both ED and native

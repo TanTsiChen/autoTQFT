@@ -731,10 +731,10 @@ displaced by an entropy or modular-matrix handoff example.
 
 For ordered energies and a candidate manifold of dimension q, distinguish
 
-\[
+```math
 \delta_q(L)=E_q(L)-E_1(L),\qquad
 \Delta_q(L)=E_{q+1}(L)-E_q(L).
-\]
+```
 
 The [numerical research contract](first-round-numerical-protocol.md) defines
 finite-problem preflight, eigensystem quality, spectral-prefix evidence, local
@@ -759,11 +759,11 @@ against symmetry breaking, accidental crossings, and other alternatives.
 For a bosonic UMTC target on a closed orientable genus-g surface without
 punctures, the topological state-space dimension is
 
-\[
+```math
 q_g=\sum_a (S_{0a})^{2-2g}
    =\mathcal D^{2g-2}\sum_a d_a^{2-2g},\qquad
 \mathcal D^2=\sum_a d_a^2.
-\]
+```
 
 It gives q_0=1 and q_1 equal to the number of simple objects. This is an
 asymptotic topological prediction, not a prescription to impose exact
@@ -800,9 +800,9 @@ For a concrete theoretical-to-measurement connection, prepare independent
 vacuum pairs (a_bar,a) and (b,b_bar), then measure the total charge c of (a,b).
 The ideal UMTC prediction is
 
-\[
+```math
 p_{ab}(c)=N_{ab}^{c}\frac{d_c}{d_a d_b}.
-\]
+```
 
 It is conditional on that preparation and readout, not a probability assigned
 to an arbitrary fusion state. A lattice or experimental study must supply the

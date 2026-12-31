@@ -22,10 +22,10 @@ fallback, or confusing source self-consistency with blind-product reproduction
 The [accepted source-semantics decision](../reports/anyonwiki-sl2-source-semantics-decision-2026-08-18.md)
 fixes the comparison convention
 
-\[
+```math
   \theta_a=\exp(2\pi i h_a),\qquad
   S_{\mathrm{AW}}(a,b)=s_{\mathrm{EGNO}}(a^*,b)/\mathcal D.
-\]
+```
 
 The versioned
 [`anyonwiki-sl2-source-semantics@v1-candidate`](../../sources/anyonwiki_sl2_source_semantics_v1_candidate.json)
@@ -97,9 +97,9 @@ prefactor and one begins directly with the matrix-opening `\left(` wrapper,
 which means the implicit multiplicative identity. The mathematical coordinate
 is therefore
 
-\[
+```math
   S_{ab}=P_{\mathrm{block}}\,C_{ab},
-\]
+```
 
 not the bare cell `C_ab`. A parser receipt that records only cell tokens, or
 silently distributes an explicit prefactor without preserving its own physical

@@ -12,7 +12,7 @@ In autoTQFT, large language model agents propose constructions and develop metho
 
 ## How feedback guides the search
 
-**Exact verification.** In [category research](FUSION_CATEGORIES.md), an agent can use symmetry, symbolic algebra or numerical fitting to find a candidate. The [verifier](category/verifier.md) checks the complete data in exact arithmetic. A violated pentagon equation identifies the fusion channels involved. The agent can trace the violation back to a [sign error](category/verifier.md#worked-example-with-one-wrong-sign) or revisit an assumption in the construction. Passing the check establishes the axioms in the requested scope. Whether the solution is new is a [separate question](category/equivalence.md).
+**Exact verification.** In [category research](FUSION_CATEGORIES.md), an agent can use symmetry, symbolic algebra or numerical fitting to find a candidate. The [verifier](category/verifier.md) checks the complete data in exact arithmetic. A violated pentagon equation identifies the fusion channels involved. The agent can trace the violation back to a [sign error](category/verifier.md#worked-example-with-one-wrong-sign) or revisit an assumption in the construction. Passing the check establishes the axioms in the requested scope. Whether the solution is new is a [separate question](FUSION_CATEGORIES.md#category-equivalence).
 
 **Numerical assessment.** In [lattice research](LATTICE_MODELS.md), a proposer can suggest a Hamiltonian expected to have two ground states. An independent [numerical agent](NUMERICAL_SIMULATIONS.md) receives the physical model and constraints without the target or its predictions. If it finds two low-lying states, it can ask whether a local measurement distinguishes them. This helps distinguish symmetry breaking from topological degeneracy. The result depends on the system size, geometry and observables studied.
 
@@ -55,6 +55,5 @@ The category verifier and [TQFT interpreter](category/interpreter.md) are determ
 <a id="reference-examples-and-discovery"></a>
 <a id="from-category-to-realization"></a>
 <a id="scientific-nonclaims"></a>
-
 
 [Workflow and feedback](agents/workflow.md) · [Mathematical foundations](SCIENTIFIC_METHODS.md)

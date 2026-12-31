@@ -85,6 +85,8 @@ The following licenses apply to original autoTQFT materials in this repository a
 
 Third-party software and data, including the [original AnyonWiki downloads](sources/README.md#anyonwiki-data-and-attribution), retain their own terms.
 
+To credit autoTQFT, cite the [paper](#paper). [CITATION.cff](CITATION.cff) contains the reference.
+
 ## Paper
 
 [*Agentic exploration of topological quantum matter*](https://arxiv.org/abs/2612.49146)<br>

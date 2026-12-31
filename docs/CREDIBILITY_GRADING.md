@@ -114,8 +114,8 @@ Propositions: based-ring and fusion consistency, F/R coherence, rigidity,
 braided/ribbon/modular structure, exact topological data, categorification
 existence or obstruction. The checker records the gauge-invariant
 pseudo-unitarity predicate
-$\sum_a|a|^2=\sum_a\operatorname{FPdim}(a)^2$, where
-$|a|^2=1/(\mathrm{bubble}(a)\mathrm{bubble}(a^*))$. A positive,
+$`\sum_a|a|^2=\sum_a\operatorname{FPdim}(a)^2`$, where
+$`|a|^2=1/(\mathrm{bubble}(a)\mathrm{bubble}(a^*))`$. A positive,
 nondegenerate braided result may use the canonical spherical structure and is
 tagged `MTC_pseudounitary`; compatible full unitarizability is a separate
 existential claim. A negative pseudo-unitarity result obstructs

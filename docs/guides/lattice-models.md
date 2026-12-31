@@ -42,7 +42,9 @@ corresponding Markdown file. The independent source-action tests, not the
 renderer, check fidelity to the selected formulas. Package-specific numerical
 adapters and their qualification remain separate work.
 
-The claim-scoped hu handoff probe executes a pinned existing Julia worker:
+The claim-scoped hu handoff probe executes a pinned existing Julia worker.
+The source repository `liangdonghu/autoTQFT` requires access from its owner. External readers can use the
+[scoped result](../reports/lattice-ed-input-conformance-2026-09-07.md) without rerunning the probe.
 
 ```sh
 "$AUTOTQFT_PYTHON" -B -m autotqft.lattice.hu_worker_conformance \

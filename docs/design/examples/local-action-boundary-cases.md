@@ -33,6 +33,9 @@ bases and ladder/number actions. Their complete spin and candidate-symmetry
 libraries are outside this conversion. Source component labels are mapped
 explicitly; their spellings do not choose an action.
 
+> [!NOTE]
+> The source repository `liangdonghu/autoTQFT` requires access from its owner.
+
 The finite spinless space is a common view of the existing square and
 honeycomb local matrices, with explicit operator/basis mappings in the JSON.
 The square case defines its boundary through unitary matrices, while the

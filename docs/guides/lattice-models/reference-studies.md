@@ -10,6 +10,11 @@ hu's original spectrum diagnostics. It does not require a production ED worker
 or modify the physical contract. See the
 [design and measured results](../../reports/full-chain-reference-study-2026-09-08.md).
 
+The source repository `liangdonghu/autoTQFT` requires access from its owner.
+Without it, read the linked results or try the
+[Testset 1 example](../../../examples/testset-1/README.md), which needs no
+additional source.
+
 Use the configured Python/Julia environment, including the existing Julia
 `JSON` dependency. Ensure the pinned hu object is available; this fetch adds
 objects without checking out or modifying hu's branch:

@@ -579,19 +579,19 @@ to spin-1/2 operators with `hbar=1`.
 
 Define exactly one star and one plaquette for every anchor:
 
-\[
+```math
 \begin{aligned}
 A_{x,y}&=X_{h(x,y)}X_{h(x-1,y)}X_{v(x,y)}X_{v(x,y-1)},\\
 B_{x,y}&=Z_{h(x,y)}Z_{v(x+1,y)}Z_{h(x,y+1)}Z_{v(x,y)}.
 \end{aligned}
-\]
+```
 
 The proposed family is
 
-\[
+```math
 H=-J_e\sum_{x,y}A_{x,y}-J_m\sum_{x,y}B_{x,y}
   -h_x\sum_{e\in E}X_e-h_z\sum_{e\in E}Z_e,
-\]
+```
 
 with uniform real energy coefficients, `Je,Jm>0`, and `hx,hz` real. All sums
 are exact-once anchored sums; no additional adjoint term is generated. The

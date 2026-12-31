@@ -2,7 +2,7 @@
 
 [Numerical agent benchmarks](README.md) · [Documentation](../../../docs/README.md)
 
-## Published methods and topological evidence
+## Previously reported methods and topological evidence
 
 The [literature asset database](literature-assets/README.md) and its
 [full catalogue of 22 entries](literature-assets/INDEX.md) retain the current testsets'

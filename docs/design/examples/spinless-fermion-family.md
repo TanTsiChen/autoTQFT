@@ -94,12 +94,12 @@ of `c_r† c_s` supplies z, and its generated adjoint supplies conjugate(z).
 Let `D` be all representative anchors and `Delta={dx,dy}` with the order
 shown above. The complete Hamiltonian is
 
-\[
+```math
 H=-t\sum_{r\in D,\delta\in\Delta}
   \left(c_r^\dagger c_{r+\delta}+c_{r+\delta}^\dagger c_r\right)
   +V\sum_{r\in D,\delta\in\Delta}n_r n_{r+\delta}
   -\mu\sum_{r\in D}n_r.
-\]
+```
 
 | Term ID | Coefficient | Exact domain | Ordered product | Counting/adjoint rule |
 |---|---|---|---|---|

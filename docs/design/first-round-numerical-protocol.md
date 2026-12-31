@@ -1164,9 +1164,9 @@ before it can replace the current full Schmidt calculation.
 
 Likewise, with P the candidate-manifold projector,
 
-\[
+```math
 P O_i O_j P = P O_i P O_j P + P O_i(1-P)O_j P.
-\]
+```
 
 The second term need not vanish. Ground-state wave functions and physical
 operator action include it without computing an excited-state eigenbasis;
@@ -2540,6 +2540,9 @@ registry is a historical capability review. The later D consumer is now
 connected here, with its own qualification and explicit coverage limitations;
 the pinned registry itself supplies no qualification for that implementation.
 
+> [!NOTE]
+> The source repository `liangdonghu/autoTQFT` requires access from its owner.
+
 The dense reference's complete-basis requirement is its own qualification
 scope. Scientific gap studies need a qualified low-energy solver, appropriate
 matrix-free/sparse representations, verified symmetries when used, and covered
@@ -2599,10 +2602,10 @@ scientific or per-size execution gate.
 For an explicit complex128 CSR/CSC matrix with working dimension D, index
 width b_i bytes and nnz stored entries,
 
-\[
+```math
 M_H \simeq (16+b_i)\,\mathrm{nnz}+b_i(D+1),\qquad
 M_{\rm solve}\simeq 2M_H+16D N_{\rm live}+M_{\rm basis}+M_{\rm other}.
-\]
+```
 
 Two sparse matrices are a conservative allowance for a retained matrix and a
 copy; they are not a guaranteed bound on construction or solver temporaries.
@@ -2725,17 +2728,17 @@ dimension. Partial frames instead use every retained prefix with the separate
 index/count/error qualifications described above. The splitting and exterior
 gap are
 
-\[
+```math
 \delta_q=E_q-E_1,\qquad \Delta_q=E_{q+1}-E_q.
-\]
+```
 
 The terminal q has no exterior level. With the consumer's ordered-energy
-error estimate r, allocation requires \(\Delta_q-2r>0\). A resolved q=1 is
+error estimate r, allocation requires $`\Delta_q-2r>0`$. A resolved q=1 is
 retained as a single-state reference. For q>1, also require
 
-\[
+```math
 \frac{\delta_q+2r}{\Delta_q-2r}\leq\eta,\qquad \eta=0.1.
-\]
+```
 
 The initial ratio reuses the earlier
 [`reference_study` policy](../../prototype/autotqft/realization/reference_study.py).
@@ -2763,13 +2766,13 @@ tests require a separately qualified analysis method.
 
 The public `measure(kind="local_regions")` additionally accepts explicit
 bounded `regions`. All transition density matrices
-\(\rho_{mn}=\mathrm{Tr}_{\bar A}|n\rangle\langle m|\) enter the map
-\(D(O)=V^\dagger O V-\mathrm{tr}(V^\dagger O V)I/q\); comparing only
+$`\rho_{mn}=\mathrm{Tr}_{\bar A}|n\rangle\langle m|`$ enter the map
+$`D(O)=V^\dagger O V-\mathrm{tr}(V^\dagger O V)I/q`$; comparing only
 individual-state diagonal density matrices would miss coherent transitions.
 Restrict the local algebra to parity-even Hermitian matrices. The leading
-singular value \(s\) of this Hilbert-Schmidt map gives the floating upper
-estimate \(\|D(O)\|_{op}\leq\sqrt{d_A}s\) for \(\|O\|_{op}\leq1\), since
-\(\|O\|_F\leq\sqrt{d_A}\|O\|_{op}\) and \(\|D(O)\|_{op}\leq\|D(O)\|_F\).
+singular value $s$ of this Hilbert-Schmidt map gives the floating upper
+estimate $`\|D(O)\|_{op}\leq\sqrt{d_A}s`$ for $`\|O\|_{op}\leq1`$, since
+$`\|O\|_F\leq\sqrt{d_A}\|O\|_{op}`$ and $`\|D(O)\|_{op}\leq\|D(O)\|_F`$.
 A normalized Hermitian witness supplies a measured lower value. The induced
 norm is invariant under a unitary change of the supplied frame. Full and
 compressed states share the graded region convention. These finite-frame
@@ -2783,11 +2786,11 @@ For ordinary bosons/qudits this is the whole onsite Hermitian algebra; for
 fermions it deliberately excludes parity-odd onsite operators.
 
 For each allocated subspace with orthonormal columns V and projector P, retain
-the entire \(V^\dagger O_i V\), including off-diagonal entries, and
+the entire $`V^\dagger O_i V`$, including off-diagonal entries, and
 
-\[
+```math
 \left\|V^\dagger O_iV-\frac{\operatorname{Tr}(V^\dagger O_iV)}q I_q\right\|_2.
-\]
+```
 
 The scalar deviation is invariant under a change of basis within this fixed
 subspace. Comparing only diagonal expectations would miss the local
@@ -2796,7 +2799,7 @@ For q=1 this test is vacuous and is labelled accordingly. Vanishing onsite
 deviations do not establish indistinguishability for all bounded regions.
 
 For each selected pair of distinct factors and every pair of the declared onsite basis
-operators, retain the connected correlation in \(P/q\). No translation or
+operators, retain the connected correlation in $P/q$. No translation or
 short-range assumption is used. This state is an explicitly chosen subspace
 mixture, not a claim about a prepared pure state or a thermal ensemble.
 An explicit `kind: products` request instead supplies ordered words of

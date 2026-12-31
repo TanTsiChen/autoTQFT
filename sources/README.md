@@ -6,8 +6,6 @@ snapshots from a separate data workspace. Source-blind category searches
 do not receive these inputs. A source pin identifies the data and confers
 no product-database authority.
 
-
-
 The [realization design](../docs/design/realization-protocol.md#verified-external-inputs-for-development)
 also permits an explicitly external development target collection. Complete
 supplied category data or outputs of applicable known constructions must meet

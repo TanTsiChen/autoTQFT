@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "If you use autoTQFT, please cite the paper below."
+title: autoTQFT
+type: software
+authors:
+  - name: "The autoTQFT authors"
+repository-code: "https://github.com/TanTsiChen/autoTQFT"
+license: Apache-2.0
+preferred-citation:
+  type: article
+  title: "Agentic exploration of topological quantum matter"
+  authors:
+    - family-names: Tang
+      given-names: Qicheng
+    - family-names: Hu
+      given-names: Liangdong
+    - family-names: Guo
+      given-names: Naixu
+    - family-names: Zhu
+      given-names: Wei
+    - family-names: Cai
+      given-names: Jiaqi
+  year: 2026
+  journal: "arXiv preprint"
+  url: "https://arxiv.org/abs/2612.49146"
+  identifiers:
+    - type: other
+      value: "arXiv:2612.49146"

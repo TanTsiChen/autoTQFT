@@ -52,18 +52,18 @@ uses U for that generator. This is method context, not a measured T result.
 
 For the original 4x3 torus, the first retained branch gives
 
-\[
+```math
 S_{24}=\begin{pmatrix}
 0.717095406-0.008021952i & 0.693933370+0.007965913i\\
 0.701942372+0.008057851i & -0.715089046-0.008001565i
 \end{pmatrix}.
-\]
+```
 
 Compare with the theoretical semion benchmark
-\[
+```math
 S_{\mathrm{semion}}=\frac1{\sqrt2}
 \begin{pmatrix}1&1\\1&-1\end{pmatrix}.
-\]
+```
 For this unchanged branch, the relative Frobenius distance from that benchmark
 is 1.7613%, and the raw unitarity defect is 0.0199913.
 The complex deviations and raw nonunitarity are retained. This package does
@@ -75,12 +75,12 @@ overlap matrices, without wavefunctions or target fitting.
 
 On the compact 24-site torus, the corresponding first branch is
 
-\[
+```math
 S_{24,\mathrm{compact}}\simeq\begin{pmatrix}
 0.692572+0.045348i&0.707845-0.045240i\\
 0.710733-0.044016i&-0.707652+0.088625i
 \end{pmatrix}.
-\]
+```
 
 Its raw unitarity defect is about 0.05437, worse than the original 4x3 value
 of about 0.02. The compact same-cut minimum-ray overlap is about 0.022021.
@@ -120,9 +120,9 @@ reverses which is the global entropy minimum. The C3-rotated cut is a symmetry
 control, not an independent width test. The raw strip16/diagonal16 overlap
 magnitudes are approximately
 
-\[
+```math
 \begin{pmatrix}0.751719&0.716185\\0.657559&0.700091\end{pmatrix}.
-\]
+```
 
 These are informative finite cross-cut observations, not a completed modular
 S matrix. The diagonal minimum rays have visible nonorthogonality; local

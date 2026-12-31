@@ -18,9 +18,9 @@ structure needed to make predictions for a lattice study.
 
 A based ring records fusion multiplicities
 
-\[
+```math
 X_a X_b = \sum_c N_{ab}^{c} X_c.
-\]
+```
 
 It is necessary categorical data, but it is not a fusion category. A fusion
 category additionally needs associators `F` satisfying all pentagon and unit

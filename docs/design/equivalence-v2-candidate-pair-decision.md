@@ -489,7 +489,7 @@ release, a full-suite pass, a performance budget, or an operational limit:
   2.83 s/0.072 s, and the negative observations were 1.15 s/0.145 s. The
   timings demonstrate the removed duplicate endpoint work for these fixtures;
   they make no asymptotic or machine-independent performance claim.
-- `prototype/solver_verifier_matrix_equivalence_executor_test.py`: passed,
+- `prototype/solver_verifier_matrix_equivalence_executor_test.py`, since retired: passed,
   including exact frozen-parent/receipt closure, the C0-to-C7 trace, terminal
   witness replay, the genuine A4 nontrivial-cocycle `DISTINCT` route with both
   required unit-ideal certificates, and absence of C8/global-quotient,

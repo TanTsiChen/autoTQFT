@@ -39,7 +39,12 @@ A solution for *N* and *F* alone establishes a fusion category. A solution for *
 
 <a id="quantum-computation-by-braiding"></a>
 
-- [Category equivalence](category/equivalence.md) — Compare solutions under relabelling and basis changes.
 - [Topological quantum computation](category/quantum-computation.md) — Study how braiding acts on encoded states.
+
+### Category equivalence
+
+Two verified solutions can describe the same category, because relabelling the simple objects or changing the fusion bases changes the matrices. Equal fusion rules do not settle the question either. The semion and anti-semion share their fusion rules and have different braidings. A successful comparison gives an explicit identification. A failed attempt with one relabelling or one family of basis changes leaves the question open.
+
+[Compare two presentations](guides/equivalence.md) · [Equivalence API](reference/equivalence.md)
 
 [Category research highlights](RESEARCH_HIGHLIGHTS.md#category-research) · [Python API](REFERENCE.md#python-api)

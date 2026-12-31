@@ -32,6 +32,6 @@ In the [rank-six construction](../agents/workflow.md#from-fusion-rules-to-a-cate
 
 The [category verifier](verifier.md) requires the complete candidate data. A violated equation can guide a change of variables, a revised ansatz or a different construction method. Excluding a particular ansatz leaves other solutions possible. A claim that no categorification exists requires an obstruction covering all choices.
 
-A verified fusion category supports additional questions. A search for a braiding adds *R* and the hexagon equations. Comparing two solutions requires an [equivalence check](equivalence.md).
+A verified fusion category supports additional questions. A search for a braiding adds *R* and the hexagon equations. Comparing two solutions requires an [equivalence check](../FUSION_CATEGORIES.md#category-equivalence).
 
 [Construction commands](../guides/categories.md#mathematical-construction-research) · [Agent programs](../guides/category-search.md) · [Category API](../reference/categories.md)

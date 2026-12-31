@@ -139,15 +139,15 @@ envelope and vocabularies are maintained in [CORE_MODEL.md](CORE_MODEL.md).
 
 Negative results are especially dangerous when their quantifiers are omitted. For example, if a supplied associator fails a pentagon equation, the checker has established
 
-\[
+```math
 \neg P(N,F_{\mathrm{given}}),
-\]
+```
 
 not
 
-\[
+```math
 \neg\exists F\;P(N,F).
-\]
+```
 
 Likewise:
 
@@ -505,8 +505,8 @@ and an unrelated completed run cannot be paired by ingestion.
 
 Examples include object Frobenius--Perron dimensions, separate left and right
 pivotal dimensions, spherical object and global dimensions, unitary object
-quantum dimensions and \(\mathcal D\), unnormalized categorical \(S\), normalized modular
-\(\mathcal S\), topological twists, framed/projective \(T\), a multiplicative
+quantum dimensions and $`\mathcal D`$, unnormalized categorical $S$, normalized modular
+$`\mathcal S`$, topological twists, framed/projective $T$, a multiplicative
 central-charge phase or declared real lift, Frobenius--Schur indicators,
 mapping-class-group representations, link or manifold invariants, condensable
 algebras, and boundary data. Each name denotes a registered datum type rather
@@ -819,17 +819,17 @@ modulo a declared period, and a chosen real lift.
 
 Potential observables include ground-state-sector structure, bulk gaps, local
 indistinguishability, estimators of unitary object quantum dimensions and
-\(\mathcal D\), topological entanglement entropy, modular transformations
-compared with registered normalized \(\mathcal S\) and framed/projective
-\(T\) targets, topological twists, braiding or fusion observables, a
+$`\mathcal D`$, topological entanglement entropy, modular transformations
+compared with registered normalized $`\mathcal S`$ and framed/projective
+$T$ targets, topological twists, braiding or fusion observables, a
 central-charge phase or declared chiral-central-charge lift, quantized
 responses, and spin-structure or fermion-parity sectors. No fixed subset is
 universally sufficient.
 
 A matching set MUST be justified relative to the competing hypotheses.
-Ground-state degeneracy and unitary total quantum dimension \(\mathcal D\), for
+Ground-state degeneracy and unitary total quantum dimension $`\mathcal D`$, for
 example, may fail to distinguish different TQFTs. Matching a declared
-normalized \(\mathcal S\) and framed/projective \(T\) pair also need not
+normalized $`\mathcal S`$ and framed/projective $T$ pair also need not
 distinguish every inequivalent category. Lack of a measured contradiction is
 not unique identification.
 
@@ -1095,9 +1095,9 @@ globally `invalid` nor a member of the declared unitary profile.
 ### 15.3 A lattice candidate matches partial topological data
 
 Suppose finite-size data are compatible with the target's ground-state count
-and registered unitary total quantum dimension \(\mathcal D\), but the same
+and registered unitary total quantum dimension $`\mathcal D`$, but the same
 data are compatible with another TQFT and the requested normalized modular
-\(\mathcal S\) and framed/projective \(T\) data have not been extracted. A
+$`\mathcal S`$ and framed/projective $T$ data have not been extracted. A
 valid assessment is:
 
 ```text

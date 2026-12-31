@@ -265,7 +265,7 @@ review before admission:
 - `Vec` for the trivial boundary case;
 - pointed categories based on `Z2` and `Z3`, including non-self-dual objects;
 - a reviewed noncommutative based ring such as the fusion rules of
-  $\mathrm{Vec}_{S_3}$, demonstrating that `BasedRingProfile@v1` does not
+  $`\mathrm{Vec}_{S_3}`$, demonstrating that `BasedRingProfile@v1` does not
   assume braiding or commutativity;
 - toric-code and double-semion presentations with their construction inputs
   explicitly distinguished from their bulk TQFT outputs;
@@ -286,7 +286,7 @@ review before admission:
   reject or mark unsupported rather than accept permissively.
 - exact forms whose simple-object decomposition changes under scalar extension,
   plus positive-characteristic and nonsplit inputs that the v1
-  $\mathbb C$-linear profile must refuse rather than reinterpret;
+  $`\mathbb C`$-linear profile must refuse rather than reinterpret;
 - a partial presentation plus a valid witness that assembles into a new
   immutable presentation, and witnesses with wrong slots, fields, bases, or
   embeddings that assembly must reject before exact checking.
@@ -328,8 +328,8 @@ evaluated against.
 The suite MUST test the boundary between categorical data, typed TQFTs, and
 lattice targets:
 
-- a fusion category $\mathcal C$ whose registered state-sum/string-net backend
-  produces bulk $Z(\mathcal C)$, never an identity relation to $\mathcal C$;
+- a fusion category $`\mathcal C`$ whose registered state-sum/string-net backend
+  produces bulk $`Z(\mathcal C)`$, never an identity relation to $`\mathcal C`$;
 - a modular categorical profile whose TQFT construction remains incomplete
   until dimension, tangential structure, and anomaly conventions are supplied;
 - a constructed `TQFTPresentation` that passes and several near misses that fail

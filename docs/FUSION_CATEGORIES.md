@@ -43,8 +43,10 @@ A solution for *N* and *F* alone establishes a fusion category. A solution for *
 
 ### Category equivalence
 
-Two verified solutions can describe the same category, because relabelling the simple objects or changing the fusion bases changes the matrices. Equal fusion rules do not settle the question either. The semion and anti-semion share their fusion rules and have different braidings. A successful comparison gives an explicit identification. A failed attempt with one relabelling or one family of basis changes leaves the question open.
+Relabelling the simple objects or changing fusion bases can give different matrices for the same category. A fusion equivalence must preserve the fusion rules and relate the *F*-matrices under these changes. A braided equivalence must also relate the *R*-matrices under the same changes.
 
-[Compare two presentations](guides/equivalence.md) · [Equivalence API](reference/equivalence.md)
+The [semion and anti-semion](reference/equivalence.md#scalar-presentations) are equivalent as fusion categories. Their exchange phases *i* and −*i* make them inequivalent as braided categories.
+
+[Compare scalar presentations](guides/equivalence.md#compare-scalar-presentations) · [Compare matrix presentations](guides/equivalence.md#compare-matrix-presentations) · [Equivalence API](reference/equivalence.md)
 
 [Category research highlights](RESEARCH_HIGHLIGHTS.md#category-research) · [Python API](REFERENCE.md#python-api)

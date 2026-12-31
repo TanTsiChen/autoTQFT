@@ -56,6 +56,6 @@ The entry `[1, 4]` is *h* = 1/4 modulo 1, so the semion has topological spin θ 
   <a href="../../docs/assets/semion-data.png"><img src="../../docs/assets/semion-data.png" width="383" alt="S equals the two by two Hadamard matrix. The diagonal entries of T are 1 and i."></a>
 </p>
 
-There are two ground states on the torus. Reversing the braiding conjugates the semion twist while leaving the fusion rules and *S* unchanged.
+There are two ground states on the torus. Reversing the braiding conjugates the semion twist while leaving the fusion rules and *S* unchanged. [Compare the semion and anti-semion](../../docs/reference/equivalence.md#scalar-presentations) as fusion categories and as braided categories.
 
 [Category verifier](../../docs/category/verifier.md) · [TQFT interpreter](../../docs/category/interpreter.md) · [TQFT Python API](../../docs/reference/interpretation.md)

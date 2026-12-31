@@ -2,11 +2,12 @@
 
 [Documentation](../README.md) / [Operation index](../INSTALL_AND_OPERATE.md#operation-index)
 
-Compare two presentations or partition a finite selection. Check the assumptions on fusion bases and allowed changes of coordinates for each operation.
+For two verified `spec@v3` presentations, check the `indexing` field in both inputs. Choose whether to compare the underlying fusion categories or include the braiding.
 
 | Category equivalence | Topics |
 | --- | --- |
-| **[Compare two presentations](#compare-matrix-presentations)** | Matrix and scalar fusion data |
+| **[Compare scalar presentations](#compare-scalar-presentations)** | `scalar@v1` · [Semion and anti-semion example](../reference/equivalence.md#scalar-presentations) |
+| **[Compare matrix presentations](#compare-matrix-presentations)** | `multiplicity@v2` · [Matrix API](../reference/equivalence.md#matrix-presentations) |
 | <a id="partition-a-finite-selection"></a>**[Compare a collection](equivalence/partition.md)** | Partition a finite selection of categories |
 | <a id="original-identity-records-and-cyclic-proofs"></a><a id="compare-fusion-presentations-without-a-braiding"></a>**[Read equivalence records](equivalence/records.md)** | Cyclic proofs and comparisons without braiding |
 
@@ -112,18 +113,22 @@ validation-request allowance. Keep the original worker ledger with the run.
 
 ## Compare scalar presentations
 
-For complete scalar comparisons, use
-`autotqft.identity.complete_scalar.compute_complete_scalar_identity_batch` on
-the exact bytes already proved at the requested profile. Its default returns
-complete braided kernels; compare their entire `semantic_subject` values.
-With `fusion_only=True`, it requires complete N/F and explicit empty R,
-returning the F identities directly. To forget braiding from proved N/F/R,
-form an explicit transient empty-R projection and retain the original proof
-and subject; do not rewrite the original category. Every occurrence is
-preserved. Missing data, malformed identity or failed execution gives no
-comparison verdict. This is the same identity owner used by search, not a
-second pair or evidence protocol. The retired scalar pair protocol is readable
-at qualified `dc8e779f`.
+Pass a list of verified input bytes to
+[`compute_complete_scalar_identity_batch`](../reference/equivalence.md#scalar-presentations),
+the function used in category search. It returns one result per input in the same order.
+For two complete N/F/R inputs, one call gives both comparisons. Compare the
+full `fusion_semantic_parent` values for fusion equivalence and the full
+`semantic_subject` values for braided equivalence.
+
+For N/F inputs with an explicit empty R table, pass `fusion_only=True` and
+compare the two returned identities directly. To compare an N/F input with
+the fusion category underlying an N/F/R input, set R to `{}` in a temporary
+copy of the latter. Keep the original input and proof unchanged.
+Missing data, a malformed identity or a failed calculation gives no verdict.
+
+## Reproducing earlier comparisons
+
+For records from the retired scalar pair protocol, use commit `dc8e779f`.
 
 Keep the producing Git source and exact environment recoverable with a run;
 known-long comparisons use an immutable qualified checkout, not a per-pair

@@ -19,6 +19,21 @@ neither closes an open obligation nor reopens a completed scoped result.
 | Numerical lattice evidence is promoted to exact proof | overstated realization | separate Hamiltonian conformance, empirical evidence, uncertainty, and exact claims |
 | A symmetry-family manifest is confused with category-window exhaustiveness | hidden search bias or false global coverage | orthogonal category/symmetry quantified scopes |
 
+## Physical interpretation and numerical evidence
+
+| Risk | Consequence | Control |
+| --- | --- | --- |
+| A state-sum or selected extension is substituted for the given braiding | Predictions refer to a different theory | Retain the [subject of each calculation](design/categorical-refinement-profiles.md) and the chosen extension, if any |
+| A rejected trial metric is treated as proof of nonunitarity | Valid inputs may be discarded | Record the supplied metric check and the independent existence decision |
+| An expected answer enters a blind workspace | Undeclared guidance affects the result | Inspect the actual physical inputs, file grants and task text against the [role boundary](design/realization-protocol.md#agent-roles-and-information-boundaries) |
+| A spectrum lacks the relevant states or symmetry sectors | A gap or degeneracy is compared outside its scope | Check the ordered levels, sector coverage, residuals and first excitation in the requested scope |
+| A failed projection or partial complex matrix is treated as a measurement | A correct candidate may be excluded | Inspect the full observable, subspace checks, conventions and limitations of the extraction |
+| A prediction or repeated analysis is counted as a second observation | Apparent support exceeds the available evidence | Trace each conclusion to its underlying measurement and physical instance |
+
+Use the [numerical protocol](design/first-round-numerical-protocol.md)
+for scientific criteria. The [comparison roadmap](ROADMAP.md#topological-predictions-and-comparison)
+distinguishes these requirements from what current tools check.
+
 ## Verifier and algebra
 
 | Risk | Consequence | Control |

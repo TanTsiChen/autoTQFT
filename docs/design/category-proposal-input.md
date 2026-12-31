@@ -1,19 +1,38 @@
 # Category input for realization proposals
 
-This increment makes complete retained category data available to a human or
-lattice proposer without depending on the two selected records in the
-[pointed target walkthrough](examples/pointed-target-study.md). It implements
-the first handoff in the [realization design](realization-protocol.md), using
-the existing theory evidence owner. The output layout is a development view,
-not a newly registered scientific contract or an admission record.
+A lattice proposer can use a verified presentation without access to the
+original search session. The category export binds the data to their proof.
+A physical interpretation can then supply predictions for a specified
+question. Keep these inputs separate when preparing a task.
 
-This remains the current consumer contract during the
-[theory reconstruction study](theory-development-execution-plan.md#framework-mainline-reconstruction-study).
-The target keeps category data independent of their active producing run and
-preserves direct mathematical use by full-chain. No planned package layout
-changes this exporter, grants numerical observations exact-category authority,
-or turns an untrusted research report into category input. Actual interface
-changes need their affected consumer review and cutover.
+<details>
+<summary><strong>Contents</strong></summary>
+
+- [Supported input and public boundary](#supported-input-and-public-boundary)
+- [Construction information through existing owners](#construction-information-through-existing-owners)
+- [Additional construction inputs and scoped relations](#additional-construction-inputs-and-scoped-relations)
+  - [Explicit original property evidence](#explicit-original-property-evidence)
+- [Category evidence is not yet a physical target](#category-evidence-is-not-yet-a-physical-target)
+  - [First-release interpretation boundary](#first-release-interpretation-boundary)
+  - [Implemented scalar interpretation profiles](#implemented-scalar-interpretation-profiles)
+  - [Supplied matrix unitary/ribbon interpretation](#supplied-matrix-unitaryribbon-interpretation)
+- [Category-program output to a proposal task](#category-program-output-to-a-proposal-task)
+- [Proposal and assembly consumer](#proposal-and-assembly-consumer)
+
+</details>
+
+- Use the [pointed example](examples/pointed-target-study.md) to trace a
+  concrete choice of target through an early study.
+- Use [category-level qualification](categorical-refinement-profiles.md#category-level-topological-qualification)
+  to interpret an original proof, or the [profile interface](#first-release-interpretation-boundary)
+  when its assumptions apply.
+- For independently specified theories, keep the source, conventions and
+  assumptions with the target. The [comparison role](realization-protocol.md#agent-roles-and-information-boundaries)
+  can reason from these inputs without a prior category search.
+
+This document describes the category export and its consumers. The
+[operating guide](../guides/lattice-models.md#category-input-for-realization-proposals)
+gives the commands.
 
 ## Supported input and public boundary
 
@@ -566,16 +585,15 @@ graded morphism spaces (superfusion categories) are different inputs; the
 ordinary NF/NFR verifier does not acquire super-pentagon verification by naming
 a fermion.
 
-The separate category-level qualification now extends orbit derivation beyond
-that pointed profile; see its [observable boundary](categorical-refinement-profiles.md#category-level-topological-qualification)
-and [#646](https://github.com/TanTsiChen/autoTQFT/issues/646). Its original-object
-S/twists and orbit S/T² are distinct, and conditional fermionic disk TEE uses
-one sector per local-fermion orbit. This does not change the archived pointed
-profile or infer spin-sector maps, GSD or absolute central charge. Receiving
-these additions and comparing them to measurements belongs to the separate
-[#648](https://github.com/TanTsiChen/autoTQFT/issues/648) consumer work. Selected
-spin-theory capabilities are tracked in [#647](https://github.com/TanTsiChen/autoTQFT/issues/647).
-No entanglement-spectrum implementation is included.
+The [general qualification operation](categorical-refinement-profiles.md#category-level-topological-qualification)
+can derive fermion orbits for nonpointed inputs as well. Its original-object
+S and twists differ from orbit S and squared twists. Conditional disk
+entropy uses one sector per local-fermion orbit. A
+[selected spin refinement](categorical-refinement-profiles.md#selected-fermionic-torus-refinement)
+can additionally compute parity dimensions and maps between spin sectors
+for the chosen extension. These are separate inputs and conclusions.
+See [consumer coverage](../../STATUS.md#topological-qualification) for
+the current limits on downstream use.
 
 Full-chain owns target exposure, actual consumer preparation, comparison with
 observations and feedback; numerics owns measurements and their uncertainty,
@@ -914,7 +932,7 @@ source run; handoff and input preparation launch no verifier process, LLM or
 eigensolver. The same `lattice_task` API also accepts an explicit
 `interpretation_profile` for direct retained-root use; a supplied interpretation
 file and automatic profile cannot be selected together. See the
-[operating commands](../INSTALL_AND_OPERATE.md#category-program-handoff).
+[operating commands](../guides/category-search.md#category-program-handoff).
 
 The existing automatic profiles require scalar N/F/R (including the lossless
 all-indices-one matrix view). The separate matrix producer above additionally
@@ -990,4 +1008,4 @@ in that reference study; general model proposal, normalization, numerical
 adaptation and effective-model analysis remain incremental work.
 
 Commands and focused validation are in
-[Install and operate](../INSTALL_AND_OPERATE.md#category-input-for-realization-proposals).
+[Install and operate](../guides/lattice-models.md#category-input-for-realization-proposals).

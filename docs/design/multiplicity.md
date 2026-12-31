@@ -20,6 +20,29 @@ In this document `m_max` always means the maximum fusion coefficient
 `max_{a,b,c} N^{ab}_c`; it is never an equation truncation or an operational
 budget.
 
+**On this page**
+
+- [1. What lifts, mathematically](#1-what-lifts-mathematically)
+- [2. The five stations](#2-the-five-stations)
+- [3. What does NOT change](#3-what-does-not-change)
+- [4. Dependency order](#4-dependency-order)
+
+<details>
+<summary>All sections</summary>
+
+- [1. What lifts, mathematically](#1-what-lifts-mathematically)
+- [2. The five stations](#2-the-five-stations)
+  - [D3.1 Contracts (exact matrix input; unrestricted equivalence open)](#d31-contracts-exact-matrix-input-unrestricted-equivalence-open)
+  - [D3.2 Checker first (verify before solve)](#d32-checker-first-verify-before-solve)
+  - [D3.3 Solver (matrix-valued pentagon)](#d33-solver-matrix-valued-pentagon)
+  - [D3.4 Global coverage under a continuous gauge group](#d34-global-coverage-under-a-continuous-gauge-group)
+  - [D3.5 Window re-close (milestone B)](#d35-window-re-close-milestone-b)
+  - [D3.6 The missing first quantifier](#d36-the-missing-first-quantifier)
+- [3. What does NOT change](#3-what-does-not-change)
+- [4. Dependency order](#4-dependency-order)
+
+</details>
+
 The current candidate-directed matrix research release does not select that
 exhaustive window. Its complete-input checker, structured construction and
 candidate-local completion may advance without a general quotient or matrix
@@ -215,7 +238,7 @@ one supplied metric never proves non-unitarizability. Independent Kac–Peterson
 recomputations numerically recognize the N-level data of the two historical
 external-union multiplicity controls: (G2)_3 has rank 6 and `m_max = 2`; the neutral factor
 of (A2)_4 has rank 5, `m_max = 2`, and its sole coefficient greater than one is
-\(N^{(1,1),(1,1)}_{(1,1)}=2\). The exact matrix hexagon checker and one
+$`N^{(1,1),(1,1)}_{(1,1)}=2`$. The exact matrix hexagon checker and one
 independently constructed matrix F/R control now exist; general matrix F/R
 solving remains open.
 

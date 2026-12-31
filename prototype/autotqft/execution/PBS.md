@@ -18,6 +18,9 @@ code nor a log line substitutes for that result. Explicit runtime settings such
 as Julia threads or worker counts belong to the command and must fit its CPU
 request; BLAS environment settings alone do not configure every runtime.
 
+<details>
+<summary><strong>Check whether a command can run on the selected site</strong></summary>
+
 ## Project-wide submission boundary
 
 `autotqft.execution.pbs` is the shared owner of PBS command submission, native
@@ -52,7 +55,7 @@ It does not expire an accepted queued job, cancel a running command, or change
 native `walltime_seconds`. Original-job inspection, reuse and explicit stopping
 retain their existing contracts. A native control failure remains a control
 failure, even when a time restriction was selected. Caller renewal and cumulative
-investment remain with [research allocation](../../../docs/INSTALL_AND_OPERATE.md#research-time-allocation).
+investment remain with [research allocation](../../../docs/guides/research-control/allocation.md#research-time-allocation).
 
 The boundaries apply to direct and hosted callers alike:
 
@@ -84,7 +87,7 @@ to encode isolation, or maintain per-agent host locks and reservation ledgers.
 PBS owns waiting and release; access recovery inspects the original accepted
 job rather than submitting a replacement after a lost reply.
 
-The [execution policy](../../../docs/INSTALL_AND_OPERATE.md#theory-environment-setup)
+The [execution policy](../../../docs/guides/environments.md#theory-environment-setup)
 requires command-specific resource planning. Uncertain peak memory is not a
 reason to reserve a host's entire memory. A caller may declare a justified
 isolation requirement explicitly; no role or algorithm classifier belongs in
@@ -153,11 +156,16 @@ state arrays, or widen the invocation's authorized pool. Existing jobs retain
 their original workspace, input selection and eligible hosts.
 
 The caller explicitly selects the executor under the
-[test execution boundary](../../../docs/INSTALL_AND_OPERATE.md#choosing-test-execution).
+[test execution boundary](../../../docs/guides/testing.md#choosing-test-execution).
 Known-light local checks do not require PBS merely because they contain numerical
 operations. Loading a private profile alone does not route work; no local
 resource shortage, failure or resource estimate triggers automatic fallback
 between executors.
+
+</details>
+
+<details>
+<summary><strong>Configure a site and reserve resources</strong></summary>
 
 ## Private site configuration
 
@@ -264,6 +272,11 @@ Updating the common authority is not permission to rewrite running launches.
 Before adding a new profile field to active selections, qualify their controllers;
 older frozen controllers may not accept the new field. Separate selections in
 the same authority can stage the cutover without cloning the authority.
+
+</details>
+
+<details>
+<summary><strong>Choose hosts and check access</strong></summary>
 
 ## Physical host separation
 
@@ -551,6 +564,11 @@ memory and processes and retain small observations for later inspection. An acce
 refusal alone does not establish that the node is down or the job failed. Retain
 needed scientific outputs before the allocation ends.
 
+</details>
+
+<details>
+<summary><strong>Submit and inspect jobs</strong></summary>
+
 ## Ordinary use
 
 The caller establishes exact input/runtime access and declares the eligible
@@ -632,9 +650,14 @@ Supply a qualified interpreter/runtime and already-staged inputs on storage
 visible to eligible compute nodes. Its math-library backend must match those
 compute hosts, independently of the submitting machine's CPU or Python
 environment; its preparer follows
-[numerical environment setup](../../../docs/INSTALL_AND_OPERATE.md#numerical-environment-setup).
+[numerical environment setup](../../../docs/guides/environments/numerics.md#numerical-environment-setup).
 Ordinary transfer tools remain sufficient;
 there is no project-owned scientific archive or transfer protocol here.
+
+</details>
+
+<details>
+<summary><strong>Set up storage for numerical work</strong></summary>
 
 ## Shared storage and numerical workspaces
 
@@ -822,9 +845,14 @@ lost response does not establish that the submitted calculation failed; inspect
 its existing record before deciding on another action. Submissions are not
 automatically retried. PBS rerunning is disabled for these ordinary commands.
 
+</details>
+
+<details>
+<summary><strong>Run a calculation through the scientific interface</strong></summary>
+
 ## Scientific callers and host access
 
-For external theory research, the [startup handoff](../../../docs/INSTALL_AND_OPERATE.md#remote-execution-handoff-for-theory-research)
+For external theory research, the [startup handoff](../../../docs/guides/execution.md#remote-execution-handoff-for-theory-research)
 connects this interface to the selected private deployment and scientific-result
 reader. It adds no execution adapter or authority to a configured profile.
 
@@ -833,8 +861,8 @@ controller needs its private profile and ordinary SSH access; the submitted
 process needs its own qualified runtime, source and inputs. Qualification covers
 the actual child processes, not just imports in the controller. Scientific
 owners retain separate environment instructions, tasks and receiving evidence:
-see [theory environment setup](../../../docs/INSTALL_AND_OPERATE.md#theory-environment-setup)
-and [numerical environment setup](../../../docs/INSTALL_AND_OPERATE.md#numerical-environment-setup).
+see [theory environment setup](../../../docs/guides/environments.md#theory-environment-setup)
+and [numerical environment setup](../../../docs/guides/environments/numerics.md#numerical-environment-setup).
 Neither scientific environment is defined by the other's installation. They
 may reuse suitable common dependencies without inheriting each other's solver,
 verifier or research configuration. C receives an ordinary command and does not
@@ -1054,6 +1082,11 @@ not a prerequisite for every numerical deployment; qualify the selected site's
 actual reservation and isolation behavior. Local use requires no PBS profile,
 SSH access or bubblewrap installation on macOS.
 
+</details>
+
+<details>
+<summary><strong>Check walltime, completion and qualification</strong></summary>
+
 ## Walltime, completion and release
 
 PBS walltime is an enforceable external execution limit, distinct from a research
@@ -1181,3 +1214,5 @@ output after a stalled query, receive an independent occupancy observation after
 the same failure, and complete three successful queries whose combined duration
 exceeds 30 seconds. All 112 file/PBS/remote-owner controls pass. These controlled
 observations add no live-site or numerical scientific qualification.
+
+</details>

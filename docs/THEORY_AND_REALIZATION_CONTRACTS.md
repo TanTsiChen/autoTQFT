@@ -4,6 +4,36 @@
 **Status:** draft scientific-contract candidate; not released
 **Purpose:** explore typed boundaries from fusion rules through lattice targets
 
+<details>
+<summary><strong>Contents</strong></summary>
+
+- [1. Why this boundary is mandatory](#1-why-this-boundary-is-mandatory)
+- [2. Strong scientific types](#2-strong-scientific-types)
+  - [2.1 Theory presentation envelope](#21-theory-presentation-envelope)
+  - [2.2 TQFT presentation](#22-tqft-presentation)
+  - [2.3 Construction claims](#23-construction-claims)
+  - [2.4 Initial typed-TQFT construction-readiness profile](#24-initial-typed-tqft-construction-readiness-profile)
+- [3. Initial categorical input contract](#3-initial-categorical-input-contract)
+  - [3.1 Based-ring input and BasedRingProfile@v1](#31-based-ring-input-and-basedringprofilev1)
+  - [3.2 Fusion-presentation schema-level requirements](#32-fusion-presentation-schema-level-requirements)
+  - [3.3 Atomic predicates for FusionCategoryProfile@v1](#33-atomic-predicates-for-fusioncategoryprofilev1)
+  - [3.4 Witness assembly](#34-witness-assembly)
+- [4. Branched categorical profiles](#4-branched-categorical-profiles)
+  - [4.1 Pivotal, spherical, braided, and ribbon data](#41-pivotal-spherical-braided-and-ribbon-data)
+  - [4.2 Unitary presentation versus unitarizability](#42-unitary-presentation-versus-unitarizability)
+  - [4.3 Modular and slightly degenerate branches](#43-modular-and-slightly-degenerate-branches)
+  - [4.4 Spin-TQFT release restriction](#44-spin-tqft-release-restriction)
+- [5. Exact completion and global obstruction contract](#5-exact-completion-and-global-obstruction-contract)
+- [6. Typed topological data](#6-typed-topological-data)
+  - [6.1 Relevant-data request and coverage](#61-relevant-data-request-and-coverage)
+- [7. Lattice realization target](#7-lattice-realization-target)
+- [8. Lattice-construction backend contract](#8-lattice-construction-backend-contract)
+- [9. Realization proposition vocabulary](#9-realization-proposition-vocabulary)
+- [10. Search-selection provenance](#10-search-selection-provenance)
+- [11. Non-normative primary anchors](#11-non-normative-primary-anchors)
+
+</details>
+
 *[Normativity regime, 2026-07-24 (docs/DOCUMENTATION.md): the MUST/SHOULD keywords in this draft are DESIGN-INTENT — binding only where a committed validator/hook/gate enforces them; the document becomes an immutable reference only upon versioned release through the rule-evolution gate.]*
 
 Scope: scientific type boundaries, categorical research, construction
@@ -118,10 +148,10 @@ and theorem premises. It MUST also state what is *not* preserved.
 
 For example, a center or Turaev--Viro/string-net-style construction from a
 fusion category has an output whose bulk braided theory is associated with the
-center $Z(\mathcal C)$; it MUST NOT silently label the input $\mathcal C$ as the
+center $`Z(\mathcal C)`$; it MUST NOT silently label the input $`\mathcal C`$ as the
 bulk anyon theory. A Reshetikhin--Turaev-style construction consumes a fully
 specified profile-qualified modular tensor category, not merely its displayed
-\((\mathcal S,T)\) matrices, and must record the framing/tangential and anomaly
+$`(\mathcal S,T)`$ matrices, and must record the framing/tangential and anomaly
 convention of the actual output.
 
 ### 2.4 Initial typed-TQFT construction-readiness profile
@@ -199,14 +229,14 @@ schema and convention versions
 1. finiteness, unique ordered labels, nonnegative integral coefficients, and
    index closure;
 2. left and right unit equations
-   $N_{\mathbf1 a}^{b}=N_{a\mathbf1}^{b}=\delta_{ab}$;
+   $`N_{\mathbf1 a}^{b}=N_{a\mathbf1}^{b}=\delta_{ab}`$;
 3. associativity
-   $\sum_eN_{ab}^{e}N_{ec}^{d}=\sum_eN_{bc}^{e}N_{ae}^{d}$;
-4. $\mathbf1^*=\mathbf1$, $(a^*)^*=a$, and the simple-unit pairing
-   $N_{ab}^{\mathbf1}=\delta_{b,a^*}$;
+   $`\sum_eN_{ab}^{e}N_{ec}^{d}=\sum_eN_{bc}^{e}N_{ae}^{d}`$;
+4. $`\mathbf1^*=\mathbf1`$, $`(a^*)^*=a`$, and the simple-unit pairing
+   $`N_{ab}^{\mathbf1}=\delta_{b,a^*}`$;
 5. compatibility of the dual anti-involution with multiplication; and
 6. the registered Frobenius-reciprocity identities, including
-   $N_{ab}^{c}=N_{a^*c}^{b}=N_{cb^*}^{a}$ under the declared convention.
+   $`N_{ab}^{c}=N_{a^*c}^{b}=N_{cb^*}^{a}`$ under the declared convention.
 
 Predicate 6 is a **consequence** of associativity (3) and the unit/duality
 pairing (4) under the standard fusion-ring axiomatization, not independent
@@ -217,7 +247,7 @@ guaranteed by construction from independently checked ones.
 
 Commutativity is not required: a fusion category need not have a commutative
 Grothendieck ring. A later braided profile checks the corresponding
-commutativity consequence. The simple basis element $\mathbf1$ is required, so
+commutativity consequence. The simple basis element $`\mathbf1`$ is required, so
 multi-fusion rings whose tensor unit decomposes do not pass this profile; they
 need a separately named successor contract.
 
@@ -239,7 +269,7 @@ The presentation schema MUST represent explicitly:
 - ambient scalar field and effective exact field of definition as separate
   fields, with chosen embedding and exact conjugation;
 - finite-dimensional fusion spaces with dimensions exactly
-  $N_{ab}^{c}$ from that based-ring artifact;
+  $`N_{ab}^{c}`$ from that based-ring artifact;
 - bases and deterministic index ordering for every fusion space;
 - a dual-object map and all evaluation/coevaluation conventions;
 - associator and unitor blocks with their exact domains and codomains;
@@ -267,7 +297,7 @@ associator, unitors, duality maps = supplied typed structure maps
 
 The presentation records the reconstruction-contract ID and every premise
 needed for scalar extension to the claimed split semisimple
-$\mathbb C$-linear target. Additive and idempotent completion are interpreted
+$`\mathbb C`$-linear target. Additive and idempotent completion are interpreted
 through a registered theorem for this skeleton: under its checked split and
 absolute-simplicity premises, finite direct sums and splitting idempotents do
 not create undeclared simple isomorphism classes. A verifier either checks those
@@ -277,39 +307,39 @@ MUST NOT infer them from absent general Hom/composition data.
 ### 3.3 Atomic predicates for `FusionCategoryProfile@v1`
 
 The v1 scientific target is a split, finite semisimple, rigid,
-$\mathbb C$-linear category with absolutely simple tensor unit and a complete
+$`\mathbb C`$-linear category with absolutely simple tensor unit and a complete
 finite list of absolutely simple objects. Computation uses a declared algebraic
 number field $K$ of definition in characteristic zero with a chosen embedding
-$K\hookrightarrow\mathbb C$. Here $K$ is the **effective field of definition**
+$`K\hookrightarrow\mathbb C`$. Here $K$ is the **effective field of definition**
 for the reconstructed skeleton: every associator, unitor, duality, pivotal,
 metric, braiding, twist, and other exact structure-map entry present in the
 artifact lies in $K$. Source components may arrive over smaller fields, but
 assembly must construct a registered compatible finite compositum, call that
 effective field $K$, and coerce every entry and embedding into it before
 canonical identity or checking. A tensor entry may not remain in an undeclared
-extension $L\ne K$. The claimed category is obtained by the declared scalar
-extension $K\hookrightarrow\mathbb C$; the schema MUST NOT confuse the
-$K$-linear form with its $\mathbb C$-linear target.
+extension $`L\ne K`$. The claimed category is obtained by the declared scalar
+extension $`K\hookrightarrow\mathbb C`$; the schema MUST NOT confuse the
+$K$-linear form with its $`\mathbb C`$-linear target.
 
 The effective-field construction is a checked obligation, not an implicit step.
 A compositum of abstract number fields is not canonical — the same
-$\mathbb Q(\sqrt2)$ can embed as $+\sqrt2$ or its conjugate $-\sqrt2$ — so
+$`\mathbb Q(\sqrt2)`$ can embed as $`+\sqrt2`$ or its conjugate $`-\sqrt2`$ — so
 assembly MUST make embeddings explicit and coercion re-checkable:
 
 1. every source component declares the field of definition of each exact entry
-   together with an **isolating region** in $\mathbb C$ that pins the chosen
+   together with an **isolating region** in $`\mathbb C`$ that pins the chosen
    embedding of that field's generators, so numerically distinct Galois
    conjugates are never silently identified;
 2. the effective field $K$ is the subfield of
-   $\overline{\mathbb Q}\subset\mathbb C$ generated by all embedded source
+   $`\overline{\mathbb Q}\subset\mathbb C`$ generated by all embedded source
    generators, presented by a primitive element with its minimal polynomial and
-   an isolating region selecting the induced embedding $K\hookrightarrow\mathbb C$;
+   an isolating region selecting the induced embedding $`K\hookrightarrow\mathbb C`$;
 3. every source entry is coerced to an exact element of $K$ (a polynomial in the
    primitive element) and every source embedding factors through $K$'s;
 4. primitive-element and compositum computation is auxiliary search; the profile
    independently **re-checks** that each declared entry lies in $K$, that coercion
    agrees with the pinned embeddings to certified exact precision, and that no
-   entry needs an extension $L\ne K$, returning `UNSUPPORTED` rather than guessing
+   entry needs an extension $`L\ne K`$, returning `UNSUPPORTED` rather than guessing
    when a pinned embedding is missing or ambiguous.
 
 Embedding data are part of the canonical presentation: two artifacts differing
@@ -338,7 +368,7 @@ The released profile MUST include, at minimum, exact predicates for:
 3. dimension agreement of every associator block;
 4. exact invertibility of associators and unitors;
 5. triangle and pentagon coherence;
-6. dual involution and the declared $N_{ab}^{\mathbf 1}$ pairing;
+6. dual involution and the declared $`N_{ab}^{\mathbf 1}`$ pairing;
 7. evaluation/coevaluation type correctness and zig-zag identities; and
 8. the registered skeletal reconstruction, additive/Karoubi completion theorem,
    absolute-simplicity, and scalar-extension premises above.
@@ -379,7 +409,7 @@ contracts control its interpretation.
 
 - Pivotal and spherical structures are separate exact propositions.
 - Braiding requires typed natural isomorphisms and exact hexagon checks.
-- Every admissible braiding block $R^{ab}_c$ MUST be exactly invertible. For
+- Every admissible braiding block $`R^{ab}_c`$ MUST be exactly invertible. For
   multiplicity one this means a nonzero scalar; for higher multiplicity it
   means a nonsingular matrix, whose entries may be zero. Check the full block,
   not entrywise nonvanishing. Invertibility and both hexagons are distinct
@@ -427,7 +457,7 @@ The initial vocabulary distinguishes:
 - `UnitaryModularTensorCategoryProfile`: modular predicates plus a compatible
   proved unitary structure;
 - `SlightlyDegenerateRibbonFusionCategoryProfile`: a ribbon fusion category
-  whose Müger center is exactly equivalent to $\mathrm{sVec}$, without silently
+  whose Müger center is exactly equivalent to $`\mathrm{sVec}`$, without silently
   assuming unitarity; and
 - `UnitarySuperModularCategoryProfile`: the slightly degenerate profile plus a
   compatible unitary structure and an explicitly identified transparent simple
@@ -450,26 +480,26 @@ it does not qualify automatic matrix classification or a physical interpretation
 of every complete matrix category. For a simple object
 $a$, let
 
-\[
+```math
  |a|^2 =
  \frac{1}{
    \mathrm{bubble}(a)\,\mathrm{bubble}(a^*)},
  \qquad
  \dim(\mathcal C)=\sum_a |a|^2 .
-\]
+```
 
 The reciprocal product, not either individual bubble, is invariant under the
 full nonzero vertex-basis gauge group. The implemented exact predicate is the
 intrinsic global equality
 
-\[
+```math
  \dim(\mathcal C)=\operatorname{FPdim}(\mathcal C)
  =\sum_a \operatorname{FPdim}(a)^2 .
-\]
+```
 
 It is not a per-object absolute-value comparison. When this equality holds,
 the pseudo-unitary fusion category has the canonical spherical structure with
-positive dimensions $\operatorname{FPdim}(a)$; on the braided branch the
+positive dimensions $`\operatorname{FPdim}(a)`$; on the braided branch the
 checker may therefore derive the canonical twist and modular data. A
 nondegenerate result is tagged `MTC_pseudounitary`, with the separate field
 `unitarizability=UNRESOLVED` unless a compatible unitary-structure certificate
@@ -487,7 +517,7 @@ pivotal/spherical/ribbon contract and checker are supplied. Historical
 `MTC_nonunitary` labels require re-verification under that future contract.
 
 The gauge-invariant condition
-$|R^{ab}_cR^{ba}_c|=1$ is only a necessary diagnostic for a compatible unitary
+$`|R^{ab}_cR^{ba}_c|=1`$ is only a necessary diagnostic for a compatible unitary
 braiding; it is neither pseudo-unitarity nor a proof of unitarizability and is
 not part of the implemented flag. Full unitarizability remains the `EXISTS`
 `CompletionProblemSpec` of §4.2. Even when it exists, uniqueness does not prove
@@ -537,13 +567,12 @@ A checkable orbit-coverage proof MUST discharge the following obligations; the
 checker re-derives them rather than trusting the solver:
 
 1. **Explicit gauge action.** Declare the gauge group acting on the unknowns —
-   for multiplicity-free $F$-symbols the nonzero vertex rescalings $u^{ab}_{c}$ with
-   $[F^{abc}_d]_{ef}\mapsto
-   \dfrac{u^{ab}_{e}\,u^{ec}_{d}}{u^{bc}_{f}\,u^{af}_{d}}\,[F^{abc}_d]_{ef}$ —
+   for multiplicity-free $F$-symbols the nonzero vertex rescalings $`u^{ab}_{c}`$ with
+   $`[F^{abc}_d]_{ef}\mapsto \dfrac{u^{ab}_{e}\,u^{ec}_{d}}{u^{bc}_{f}\,u^{af}_{d}}\,[F^{abc}_d]_{ef}`$ —
    modulo the subgroup acting trivially, together with any further declared
    equivalence (fusion-ring relabeling automorphisms, Galois, mirror) and whether
    each is quotiented. With genuine multiplicity, the full vertex-basis group
-   is $\prod_{a,b,c:N_{ab}^c>0}GL(N_{ab}^c)$; scalar rescaling covers only a
+   is $`\prod_{a,b,c:N_{ab}^c>0}GL(N_{ab}^c)`$; scalar rescaling covers only a
    subgroup. Use the [matrix gauge convention](design/multiplicity.md#1-what-lifts-mathematically)
    and prove coverage for the actual declared group. A scalar gauge-fixing
    argument cannot establish a general matrix quotient or obstruction.
@@ -561,7 +590,7 @@ checker re-derives them rather than trusting the solver:
    is refuted and the coverage certificate checks.
 5. **Declared scope of nonexistence.** The claim states the coefficient field or
    algebraic closure over which nonexistence holds. A no-go over one number field
-   is weaker than one over $\overline{\mathbb Q}$; neither is promoted to the
+   is weaker than one over $`\overline{\mathbb Q}`$; neither is promoted to the
    other.
 
 A missing coverage certificate, an unquantified gauge action, or an incomplete
@@ -592,13 +621,13 @@ datum type MUST declare:
 The registry MUST distinguish at least object Frobenius--Perron dimensions;
 left and right pivotal dimensions with their trace, dual, and orientation
 conventions; spherical object dimensions after the equality of the two traces
-is proved; spherical global dimension $\operatorname{Dim}(\mathcal C)$; and,
+is proved; spherical global dimension $`\operatorname{Dim}(\mathcal C)`$; and,
 under the registered unitary convention, unitary object quantum dimensions and
 the positive total quantum dimension
-$\mathcal D=\sqrt{\operatorname{Dim}(\mathcal C)}$. A generic pivotal profile
+$`\mathcal D=\sqrt{\operatorname{Dim}(\mathcal C)}`$. A generic pivotal profile
 MUST NOT publish one unqualified `categorical_dimension` field. The registry
 MUST likewise distinguish an unnormalized categorical $S$ matrix from
-normalized modular $\mathcal S$, topological twists from a framing-dependent
+normalized modular $`\mathcal S`$, topological twists from a framing-dependent
 modular $T$, and multiplicative central-charge phase from a chosen real lift of
 chiral central charge.
 
@@ -609,16 +638,16 @@ period is not silently promoted to a unique real-valued lift.
 Each datum's declared transformation law MUST match the registered behaviour
 below. Relabeling always permutes indices with the object permutation and is
 omitted from the table. Orientation reversal/mirror is **rev**, Deligne product
-**⊠**, and $\sigma$ a Galois automorphism of the field of definition. Galois
+**⊠**, and $`\sigma`$ a Galois automorphism of the field of definition. Galois
 transport must also account for the output datum's normalization:
 
-| Datum | gauge | rev (mirror) | ⊠ (stacking) | Galois $\sigma$ |
+| Datum | gauge | rev (mirror) | ⊠ (stacking) | Galois $`\sigma`$ |
 |---|---|---|---|---|
-| Frobenius–Perron dim $d_i$ | invariant | invariant | $d_i\,d_j$ | unchanged for the same labelled fusion rules |
-| quantum/pivotal dim | invariant | invariant (spherical) | product | $\sigma(\cdot)$ |
-| $S$ / modular $\mathcal S$ | invariant | complex conjugate $\overline{\mathcal S}$ | Kronecker $\mathcal S\otimes\mathcal S$ | transport categorical entries; account for the chosen normalization of $\mathcal S$ |
-| twist $\theta_i$ / modular $T$ | invariant | $\theta_i\mapsto\theta_i^{-1}$ | product | $\sigma(\theta_i)$ for the transported ribbon structure; account separately for the framing normalization of $T$ |
-| central-charge phase $e^{2\pi i c/8}$ | invariant | $c\mapsto -c$ | $c\mapsto c_1+c_2$ | recompute the Gauss sum divided by the chosen positive global-dimension square root |
+| Frobenius–Perron dim $`d_i`$ | invariant | invariant | $`d_i\,d_j`$ | unchanged for the same labelled fusion rules |
+| quantum/pivotal dim | invariant | invariant (spherical) | product | $`\sigma(\cdot)`$ |
+| $S$ / modular $`\mathcal S`$ | invariant | complex conjugate $`\overline{\mathcal S}`$ | Kronecker $`\mathcal S\otimes\mathcal S`$ | transport categorical entries; account for the chosen normalization of $`\mathcal S`$ |
+| twist $`\theta_i`$ / modular $T$ | invariant | $`\theta_i\mapsto\theta_i^{-1}`$ | product | $`\sigma(\theta_i)`$ for the transported ribbon structure; account separately for the framing normalization of $T$ |
+| central-charge phase $`e^{2\pi i c/8}`$ | invariant | $`c\mapsto -c`$ | $`c\mapsto c_1+c_2`$ | recompute the Gauss sum divided by the chosen positive global-dimension square root |
 
 FP dimensions are the distinguished positive fusion-ring values, not arbitrary
 algebraic conjugates. Galois conjugation of defining categorical data leaves
@@ -641,7 +670,7 @@ printed pages 228--230.
 `scientific-ref:EGNO_modular_Galois_normalization@tensor_categories_2015_sections_8_14_8_15`
 A datum whose declared law is contradicted by a metamorphic
 gauge, relabeling, mirror, or Galois transform of its source is rejected. Under
-rev the negation $c\mapsto -c$ applies to the chosen real lift when one is
+rev the negation $`c\mapsto -c`$ applies to the chosen real lift when one is
 supplied, not merely to the phase modulo its period.
 
 Data publication has three dependency layers:
@@ -714,7 +743,7 @@ it does not freeze their serialization or qualify an implementation.
 
 The lattice realization is the **primary realization target** and drives this
 contract's initial backend profile. The broader
-[scientific scope](SCIENCE_OVERVIEW.md#from-category-to-realization) retains
+[scientific scope](SCIENTIFIC_METHODS.md#from-category-to-realization) retains
 coupled-wire models, continuum many-body models, and action presentations.
 A topological action presents a TQFT; a continuum many-body Hamiltonian may
 instead be a distinct physical system whose IR is to be tested. This lattice
@@ -798,9 +827,9 @@ applicability_and_refusal_predicates
 ```
 
 For each proposal, the backend records the contract version and an exact output
-mapping. A backend that takes $\mathcal C$ and constructs a phase with bulk
-$Z(\mathcal C)$ MUST expose that transformation; it cannot claim to realize
-$\mathcal C$ as though the input and output were the same scientific type.
+mapping. A backend that takes $`\mathcal C`$ and constructs a phase with bulk
+$`Z(\mathcal C)`$ MUST expose that transformation; it cannot claim to realize
+$`\mathcal C`$ as though the input and output were the same scientific type.
 
 A backend emits `HamiltonianProposal` artifacts, not an authoritative model by
 fiat. Promotion to a canonical model uses a versioned

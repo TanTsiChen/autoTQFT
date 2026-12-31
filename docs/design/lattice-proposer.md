@@ -1,23 +1,50 @@
-# LLM-driven lattice proposal: design for review
+# Lattice model proposal and revision
 
-Status: executable DSH authoring, public-source retrieval, confined proposal
-diagnostics and scoped check feedback; broader scientific capability remains incremental.
-The `lattice-proposal` program reads prepared inputs, authors physical models,
-checks definitions, freezes versions and records proposer feedback decisions.
-Independent proposal checks can now feed a fresh continuation and revision;
-changed candidates require fresh independent checks.
-Bounded actual research and integrated episodes qualify their declared input,
-tool and role-isolation paths. Broader research yield, new domains and new
-capabilities require incremental qualification; the current
-[status](../../STATUS.md) records their evidence. This design preserves the
-separate solver, physical-contract and scientific-assessment responsibilities.
+The proposer investigates microscopic mechanisms for a target topological
+order under specified physical constraints. A study can use a known target
+or one obtained from [category research](category-proposal-input.md).
+A useful result can be a Hamiltonian, a reason to discard a mechanism or
+a calculation that would distinguish two possibilities.
 
-The objective is to propose microscopic Hamiltonians for a qualified
-category/TQFT target and obtain scoped evidence for the intended low-energy
-theory, a competing theory, or an unresolved outcome. Known categories suffice.
-General interacting lattice models are the mainline. Toric code and Z3 quantum
-double calibrate the chain; extending their constructor catalogue is not the
-primary scientific output.
+<details>
+<summary><strong>Contents</strong></summary>
+
+- [Scientific progress and expert intervention](#scientific-progress-and-expert-intervention)
+- [One research loop and three soft preferences](#one-research-loop-and-three-soft-preferences)
+  - [Evidence and completion of a question](#evidence-and-completion-of-a-question)
+  - [Numerical follow-up questions](#numerical-follow-up-questions)
+  - [Research assignments and coordination](#research-assignments-and-coordination)
+  - [Invocation reception and scientific delivery](#invocation-reception-and-scientific-delivery)
+- [Existing foundations and the missing capability](#existing-foundations-and-the-missing-capability)
+- [Research input](#research-input)
+  - [Storage ownership and task preparation](#storage-ownership-and-task-preparation)
+- [The LLM research loop](#the-llm-research-loop)
+  - [Conditional fermion-orbit comparison](#conditional-fermion-orbit-comparison)
+  - [Per-round evidence and continuation](#per-round-evidence-and-continuation)
+  - [Agent-selected research before model selection](#agent-selected-research-before-model-selection)
+  - [Construction research choices](#construction-research-choices)
+- [Reviewable output and separate checks](#reviewable-output-and-separate-checks)
+- [Numerical boundary, feedback and retained knowledge](#numerical-boundary-feedback-and-retained-knowledge)
+- [Executable authoring connection](#executable-authoring-connection)
+- [Independent proposal checks and revision](#independent-proposal-checks-and-revision)
+- [Frozen comparison and proposer continuation](#frozen-comparison-and-proposer-continuation)
+- [Construction principles and scientific self-evolution](#construction-principles-and-scientific-self-evolution)
+- [DSH: reuse the host, extend the research capability](#dsh-reuse-the-host-extend-the-research-capability)
+- [Incremental review and delivery](#incremental-review-and-delivery)
+
+</details>
+
+The `lattice-proposal` program reads the prepared inputs, checks physical
+definitions and retains model versions. Independent checks can motivate
+a revision. When the Hamiltonian changes, check the new version before
+transferring it for numerical investigation.
+
+A separate numerical agent studies the physical model. The comparison
+agent relates the numerical assessment to theory. The proposer can use
+both reports to select a new direction. See the
+[authoring connection](#executable-authoring-connection),
+[feedback path](#frozen-comparison-and-proposer-continuation) and
+[evidence for the implemented scope](../../STATUS.md#category-to-lattice-delivery).
 
 ## Scientific progress and expert intervention
 
@@ -294,7 +321,7 @@ solve-plus-measurement cost, existing evidence and relevant alternatives. Renewa
 is explicit and can be generous for valuable difficult work. Numerical research
 still chooses methods and accuracy within that scope. No universal duration,
 fixed size ladder, forced route switch or reduction in release evidence follows.
-The [operating procedure](../INSTALL_AND_OPERATE.md#research-time-allocation)
+The [operating procedure](../guides/research-control.md#research-time-allocation)
 defines adoption and recovery; this capability does not change frozen searches.
 
 For a continuing search, receiving or stopping one inquiry returns investment
@@ -311,7 +338,7 @@ entry requires already accepted Program work. Researchers cannot write either
 control state. A changed model needs its own applicable checks and question;
 renaming an original, a role's `stop`, waiting, or allocation expiry grants no
 new scope. NUM keeps its methods and accuracy choices within the accepted
-question. The [continuing-search entry](../INSTALL_AND_OPERATE.md#continuing-search-receiving)
+question. The [continuing-search entry](../guides/continuation.md#continuing-search-receiving)
 commits owner selection before actual dispatch and recovers the original after
 an interrupted return. It does not choose mechanisms, wake native model sessions,
 schedule cluster jobs or require a fixed number of alternatives. The responsible
@@ -329,7 +356,7 @@ to bypass its grants through an outer shell. A pure proof question need not
 manufacture a physical candidate; unsupported work remains scoped and unresolved.
 Physical numerical research continues through the existing study boundary.
 
-The [operating entry](../INSTALL_AND_OPERATE.md#research-assignment-preparation)
+The [operating entry](../guides/model-search.md#research-assignment-preparation)
 applies this boundary to new tasks and explicit continuation handoffs. Frozen
 inquiries and completed evidence are not edited. Their preservation does not
 override an owner's explicit execution decision above. The lattice role skill
@@ -552,7 +579,7 @@ still determine the necessary proof/product closure. Local locators do not
 appear in model-visible task manifests or change the lattice/category contracts.
 Each later independent read checks required originals; a call-local byte view
 is not permission to accept missing or changed evidence. Explicit export owns
-independent copying. See the [operating interface](../INSTALL_AND_OPERATE.md#lattice-research-storage-layout).
+independent copying. See the [operating interface](../guides/model-search.md#lattice-research-storage-layout).
 
 The [earlier pilot audit](https://github.com/TanTsiChen/autoTQFT/blob/f1e96cc7/docs/reports/lattice-storage-ownership-audit-2026-10-04.md)
 remains evidence of the previous defect. Its original products are unchanged.
@@ -565,7 +592,7 @@ this lattice publication does not receive the later numerical reconstruction.
 #### Selected reconstruction storage boundary
 
 Use the existing external data root and ordinary files. The
-[operating layout](../INSTALL_AND_OPERATE.md#lattice-research-storage-layout)
+[operating layout](../guides/model-search.md#lattice-research-storage-layout)
 separates durable scientific material from invocation state, writable research
 space and disposable execution staging. Directory names are a local arrangement,
 not new scientific identifiers or a shared theory/numerical storage protocol.
@@ -651,7 +678,7 @@ completed real-agent method/check/feedback episode on `2c7a41f6`. Repeated
 ordinary selections retain one original; explicit independent export has its
 separate ownership and receiving check. These controls qualify this material
 path, not general construction efficacy or numerical reconstruction. Follow the existing
-[work-unit lifecycle](../INSTALL_AND_OPERATE.md#close-completed-work-without-retaining-every-working-copy)
+[work-unit lifecycle](../guides/execution.md#close-completed-work-without-retaining-every-working-copy)
 when retiring work, preserving every original still required by a consumer.
 
 Numerical results, ED/MPS states and their selected retention/export remain
@@ -1322,7 +1349,7 @@ from exact-category candidates/validation. Category slot/allocation controls
 are inapplicable and rejected; the lattice manifest records zero category slots
 and verifier requests. Repeated definition checks do not consume a category
 pilot budget. A completed session means the host turn completed, not that a
-candidate realizes a TQFT. See the [operating commands](../INSTALL_AND_OPERATE.md#lattice-proposer-session).
+candidate realizes a TQFT. See the [operating commands](../guides/model-search.md#lattice-proposer-session).
 
 The [first actual-model pilot](../reports/local-codex-auth-lattice-pilot-2026-09-08.md)
 exercised these tools through a local Codex login, retained one definition-valid
@@ -1523,7 +1550,7 @@ The next comparison and proposer response use the ordinary existing owners.
 These operations can repeat across studies; they do not select favorable outcomes
 or create a global scientific controller.
 
-See [operating commands](../INSTALL_AND_OPERATE.md#frozen-target-comparison-and-proposer-feedback)
+See [operating commands](../guides/comparison.md#frozen-target-comparison-and-proposer-feedback)
 and [status](../../STATUS.md) for the exercised scope. This first connection
 joins explicit proposals and frozen studies; it is not a campaign scheduler,
 general observable service, adversarial host sandbox or DB-admission rule.

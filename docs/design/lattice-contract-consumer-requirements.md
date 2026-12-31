@@ -7,6 +7,26 @@
 `liangdonghu/autoTQFT:hu/lattice-numerics-architecture` at
 `f76c64bd20ecd3c07d985f71fd58b497d2cf600e`
 
+<details>
+<summary><strong>Contents</strong></summary>
+
+- [1. Proposed scope and readiness questions](#1-proposed-scope-and-readiness-questions)
+- [2. Category inputs and worked target cases](#2-category-inputs-and-worked-target-cases)
+- [3. Handoff responsibilities](#3-handoff-responsibilities)
+- [4. Physical and representation input inventory](#4-physical-and-representation-input-inventory)
+- [5. Observations determine additional requirements](#5-observations-determine-additional-requirements)
+  - [TEE prediction and measurement are separate inputs](#tee-prediction-and-measurement-are-separate-inputs)
+  - [ED, DMRG and dynamics capability map](#ed-dmrg-and-dynamics-capability-map)
+    - [Concrete consumer settings and retained data](#concrete-consumer-settings-and-retained-data)
+    - [Worked pure-state and region handoff](#worked-pure-state-and-region-handoff)
+  - [Binding an observation to a physical model](#binding-an-observation-to-a-physical-model)
+- [6. Cost staging and information returned](#6-cost-staging-and-information-returned)
+- [7. Consumer implementation and source history](#7-consumer-implementation-and-source-history)
+- [8. Worked physical handoff and review cases](#8-worked-physical-handoff-and-review-cases)
+- [9. Current contract boundary and next review](#9-current-contract-boundary-and-next-review)
+
+</details>
+
 The [realization protocol](realization-protocol.md) owns the broader scientific
 requirements. This document supplies consumer requirements, target-input
 cases and a worked handoff. The accompanying
@@ -559,19 +579,19 @@ to spin-1/2 operators with `hbar=1`.
 
 Define exactly one star and one plaquette for every anchor:
 
-\[
+```math
 \begin{aligned}
 A_{x,y}&=X_{h(x,y)}X_{h(x-1,y)}X_{v(x,y)}X_{v(x,y-1)},\\
 B_{x,y}&=Z_{h(x,y)}Z_{v(x+1,y)}Z_{h(x,y+1)}Z_{v(x,y)}.
 \end{aligned}
-\]
+```
 
 The proposed family is
 
-\[
+```math
 H=-J_e\sum_{x,y}A_{x,y}-J_m\sum_{x,y}B_{x,y}
   -h_x\sum_{e\in E}X_e-h_z\sum_{e\in E}Z_e,
-\]
+```
 
 with uniform real energy coefficients, `Je,Jm>0`, and `hx,hz` real. All sums
 are exact-once anchored sums; no additional adjoint term is generated. The

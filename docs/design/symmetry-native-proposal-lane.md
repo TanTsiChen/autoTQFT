@@ -8,6 +8,27 @@ use case for the theory framework. Development uses such research to expose
 and resolve capability gaps; this does not promise discovery or exhaustive
 coverage, or require implementing a catalogue of families before release.
 
+<details>
+<summary><strong>Contents</strong></summary>
+
+- [Two coordinates, one terminal boundary](#two-coordinates-one-terminal-boundary)
+- [What symmetry means](#what-symmetry-means)
+- [Construction scope and family manifests](#construction-scope-and-family-manifests)
+- [Proposal methods](#proposal-methods)
+- [Exact constructor contract](#exact-constructor-contract)
+- [Maintained finite-symmetry reference path](#maintained-finite-symmetry-reference-path)
+- [Claim-scoped structured families](#claim-scoped-structured-families)
+  - [WZW and quantum-group route](#wzw-and-quantum-group-route)
+  - [Near-group route](#near-group-route)
+  - [Finite-group route](#finite-group-route)
+- [Closure operations](#closure-operations)
+- [Realization seed](#realization-seed)
+- [Completeness and identity](#completeness-and-identity)
+- [Performance and observability](#performance-and-observability)
+- [Claim-specific failure conditions](#claim-specific-failure-conditions)
+
+</details>
+
 This coordinate is a research route inside the
 [theory package](../ARCHITECTURE.md#theory-package-boundary), not the framework's
 outer boundary. Agents may invent decompositions and construction/completion

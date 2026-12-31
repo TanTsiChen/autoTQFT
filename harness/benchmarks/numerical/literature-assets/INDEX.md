@@ -6,6 +6,9 @@ Generated from [catalogue.json](catalogue.json). See [database usage](README.md)
 
 Order groups are literature labels, not verified category equivalence. Source claims do not certify this project's reproductions. ES/counting remains outside first-release standard measurements and acceptance.
 
+<details>
+<summary><strong>Compare literature labels, inputs and release scope</strong></summary>
+
 | Entry | Literature order group | Initial asset | Input | Release scope |
 | --- | --- | --- | --- | --- |
 | [case-101: Toric code](#case-101) | Toric-code-type Z2 topological order | Yes | prepared | first_release |
@@ -31,6 +34,11 @@ Order groups are literature labels, not verified category equivalence. Source cl
 | [case-502: Kagome Heisenberg, J2=J3=0.5](#case-502) | Bosonic Laughlin nu=1/2 / chiral-semion order | Yes | prepared | post_first_release |
 | [case-503: Square chiral spin, J2=0, Jchi=1, clockwise](#case-503) | Bosonic Laughlin nu=1/2 / chiral-semion order | Yes | prepared | post_first_release |
 
+</details>
+
+<details>
+<summary><strong>case-101 · Toric code</strong></summary>
+
 ## case-101
 
 Toric code.
@@ -53,6 +61,11 @@ Limits:
 - The p.5 bound Delta E>=2 is not a claim that the finite closed-torus excitation gap equals 2; stabilizer parity constraints still apply.
 
 [Back to catalogue](#testset-literature-assets)
+
+</details>
+
+<details>
+<summary><strong>case-102 · Honeycomb hard-core boson, filling 1/2</strong></summary>
 
 ## case-102
 
@@ -82,6 +95,11 @@ Limits:
 
 [Back to catalogue](#testset-literature-assets)
 
+</details>
+
+<details>
+<summary><strong>case-103 · Honeycomb fermion, filling 1/3</strong></summary>
+
 ## case-103
 
 Honeycomb fermion, filling 1/3.
@@ -106,6 +124,11 @@ Limits:
 - No separate T reported; finite S and degeneracy do not supply a full chirality-resolved TQFT.
 
 [Back to catalogue](#testset-literature-assets)
+
+</details>
+
+<details>
+<summary><strong>case-104 · Checkerboard hard-core boson, filling 1/4</strong></summary>
 
 ## case-104
 
@@ -133,6 +156,11 @@ Limits:
 
 [Back to catalogue](#testset-literature-assets)
 
+</details>
+
+<details>
+<summary><strong>case-105 · Ordered gapped square Ising control</strong></summary>
+
 ## case-105
 
 Ordered gapped square Ising control.
@@ -147,6 +175,11 @@ Limits:
 
 [Back to catalogue](#testset-literature-assets)
 
+</details>
+
+<details>
+<summary><strong>case-106 · Disordered gapped square Ising control</strong></summary>
+
 ## case-106
 
 Disordered gapped square Ising control.
@@ -160,6 +193,11 @@ Limits:
 - No intrinsic topological-order asset claim; retained only in complete testset statistics.
 
 [Back to catalogue](#testset-literature-assets)
+
+</details>
+
+<details>
+<summary><strong>case-201 · Checkerboard hard-core boson, filling 1/2</strong></summary>
 
 ## case-201
 
@@ -189,6 +227,11 @@ Limits:
 
 [Back to catalogue](#testset-literature-assets)
 
+</details>
+
+<details>
+<summary><strong>case-202 · Checkerboard fermion, filling 1/3</strong></summary>
+
 ## case-202
 
 Checkerboard fermion, filling 1/3.
@@ -214,6 +257,11 @@ Limits:
 - No lowest-band projection is used in this S11 ordinary Fock-space calculation.
 
 [Back to catalogue](#testset-literature-assets)
+
+</details>
+
+<details>
+<summary><strong>case-203 · Checkerboard fermion, filling 1/5</strong></summary>
 
 ## case-203
 
@@ -242,6 +290,11 @@ Limits:
 
 [Back to catalogue](#testset-literature-assets)
 
+</details>
+
+<details>
+<summary><strong>case-204 · Square Kapit-Mueller hard-core boson, filling 1/2</strong></summary>
+
 ## case-204
 
 Square Kapit-Mueller hard-core boson, filling 1/2.
@@ -269,6 +322,11 @@ Limits:
 - The paper reports gap 0.566 in nearest-neighbor hopping units. The separately retained project value differs by about 0.366%; issue #443 was closed as not planned, with no demonstrated implementation defect. Exact printed-value agreement is not an active development requirement.
 
 [Back to catalogue](#testset-literature-assets)
+
+</details>
+
+<details>
+<summary><strong>case-205 · Honeycomb Moore-Read boson, filling 1</strong></summary>
 
 ## case-205
 
@@ -299,6 +357,11 @@ Limits:
 - W12 and Z14 signed Hamiltonian relation is not resolved by matching the phase label, spectrum or |S|.
 
 [Back to catalogue](#testset-literature-assets)
+
+</details>
+
+<details>
+<summary><strong>case-206 · Square Moore-Read boson, filling 1</strong></summary>
 
 ## case-206
 
@@ -333,6 +396,11 @@ Limits:
 
 [Back to catalogue](#testset-literature-assets)
 
+</details>
+
+<details>
+<summary><strong>case-207 · Square Read-Rezayi boson, filling 3/2</strong></summary>
+
 ## case-207
 
 Square Read-Rezayi boson, filling 3/2.
@@ -360,6 +428,11 @@ Limits:
 
 [Back to catalogue](#testset-literature-assets)
 
+</details>
+
+<details>
+<summary><strong>case-208-A · Square chiral spin, J2=Jchi=0.5, counterclockwise</strong></summary>
+
 ## case-208-A
 
 Square chiral spin, J2=Jchi=0.5, counterclockwise.
@@ -385,6 +458,11 @@ Limits:
 - Reported ES/counting is source context only, excluded from first-release standard measurements and acceptance.
 
 [Back to catalogue](#testset-literature-assets)
+
+</details>
+
+<details>
+<summary><strong>case-209 · Constrained kagome ring exchange</strong></summary>
 
 ## case-209
 
@@ -414,6 +492,11 @@ Limits:
 
 [Back to catalogue](#testset-literature-assets)
 
+</details>
+
+<details>
+<summary><strong>case-210 · Kagome Heisenberg, J2=J3=0.6</strong></summary>
+
 ## case-210
 
 Kagome Heisenberg, J2=J3=0.6.
@@ -438,6 +521,11 @@ Limits:
 - Reported ES/counting is source context only, excluded from first-release standard measurements and acceptance.
 
 [Back to catalogue](#testset-literature-assets)
+
+</details>
+
+<details>
+<summary><strong>case-301 · Projected kagome fermion, filling 1/3</strong></summary>
 
 ## case-301
 
@@ -468,6 +556,11 @@ Limits:
 - Finite-gap extrapolation is a reported numerical inference, not an analytic theorem.
 
 [Back to catalogue](#testset-literature-assets)
+
+</details>
+
+<details>
+<summary><strong>case-302 · Projected honeycomb fermion, filling 1/3</strong></summary>
 
 ## case-302
 
@@ -500,6 +593,11 @@ Limits:
 
 [Back to catalogue](#testset-literature-assets)
 
+</details>
+
+<details>
+<summary><strong>case-401 · Kagome exchange and scalar chirality</strong></summary>
+
 ## case-401
 
 Kagome exchange and scalar chirality.
@@ -531,6 +629,11 @@ Limits:
 - Reported ES/counting is source context only, excluded from first-release standard measurements and acceptance.
 
 [Back to catalogue](#testset-literature-assets)
+
+</details>
+
+<details>
+<summary><strong>case-501 · Triangular chiral spin, J2=0.1, Jchi=0.2</strong></summary>
 
 ## case-501
 
@@ -565,6 +668,11 @@ Limits:
 
 [Back to catalogue](#testset-literature-assets)
 
+</details>
+
+<details>
+<summary><strong>case-502 · Kagome Heisenberg, J2=J3=0.5</strong></summary>
+
 ## case-502
 
 Kagome Heisenberg, J2=J3=0.5.
@@ -597,6 +705,11 @@ Limits:
 
 [Back to catalogue](#testset-literature-assets)
 
+</details>
+
+<details>
+<summary><strong>case-503 · Square chiral spin, J2=0, Jchi=1, clockwise</strong></summary>
+
 ## case-503
 
 Square chiral spin, J2=0, Jchi=1, clockwise.
@@ -626,3 +739,5 @@ Limits:
 - Explicitly deferred to set 5 on 2026-10-26 because the selected finite reference uses SU(2) DMRG; existing ED/U(1) studies retain their evidence and are not first-release obligations. This does not assert that those methods cannot identify the phase.
 
 [Back to catalogue](#testset-literature-assets)
+
+</details>

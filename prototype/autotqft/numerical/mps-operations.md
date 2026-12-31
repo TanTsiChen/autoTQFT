@@ -5,6 +5,11 @@ question and [common research role](README.md#research-role) own scientific
 choices. Numerical defaults and native argument meanings remain with each
 operation; memory planning is described in [resource requirements](resource-requirements.md).
 
+[DMRG](../../../docs/numerics/dmrg.md) · [Modular data](../../../docs/numerics/modular-data.md) · [Python reference](README.md#operations)
+
+<details>
+<summary><strong>Prepare, optimize and retain MPS</strong></summary>
+
 ## Physical model and initial state
 
 DMRG constructs its input with `hamiltonian.mpo(model, charges=..., moduli=...)`.
@@ -141,6 +146,11 @@ Preparation normalizes the tensor representation and retains the same physical
 ray; native `state.norm` metadata is unchanged. It modifies the in-memory object,
 not its file; use a native copy when the caller also needs the original representation.
 
+</details>
+
+<details>
+<summary><strong>Measure local operators and target excited states</strong></summary>
+
 ## Local operators and correlations
 
 Native `MPS.expectation_value` and `MPS.correlation_function` take registered
@@ -212,6 +222,11 @@ Residual/variance evidence and changes under useful refinement help separate
 an inaccurate ray from a missing low direction. Use small complete ED when
 qualifying a search or constructed measurement. No fixed manifold rank,
 mandatory variance calculation or universal physical threshold is implied.
+
+</details>
+
+<details>
+<summary><strong>Check the energy variance</strong></summary>
 
 ## Optional energy variance
 
@@ -332,6 +347,10 @@ the subspace-accuracy investigation in [#328](https://github.com/TanTsiChen/auto
 without qualifying a particular candidate manifold or requiring this diagnostic
 for every study.
 
+</details>
+
+<details>
+<summary><strong>Measure entropy and Schmidt spectra</strong></summary>
 
 ## Regional entropy and rearrangement
 
@@ -461,6 +480,11 @@ phases or repair the matrix into a desired spectrum. Native charge blocks can
 be diagonalized separately with standard linear algebra; retain the physical
 charge origin from `schmidt_spectrum`, the operation convention and raw results.
 
+</details>
+
+<details>
+<summary><strong>Find minimally entangled states</strong></summary>
+
 ## Coherent states and MES
 
 Use native `MPS.add` and `MPS.overlap` for coherent sums and overlaps. Addition
@@ -557,6 +581,11 @@ complex entries and finite nonorthogonality: do not orthogonalize the selected
 MES rays or replace the observed matrix by a nearest unitary/target matrix.
 These operations need no full ket or additional state solve.
 
+</details>
+
+<details>
+<summary><strong>Check physical transformations</strong></summary>
+
 ## Physical actions and candidate checks
 
 For an explicitly justified factor action, `mps.permute` keeps the output
@@ -604,3 +633,5 @@ For physical region/cycle selection, cut comparisons and conditional modular
 interpretation, consult the [entanglement notes](entanglement.md). The ED/MPS
 implementations differ; a coefficient-only cross-cut dot product is not a native
 MPS overlap.
+
+</details>

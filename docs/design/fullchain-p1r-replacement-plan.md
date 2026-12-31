@@ -1,13 +1,21 @@
 # Full-chain contribution to joint P1-R implementation
 
-This maintains the full-chain map first recorded at `da943193`, reconciled with
-merged main `2dd53d46`, theory's owner packet at `15b11b4b` and its responsibility
-clarification at `362409e7`, the subsequent theory co-review at `27d08f1a`, and numerical
-methods' [joint discussion input](../reports/numerical-e2e-corrections-2026-10-01.md#numerical-contribution-to-the-joint-p1-r-discussion--2026-10-01).
-The [roadmap](../ROADMAP.md#continuing-construction-and-supporting-work) owns
-priority; [status](../../STATUS.md#category-to-lattice-delivery) owns receiving.
-This is an implementation map, not another runtime framework or a whole-P1-R
-completion declaration.
+This plan maps scientific responsibilities across the reconstruction.
+The original comparison used full-chain revisions `da943193` and
+`2dd53d46`, theory revisions `15b11b4b`, `362409e7` and `27d08f1a`, and
+the [numerical review](../reports/numerical-e2e-corrections-2026-10-01.md#numerical-contribution-to-the-joint-p1-r-discussion--2026-10-01).
+Those revisions identify the baseline of the review. For present-day
+work, use the [implementation map](../ARCHITECTURE.md#full-chain-and-numerical-owners),
+[current capabilities](../../STATUS.md#category-to-lattice-delivery)
+and [development order](../ROADMAP.md#continuing-construction-and-supporting-work).
+
+**On this page**
+
+- [Resulting scientific responsibilities](#resulting-scientific-responsibilities)
+- [Owner decisions and replacement map](#owner-decisions-and-replacement-map)
+- [Concurrent research-host reconstruction](#concurrent-research-host-reconstruction)
+- [Execution and receiving order](#execution-and-receiving-order)
+- [Unresolved scale decision](#unresolved-scale-decision)
 
 The [received handoff correction](../reports/theory-p1r-owner-handoff-2026-09-30.md#theory-receives-the-full-chain-handoff-correction--2026-10-04)
 keeps earlier source-specific plans as history, not successor API requirements.

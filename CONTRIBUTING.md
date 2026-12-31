@@ -1,12 +1,28 @@
-# Contributing
+# Development guidelines
 
-autoTQFT is a scientific-development repository. A change is good when it
-makes a stated mathematical proposition more correct, executable, observable,
-or efficient while preserving its evidence boundary.
+This guide describes how the project team develops, tests and reviews
+changes to autoTQFT. Each change starts with a research question or a
+specific problem in the implementation or documentation.
 
-Read [Status](STATUS.md), the [Roadmap](docs/ROADMAP.md), and the
-[Architecture](docs/ARCHITECTURE.md) before changing the live theory path.
-Use the [documentation map](docs/README.md) to find the relevant contract.
+1. Check the [current scope](STATUS.md) and [roadmap](docs/ROADMAP.md).
+2. Find the [owner and a relevant control](docs/HANDOVER.md#current-code-map).
+   The [first calculations](docs/INSTALL_AND_OPERATE.md#first-calculations)
+   exercise the theory and numerical packages independently.
+3. Describe the behavior before and after the change, how to reproduce it
+   and what the evidence establishes. Include the effect on anyone using
+   the result downstream.
+
+**On this page**
+
+- [Scientific priority](#scientific-priority)
+- [Code shape](#code-shape)
+- [Before editing](#before-editing)
+- [Validation](#validation)
+- [Evidence and data](#evidence-and-data)
+- [Documentation](#documentation)
+- [Privacy](#privacy)
+- [Commits and pushes](#commits-and-pushes)
+- [Repository map](#repository-map)
 
 ## Scientific priority
 
@@ -26,7 +42,7 @@ requiring adoption of its whole codebase or completion of its research agenda;
 the [roadmap](docs/ROADMAP.md#p1-a-allocation-framework-capability-and-research-validation)
 owns that allocation.
 
-Every contribution should state:
+Each change should document the following.
 
 - exact subject and proposition;
 - denominator or completeness scope;
@@ -37,15 +53,16 @@ Every contribution should state:
 
 ## Code shape
 
-Until a reviewed architectural cutover, live theory work uses the current stage
-packages:
+Use the [architecture](docs/ARCHITECTURE.md) to locate the implementation.
+Under `prototype/autotqft/` the main responsibilities are as follows.
 
-- `prototype/autotqft/search/`
-- `prototype/autotqft/completion/`
-- `prototype/autotqft/verification/`
-- `prototype/autotqft/identity/`
-- `prototype/autotqft/evidence/`
-- `prototype/autotqft/backends/`
+- `search/`, `completion/`, `verification/`, `identity/`, `evidence/` and
+  `backends/` support mathematical research and exact results.
+- `lattice/` specifies the physical model and problem conditions.
+- `numerical/` implements independent calculations on physical inputs.
+- `realization/` prepares research tasks, connects proposals to numerical
+  work and supports target-aware comparison and feedback.
+- `execution/` supports running the selected calculations.
 
 These locations are not a required final layout. The
 [reconstruction plan](docs/design/theory-development-execution-plan.md#framework-mainline-reconstruction-study)
@@ -87,7 +104,9 @@ exact differential, resource measurement, and one consumer-scoped cutover.
 
 Main remains the primary development/integration worktree. Independent
 development workstreams use separate worktrees where ownership requires them,
-under the [three-session agreement](docs/FULLCHAIN_PARALLEL_WORK.md#objective-and-allocation).
+following the [division of responsibilities](docs/FULLCHAIN_PARALLEL_WORK.md#objective-and-allocation).
+Category research, lattice research and numerical methods have distinct
+scientific responsibilities. Shared execution supports all three.
 Known-long runs use frozen safe copies, fresh external outputs, visible named
 `tmux` sessions, and an observability preflight. Do not start anonymous
 background processes.
@@ -169,12 +188,20 @@ scientific gates remain explicit. Before publication, review privacy, stale
 paths/links, lifecycle, documentation consistency, and the complete outbound
 diff.
 
+Follow the [PR scope and review rules](docs/FULLCHAIN_PARALLEL_WORK.md#pr-scope-boundary).
+Keep theory and repository-wide changes separate from numerical and lattice
+work. Include any consumer updates needed to exercise the change. Review
+the actual proposed commit against its base, including independent review
+across affected areas. The [main branch rules](https://github.com/TanTsiChen/autoTQFT/rules?ref=refs%2Fheads%2Fmain)
+require one approval and dismiss previous approvals when new commits are
+pushed.
+
 Use the repository's safe Git publication procedure and never bypass hooks or
 rewrite shared history without explicit authority.
 
 ## Repository map
 
-- `prototype/autotqft/`: live theory vertical
+- `prototype/autotqft/` contains the category, lattice, numerical, research and execution packages.
 - `prototype/`: claim-scoped research corpus and fixtures
 - `prototype/jl/`: selected live exact kernels plus claim-scoped Julia work
 - `docs/`: current guides, stable contracts, ADRs, and reports

@@ -62,7 +62,7 @@ mathematical cover. Thread count is part of the attempt runtime, not a rank cap.
 The Python owner independently verifies each complete accepted ring and its
 canonical identity. This independent check establishes validity/identity, not
 independent search completeness. See the
-[operating commands](../INSTALL_AND_OPERATE.md#finite-based-ring-enumeration-and-canon)
+[operating commands](../guides/finite-search.md#finite-based-ring-enumeration-and-canon)
 for `run`, `replay`, `compare-replay`, `status`, `build`, `validate` and `canon-*`.
 
 Progress is verdict-inert. Search reports subtree entry/return and internal

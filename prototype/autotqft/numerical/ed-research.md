@@ -5,6 +5,9 @@ choices, not a required experiment list or a phase classifier. The supplied
 question determines the study's scope. Numerical defaults live with operations;
 their accuracy checks do not decide a phase.
 
+<details>
+<summary><strong>Select states, symmetry sectors and sizes</strong></summary>
+
 ## Low-energy information and requested states
 
 Iterative ED uses the qualified matrix-free action and standard eigensolver.
@@ -74,6 +77,11 @@ gap. Do not identify an open sample's first excitation with the bulk gap without
 examining its origin. Neither sphere construction nor every boundary type is
 required for a useful finite assessment.
 
+</details>
+
+<details>
+<summary><strong>Interpret the low-energy spectrum</strong></summary>
+
 ## Origin of the low-energy structure
 
 A stable exterior gap and shrinking manifold width support a gapped manifold;
@@ -108,6 +116,11 @@ limit can distinguish competing explanations when useful. One unique finite
 ground state, one changing degeneracy, or absent modular data is not a general
 phase verdict. Several consistent finite observations can nevertheless justify
 a useful positive or negative physical judgment without a thermodynamic theorem.
+
+</details>
+
+<details>
+<summary><strong>Estimate entanglement and modular data</strong></summary>
 
 ## Entanglement and modular observations
 
@@ -195,6 +208,11 @@ phases, and declare the period basis's orientation, before treating conjugate
 answers as physical ambiguity. Keep remaining finite defects and unresolved
 vacuum hypotheses; this is no permission to conjugate a matrix to match theory.
 
+</details>
+
+<details>
+<summary><strong>Decide on further calculations</strong></summary>
+
 ## Next calculation and stopping
 
 Identify which material uncertainty the next size, geometry, state, precision
@@ -224,3 +242,5 @@ Preserve supported conclusions and remaining uncertainty; neither resource
 limits nor omitted measurements are physical counterevidence. Using a different
 solver on the same already-converged finite instance does not remove its
 finite-size effects.
+
+</details>

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="164" height="122" viewBox="0 0 164 122" role="img" aria-labelledby="title">
+  <title id="title">A Hopf link of two oriented anyon world lines, a and b</title>
+  <style>
+    .a { color: #24628a }
+    .b { color: #ab4a2f }
+    @media (prefers-color-scheme: dark) {
+      .a { color: #76bbdf }
+      .b { color: #f09f7a }
+    }
+    text { font: italic 25px Georgia, 'Times New Roman', serif; text-anchor: middle }
+  </style>
+  <defs>
+    <mask id="under-b" maskUnits="userSpaceOnUse" x="0" y="0" width="164" height="122">
+      <rect width="164" height="122" fill="white"/>
+      <circle cx="82" cy="37" r="7" fill="black"/>
+    </mask>
+    <mask id="under-a" maskUnits="userSpaceOnUse" x="0" y="0" width="164" height="122">
+      <rect width="164" height="122" fill="white"/>
+      <circle cx="82" cy="105" r="7" fill="black"/>
+    </mask>
+  </defs>
+  <g class="a" fill="currentColor">
+    <circle cx="57" cy="71" r="42.2" mask="url(#under-b)" fill="none" stroke="currentColor" stroke-width="3.8"/>
+    <path d="M8 0 -6 -6 -3.5 0 -6 6Z" transform="translate(33.9 106.3) rotate(213.2)"/>
+    <text x="57" y="21">a</text>
+  </g>
+  <g class="b" fill="currentColor">
+    <circle cx="107" cy="71" r="42.2" mask="url(#under-a)" fill="none" stroke="currentColor" stroke-width="3.8"/>
+    <path d="M8 0 -6 -6 -3.5 0 -6 6Z" transform="translate(130.1 35.7) rotate(33.2)"/>
+    <text x="107" y="21">b</text>
+  </g>
+</svg>

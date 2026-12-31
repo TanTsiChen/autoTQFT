@@ -6,6 +6,17 @@
 **Data:** [structured example](square-lattice-coupling-definition.json)  
 **Owner:** [joint interface candidate](../lattice-model-contract-draft.md#joint-lattice-factor-and-coupling-interface-candidate)
 
+**On this page**
+
+- [Source definition and changes](#source-definition-and-changes)
+- [Literal subset](#literal-subset)
+  - [Scalars and references](#scalars-and-references)
+  - [Geometry and physical factors](#geometry-and-physical-factors)
+  - [Lifted occurrences and boundary actions](#lifted-occurrences-and-boundary-actions)
+  - [Terms and validation](#terms-and-validation)
+- [What this example resolves and leaves open](#what-this-example-resolves-and-leaves-open)
+- [Derived binding view](#derived-binding-view)
+
 This example exercises data bindings before choosing a compact family
 language. It does not require AI proposals to list all finite-size terms,
 and it is not an ED implementation or a TQFT candidate. The source is a stated
@@ -38,19 +49,19 @@ both vertical channels on a circumference-two pair contribute. Let E contain
 just the pair `((0,0),(2,1))`, with both endpoints in their displayed lifts.
 The complete Hamiltonian is
 
-\[
+```math
 H=-\sum_{b\in D}\left(\tau_b c^\dagger_{u_b}c_{v_b}
    +\overline{\tau_b}c^\dagger_{v_b}c_{u_b}\right)
  +\sum_r(\mu+W\xi_r)n_r
  +\sum_{p\in E}g_p n_{u_p}n_{v_p}.
-\]
+```
 
 Here `tau` is an arbitrary complex field on D, `xi` a real field on the
 physical factors, and `g` a real field on E. `mu`, `W`, `tau` and `g` have
 energy unit E0; `xi` is dimensionless. The JSON fixes geometry and supports
 but allows these coefficients to vary. The selected instance uses
 
-\[
+```math
 \begin{aligned}
 \tau_{(x,y),(1,0)}/E_0&=1+x/5+y/7+i(1+x+2y)/13,\\
 \tau_{(x,y),(0,1)}/E_0&=2+x/11+y/17+i(2+2x+y)/19,\\
@@ -58,7 +69,7 @@ but allows these coefficients to vary. The selected instance uses
 (\xi_{(0,0)},\xi_{(1,0)},\xi_{(2,0)},\xi_{(0,1)},\xi_{(1,1)},\xi_{(2,1)})
  &=(-1/2,1/3,-1/5,2/5,-1/7,1/11).
 \end{aligned}
-\]
+```
 
 These expressions are an independent source for checking the literal tables.
 The interpreter does not obtain coefficients from this prose or from the
@@ -151,10 +162,10 @@ declared factors in `factor_order`, each once, with the full product basis.
 For a homogeneous local operator O of degree p on factor j, its fixed
 mathematical operation is
 
-\[
+```math
 \iota_j(O)=\left(\bigotimes_{k<j}P_k^p\right)\otimes O
               \otimes\left(\bigotimes_{k>j}I_k\right).
-\]
+```
 
 This is a formal operation for any compatible local matrices, not a rule
 selected by the identifier `F` or `c`. Internal local signs are already in

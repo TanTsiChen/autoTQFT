@@ -13,6 +13,32 @@ reductions, and transfer reusable tools and checked decompositions to another
 model and a numerical consumer. No model-name dispatch, alternate agent host,
 general plugin framework or new category verifier is required.
 
+**On this page**
+
+- [Phase 2: parameter loci and spectral ordering](#phase-2-parameter-loci-and-spectral-ordering)
+- [Phase 3: checked quadratic-fermion reductions](#phase-3-checked-quadratic-fermion-reductions)
+- [Phase 4: cross-model research and numerical consumption](#phase-4-cross-model-research-and-numerical-consumption)
+- [Delivery, validation and maintenance](#delivery-validation-and-maintenance)
+
+<details>
+<summary>All sections</summary>
+
+- [Phase 2: parameter loci and spectral ordering](#phase-2-parameter-loci-and-spectral-ordering)
+  - [P2.1 - Affine parameter constraints and their intersections](#p21---affine-parameter-constraints-and-their-intersections)
+  - [P2.2 - Complete ordering of a finite affine spectrum](#p22---complete-ordering-of-a-finite-affine-spectrum)
+  - [P2.3 - Research-interface and persistence qualification](#p23---research-interface-and-persistence-qualification)
+- [Phase 3: checked quadratic-fermion reductions](#phase-3-checked-quadratic-fermion-reductions)
+  - [P3.1 - Check the complete finite representation and mapping](#p31---check-the-complete-finite-representation-and-mapping)
+  - [P3.2 - Complete spectra, parity and zero modes](#p32---complete-spectra-parity-and-zero-modes)
+  - [P3.3 - Qualify exact algebra and execution cost](#p33---qualify-exact-algebra-and-execution-cost)
+- [Phase 4: cross-model research and numerical consumption](#phase-4-cross-model-research-and-numerical-consumption)
+  - [P4.1 - Complete checked sector decomposition](#p41---complete-checked-sector-decomposition)
+  - [P4.2 - One public numerical consumer of the checked decomposition](#p42---one-public-numerical-consumer-of-the-checked-decomposition)
+  - [P4.3 - Actual AI-written tool transfer](#p43---actual-ai-written-tool-transfer)
+- [Delivery, validation and maintenance](#delivery-validation-and-maintenance)
+
+</details>
+
 ## Phase 2: parameter loci and spectral ordering
 
 ### P2.1 - Affine parameter constraints and their intersections

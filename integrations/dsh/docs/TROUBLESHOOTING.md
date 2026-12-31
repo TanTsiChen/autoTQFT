@@ -31,6 +31,9 @@ print(json.dumps(w.dispatch("finite-symmetry.validate", {"candidate_record_id": 
 EOF
 ```
 
+<details>
+<summary><strong>Launch and composition</strong></summary>
+
 ## Launch and composition
 
 **`dsh: NO_ADAPTER: no adapter registered for provider "<route>"`** at the
@@ -84,6 +87,11 @@ usual cause. Quote the description. Skills are copied from
 `.agents/skills/program-*` into `$DSH_HOME/skills` at launch, so relaunch
 after fixing.
 
+</details>
+
+<details>
+<summary><strong>Worker issues</strong></summary>
+
 ## Worker
 
 **A tool result reads `implementation_failure: worker verb failed:
@@ -114,13 +122,18 @@ identify the stage or prove a deadlock. The bridge request timer is
 `autotqft-worker.config.requestTimeoutMs`. That timer does not itself stop
 computation. `--identity-budget` bounds identity, not completion or verification;
 the generated-method grant bounds only that execution. See the
-[operating instructions](../../../docs/INSTALL_AND_OPERATE.md#generated-category-method-research)
+[operating instructions](../../../docs/guides/category-search.md#generated-category-method-research)
 before changing any of them. Known-long jobs need frozen sources and tmux.
 
 **No `autotqft-dsh-run.json`.** Web mode never writes this manifest. For
 one-shot runs inspect the actual process and launch: the run may still be
 live, interrupted or have failed before final accounting. Do not infer a
 category rejection or discard original complete proofs from this absence.
+
+</details>
+
+<details>
+<summary><strong>Validation outcomes</strong></summary>
 
 ## Validation outcomes
 
@@ -159,6 +172,11 @@ current construction/proof/identity stages. Use prior comparable whole-path
 measurements. Rank alone is not a cost model; do not replace a required
 high-multiplicity question with an easier low-rank result.
 
+</details>
+
+<details>
+<summary><strong>Browser and end-to-end checks</strong></summary>
+
 ## Browser surface and e2e
 
 **Playwright times out on `goto` with `networkidle`.** The page holds a
@@ -189,6 +207,11 @@ directory outside the supplied parent directories. An earlier kept report
 can supply inputs but cannot be reused as writable output. The driver cleans
 only its new `<report root>/runs` after the chain; `--keep` preserves that
 directory for later readers. Never clean inputs or reports with a broad glob.
+
+</details>
+
+<details>
+<summary><strong>Manifest and gates</strong></summary>
 
 ## Manifest and gates
 
@@ -236,3 +259,5 @@ the test belongs to the ordinary G0/G1 kernel; deeper tests remain callable at
 their owning claim boundary. Review additions and removals against
 `docs/REPOSITORY_GOVERNANCE.md`. There is no duplicate entry-count inventory to
 update. Run the affected tests and retain native failure propagation.
+
+</details>

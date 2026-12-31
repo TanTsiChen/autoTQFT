@@ -13,6 +13,15 @@ construction below does not read lattice or support names as instructions.
 It connects to the existing local-space, field and term responsibilities;
 it does not independently specify a Hamiltonian.
 
+**On this page**
+
+- [Candidate data semantics](#candidate-data-semantics)
+  - [Geometry and patterns](#geometry-and-patterns)
+  - [Finite instance and anchor domain](#finite-instance-and-anchor-domain)
+- [Connection to factors, coefficients and terms](#connection-to-factors-coefficients-and-terms)
+- [Reuse and remaining decisions](#reuse-and-remaining-decisions)
+- [Derived comparison view](#derived-comparison-view)
+
 ## Candidate data semantics
 
 The format marker selects the following finite construction, with the same
@@ -226,6 +235,9 @@ Source JSON SHA-256: `34f030f0dd0d11df54fb677c80cbe44e5932a09d24a919f0ac6b89d778
 | kagome | 3 | 6 | [definition](https://github.com/liangdonghu/autoTQFT/blob/f76c64bd20ecd3c07d985f71fd58b497d2cf600e/lattice_contract/lattices/kagome/lattice.md) |
 | lieb | 3 | 4 | [definition](https://github.com/liangdonghu/autoTQFT/blob/f76c64bd20ecd3c07d985f71fd58b497d2cf600e/lattice_contract/lattices/lieb/lattice.md) |
 | checkerboard | 2 | 4 | [definition](https://github.com/liangdonghu/autoTQFT/blob/f76c64bd20ecd3c07d985f71fd58b497d2cf600e/lattice_contract/lattices/checkerboard/lattice.md) |
+
+> [!NOTE]
+> The source repository `liangdonghu/autoTQFT` requires access from its owner.
 
 All coordinate definitions below use the same Cartesian length unit.
 

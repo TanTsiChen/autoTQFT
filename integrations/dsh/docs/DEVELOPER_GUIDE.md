@@ -1,12 +1,28 @@
 # Developer guide: autoTQFT on DeepSeek Harness
 
-This guide explains how the integration is built so that a reviewer can
-trace one candidate from the model's tool call through the worker to the
-evidence owner and back into the run manifest, and so that a developer can
-add a program or change a plugin without breaking a contract. Requirements
+The integration supports research with ordinary files and programs with a
+fixed set of Worker operations. The [program guide](programs.md) lists both
+interfaces. This guide describes how a call reaches the scientific code and
+where a developer can inspect the result. Requirements
 are in [PRD.md](PRD.md), decisions in [DECISIONS.md](DECISIONS.md),
 operation in [OPERATOR_GUIDE.md](OPERATOR_GUIDE.md), and dsh facts in the
 project skill `.agents/skills/deepseek-harness/`.
+
+<details>
+<summary><strong>Contents</strong></summary>
+
+- [1. Layout](#1-layout)
+- [2. How a session is composed](#2-how-a-session-is-composed)
+- [3. The worker protocol](#3-the-worker-protocol)
+- [4. Programs](#4-programs)
+  - [4.1 Adding a program](#41-adding-a-program)
+- [5. Policy and budget](#5-policy-and-budget)
+- [6. Accounting and the run manifest](#6-accounting-and-the-run-manifest)
+- [7. Validation outcomes](#7-validation-outcomes)
+- [8. Tests and gates](#8-tests-and-gates)
+- [9. Conventions](#9-conventions)
+
+</details>
 
 Development follows the repository's
 [task-selection rule](../../../PROJECT_CONTINUITY.md#periodic-scientific-focus-review).
@@ -22,6 +38,8 @@ integrations/dsh/
   packages/bundle/                @autotqft/dsh-bundle (one npm package, subpath exports)
     cordis.patch.yml              bundle patch: persona, disabled base rows, inserted autotqft rows
     src/protocol.ts               shared vocabulary (authority literal, verb roles, tool naming)
+    src/research-files.ts         approved scientific files and command tools
+    src/files-run.ts              ordinary-file research sessions
     src/worker.ts                 ctx.autotqftWorker: Python worker bridge (spawn, JSON-RPC, log, lifetime)
     src/exact-json.ts             integer-preserving reads and model-input leaf decoding at this boundary
     src/tools.ts                  one defineTool per served verb + autotqft_list_programs
@@ -37,22 +55,30 @@ integrations/dsh/
     autotqft-run.cordis.patch.yml    profile patch for accounted runs
     autotqft-web.cordis.patch.yml    profile patch for the browser surface
     autotqft-lattice.cordis.patch.yml  fresh lattice proposer role
+    autotqft-files.cordis.patch.yml    ordinary-file research
+    autotqft-check.cordis.patch.yml    independent proposal check
+    autotqft-numerical.cordis.patch.yml retained Study recovery
+    autotqft-comparison.cordis.patch.yml frozen evidence
+    autotqft-operator.cordis.patch.yml browser operator
     codex-home-auth.cordis.patch.yml  optional native Codex auth overlay
     agent-presets/autotqft/          the browser session's agent preset (persona, skills, todo)
   contracts/                      autotqft-program@v1, autotqft-dsh-run@v1 (+ examples)
   programs/lattice-proposal/       lattice manifest, outside the category union
-  programs/numerical-study/        separate numerical manifest and capability
+  programs/proposal-check/        independent proposal review
+  programs/numerical-study/        recovery of existing numerical jobs
+  programs/operator/               web inventory, preparation and dispatch
   programs/target-comparison/      separate frozen-evidence comparison manifest
   e2e/dsh_e2e.py                  interactive end-to-end driver
   docs/                           PRD, decisions, guides
 prototype/autotqft/
   dshworker.py                    the worker (live-core)
   search/programs/                program registry, manifests, verbs, validate, retained inventory
+  realization/research_host.py   proposal, numerical and comparison sessions
   realization/lattice_task.py     public-reader research input snapshots
   realization/lattice_program.py scoped draft/check/submit/feedback tools
   realization/comparison_program.py frozen target-aware interpretation tools
   realization/study_handoff.py   proposal/study joins and continuation inputs
-scripts/dsh_yield_report.py       yield report over run manifests (G0 test entry)
+scripts/dsh_yield_report.py       yield report over run manifests
 scripts/dsh_bundle_vitest.sh      G2 selector: tsc + vitest
 .agents/skills/program-*/         one skill per program (copied into each run's $DSH_HOME/skills)
 ```
@@ -68,11 +94,36 @@ installed bundle's patch, then the profile's patch. The launcher creates a
 fresh `$DSH_HOME` under the run root and installs the profile with
 `dsh plugin --profile <name> add <packages>`:
 
-| profile | bundles in order | profile patch adds |
-|---|---|---|
-| `autotqft-run` | `@deepseek-ai/dsh-base`, `@autotqft/dsh-bundle` | `agent-default-model` from env; `autotqft-run-startup`; `autotqft-run-surface` |
-| `autotqft-web` | `@deepseek-ai/dsh-base`, `@deepseek-ai/dsh-web-app`, `@autotqft/dsh-bundle` | `agent-default-model`; `agent-presets.default: autotqft`; policy `mode: ask`; `autotqft-web-workspace` |
-| `autotqft-lattice` | `@deepseek-ai/dsh-base`, `@autotqft/dsh-bundle` | lattice persona, selected model, existing run startup/surface; no category slot budget |
+The [launcher](../packages/bundle/src/launch.ts) chooses a
+[profile](../profiles) from the requested program and mode. All profiles load
+`@deepseek-ai/dsh-base` followed by the autoTQFT bundle. Browser profiles
+also load `@deepseek-ai/dsh-web-app` before the autoTQFT bundle.
+
+| Profile | Role |
+| --- | --- |
+| `autotqft-files` | Research with granted files and commands |
+| `autotqft-run` / `autotqft-web` | Category research in a headless or browser session |
+| `autotqft-lattice` / `autotqft-check` | Model proposal or independent review |
+| `autotqft-comparison` | Comparison of frozen numerical records |
+| `autotqft-numerical` | Recovery of an existing Study |
+| `autotqft-operator` | Browser inventory and approved dispatch |
+
+### Ordinary-file sessions
+
+For a new numerical study, [`research_host.py`](../../../prototype/autotqft/realization/research_host.py)
+launches `research-files` with the physical inputs. It starts a separate
+comparison session after the numerical assessment is delivered. That session
+can read both the assessment and the target materials. To trace an episode,
+inspect the two workspaces, their grants and the original reports. A comparison
+can resume independently of the numerical calculation.
+
+The [file profile](../profiles/autotqft-files.cordis.patch.yml) disables the
+Worker bridge, Worker tools, policy and accounting plugins. Its own
+[file tools](../packages/bundle/src/research-files.ts) and
+[run surface](../packages/bundle/src/files-run.ts) handle access to scientific
+files, detached jobs, pauses and delivery. See [workspace setup](../../../docs/guides/numerical-research.md#ordinary-file-numerical-research).
+
+### Worker sessions
 
 The bundle patch replaces the base persona, disables every base row that
 could reach the shell, filesystem, web, subagents, workflows, goals, or the
@@ -155,7 +206,7 @@ history routes, the real DSH snapshot, and a real worker's `run_method` /
 admit and charge two structured model inputs correctly. Refusing an unsafe bare
 input must create neither an experiment nor a scientific conclusion.
 
-`ctx.autotqftWorker` spawns one Python process per dsh process:
+In a Worker session, `ctx.autotqftWorker` starts one Python process:
 
 ```text
 <AUTOTQFT_PYTHON> -B -m autotqft.dshworker --run-root <run root>
@@ -168,7 +219,7 @@ when set `AUTOTQFT_IDENTITY_WALL_SECONDS`, `AUTOTQFT_RETAINED_ROOTS` and
 `AUTOTQFT_METHOD_ROOTS`. Method-development/free-exploration additionally
 receive the launch-owned `AUTOTQFT_METHOD_EXECUTION` grant and selected native
 environment. These host settings are not forwarded to generated source; see
-the [method operating boundary](../../../docs/INSTALL_AND_OPERATE.md#generated-category-method-research).
+the [method operating boundary](../../../docs/guides/category-search.md#generated-category-method-research).
 For `lattice-proposal`, `AUTOTQFT_LATTICE_TASK` names the prepared resource
 snapshot; the launcher removes category retained-root/identity settings.
 
@@ -255,27 +306,25 @@ reopens category evidence through the public exporter; session initialization
 copies bound task bytes. Draft writes and immutable submissions use distinct
 namespaces. Inputs and revisions cannot be overwritten through agent tools.
 
-`numerical-study` is another separately selected program, never a member of
-category free exploration. `AUTOTQFT_NUMERICAL_TASK` supplies only the prepared
-physical model and numeric policy. Its planning, execution and analysis verb
-roles bind complete dense pilots or selected matrix-free partial frames and
-frozen initial analysis. The shared result/history reader preserves the original
-partial archive and unresolved coverage without rerunning numerical checks. The
-`target_blind` class is distinct from answer-blind category search; only its
-own class and `none` are permitted. Its manifest output is
-`finite-numerical-study`, with separate `numerical_study` run accounting and
-zero category slots/validation requests. A completed host session is not a
-completed study, a phase verdict or scientific admission.
+The lattice proposer calls `decide` once to select further research, an
+independent check, a numerical study or a stop. `proposal-check` receives a
+frozen revision through `AUTOTQFT_CHECK_TASK`. The proposer can use the
+returned report to prepare another revision.
 
-`target-comparison` is also served alone. `AUTOTQFT_COMPARISON_TASK` supplies
-the catalogue prepared by `study_handoff`, reusing the existing research-input
-format with a distinct expected role. The `target_aware` class and `assess`
-verb role cannot enter a category or numerical union. The run's separate
-`target_comparison` record binds its input manifest and frozen assessment,
-with zero category slots or verifier calls. It exposes `describe`, `read` and
-`assess`, never a solver or arbitrary-file tool. Tests cover denied cross-role
-calls, bad citations and a second assessment, preservation of failed numerical
-attempts, and an unchanged original analysis returned to a fresh proposer.
+For existing studies, two programs provide access to the original evidence.
+
+- `numerical-study` requires `AUTOTQFT_NUMERICAL_TASK` and the original
+  `AUTOTQFT_NUMERICAL_CONTEXT`. It can inspect, collect and analyze
+  previously admitted work. The [launcher](../packages/bundle/src/launch.ts)
+  and [Worker](../../../prototype/autotqft/dshworker.py) reject a fresh Study.
+  The `numerical_study` record keeps the original physical scope and any
+  unresolved coverage.
+- `target-comparison` receives a catalogue prepared by `study_handoff`
+  through `AUTOTQFT_COMPARISON_TASK`. It exposes `describe`, `read`,
+  `compare_quantity` and `assess`. It can compare selected quantities in
+  frozen evidence and retain one assessment. The `target_comparison`
+  record binds the inputs and assessment. Neither program consumes
+  category slots or runs category verification.
 
 The continuation preparer adds one bound `predecessor` resource to the existing
 lattice input catalogue. The worker resolves it as `previous`, outside the new
@@ -309,10 +358,13 @@ ledger), `prepared_task` (`inputs.json`), `numerical_task`, `execution_receipt`,
 `retained_category` (independent `RECEIPT.json` proof or original
 `RESULT.json` + `SPEC.json` archive) or `unreadable`. A category marker triggers
 the public proof reader; its presence alone grants no validity. Threads group
-rows by the sha256 of their bound `category.json`. `TRANSITIONS` is the
-fixed table; `prepare` calls only `lattice_task.prepare_lattice_task`,
-`proposal_check_program.prepare_check_task`, `study_handoff.prepare_*` and
-`numerical_jobs.prepare`, with briefs and policies chosen by catalogue name.
+rows by the sha256 of their bound `category.json`. The
+[transition table](../../../prototype/autotqft/realization/operator_program.py)
+allows `category_search`, `lattice_task`, `proposal_check`, `check_feedback`,
+`comparison` and `feedback`. Prepared inputs use the existing `lattice_task`,
+`proposal_check_program` and `study_handoff` writers. The operator can
+inspect earlier numerical tasks and receipts. New numerical research goes
+through the [ordinary-file host](../../../docs/guides/numerical-research/proposals.md).
 Every model-supplied path passes `confine()`. `dispatch` assembles the
 `launch.js` argv in code (fixed task sentences, the launch's own route/model/
 effort) and hands it to `tmux_spawn`, which sources `.autotqft/env.local`
@@ -320,14 +372,10 @@ inside the new tmux session; the worker environment carries no credentials.
 Records: `operator/tasks/NNNN-<transition>.json`, `operator/dispatches/NNNN.json`
 and the `operator` ledger field. No run manifest is written.
 
-Real-model tolerance (from the 2026-09-16 episode): a real model tends to
-fill every advertised optional parameter. The verb decorators in
-`lattice_program`, `comparison_program` and `operator_program` therefore drop
-null, empty-string and, for comparison rows, empty-list values before schema
-validation; operator `prepare` and lattice `respond` ignore inputs that do not
-apply to the chosen transition or decision and record them as
-`ignored_inputs`; a comparison refusal names the failing path. A required
-argument is never inferred, and `stop` still requires its `stop_kind`.
+Check arguments against the selected transition or decision. For example,
+a lattice `decide` request with `action=stop` requires `stop_kind`.
+The operator records inputs that do not apply to a transition in
+`ignored_inputs`. A comparison refusal identifies the failing field.
 
 Worker selection: `AUTOTQFT_PROGRAM=<name>` serves that one program;
 `free-exploration` serves every `constructor_state: exists` program plus
@@ -368,7 +416,7 @@ the destination's own execution grant. `propose_method` may name an explicit
 predecessor for explicitly supplied local source and statement, without altering the
 original or inheriting its grant or verdict. Explicit withdrawal blocks
 unchanged application, not inspection. Operational method state has one owner
-in `worker/ledger.json`; the [method guide](../../../docs/INSTALL_AND_OPERATE.md#generated-category-method-research)
+in `worker/ledger.json`; the [method guide](../../../docs/guides/category-search.md#generated-category-method-research)
 describes retained-parent/report inputs and these public operations.
 The statement selects complete scalar/matrix N/F or N/F/R; successful intake
 does not construct a second expected-coordinate set. Missing-coordinate
@@ -550,20 +598,22 @@ grant no validity or identity.
 
 ## 8. Tests and gates
 
-| check | command | gate |
-|---|---|---|
-| worker, programs, refusals through `python -m`, outcome classes, non-blocking stdin, contract enforcement, retired-verb rejection | `"$AUTOTQFT_PYTHON" -B prototype/autotqft/dshworker_test.py` | G1 entry |
-| generic local/API transport, zero-tool trace and output validation | `"$AUTOTQFT_PYTHON" -B -m autotqft.backends.proposal_test` (with `PYTHONPATH=prototype`) | focused control, not an ordinary gate |
-| untrusted presented scalar/matrix profiles: complete accounting, refusals, scalar identity and matrix proof retention | `"$AUTOTQFT_PYTHON" -B prototype/autotqft/search/presented_test.py` (with `PYTHONPATH=prototype`) | G1 entry; matrix proof alone does not establish identity or a method theorem |
-| method development: confined execution, complete scalar/matrix proofs, original negative feedback, fresh-session inspection/derivation/reuse and nonresults | `"$AUTOTQFT_PYTHON" -B prototype/autotqft/search/programs/method_development_test.py` (backend-specific cases skip where confinement is unavailable) | G1 entry; untrusted method history grants neither execution permission nor a new category verdict |
-| operator inventory classification, path confinement, catalogue-only preparation through the existing writers, code-assembled dispatch argv and immutable records | `(cd prototype && "$AUTOTQFT_PYTHON" -B autotqft/realization/operator_program_test.py)` | G1 entry |
-| operator composes only in ask mode; `dispatch` returns `ask`; the real worker's operator verbs compile through the dsh parameter projection | `policy.test.ts` and `operator-role.smoke.test.ts` inside the vitest run | G2 selector |
-| yield report | `"$AUTOTQFT_PYTHON" -B scripts/dsh_yield_report_test.py` | G0 entry |
-| allocation controller | `"$AUTOTQFT_PYTHON" -B scripts/dsh_allocation_controller_test.py` | G0 entry |
-| evidence owner family/route agreement | `"$AUTOTQFT_PYTHON" -B -m autotqft.evidence.finite_symmetry_test` (with `PYTHONPATH=prototype`) | G1 entry |
-| policy, tools, firewall class, budgets, allocation, drift, version pin, and the composition smoke (real CLI, bundle, worker, scripted model; drifted variant; disposal) | `./scripts/dsh_bundle_vitest.sh` with `.autotqft/env.local` sourced | G2 selector |
-| source lifecycle and scientific ownership | `scripts/source_lifecycle_inventory.py --check` | G0 |
-| the whole surface with a real model | `e2e/dsh_e2e.py` | claim-scoped, outside the gate |
+Use the [test selection script](../../../scripts/prepush_suites.sh) from the
+repository root. The [integration checks](checks.md#checks) give the
+environment requirements and commands for individual tests.
+
+| What to check | Selection |
+| --- | --- |
+| Source lifecycle, scientific ownership and a selection of Worker controls | `--common` (default) |
+| Presented scalar and matrix data, evidence ownership and selected Worker and method-development tests | `--theory` |
+| All tests in the Worker and method-development modules, including confined execution where available | `--theory-regressions` |
+| Operator inventory, path restrictions, dispatch, yield and allocation | `--fullchain` |
+| Local and API transport, zero-tool traces and output validation | Focused `autotqft.backends.proposal_test` check |
+| DSH policy, tools, approval, budgets, composition, drift and the CLI version pin | `./scripts/dsh_bundle_vitest.sh` with scripted models |
+| Interactive research with a live model | [End-to-end test](checks.md#interactive-end-to-end-test) for the selected programs |
+
+The last three checks run separately. For changes that cross scientific and
+integration boundaries, see [test selection](../../../docs/guides/testing.md#development-gate-and-domain-checks).
 
 The integration selector binds Python fixture and readback imports to its own
 checkout before running the suite. An environment reused from another session

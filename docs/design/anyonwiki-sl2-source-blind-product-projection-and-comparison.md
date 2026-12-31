@@ -3,6 +3,18 @@
 **Status:** maintained claim-scoped mathematical design. Current evidence and
 order belong to [status](../../STATUS.md) and the [roadmap](../ROADMAP.md).
 
+**On this page**
+
+- [1. Scientific purpose](#1-scientific-purpose)
+- [2. Exact product subject](#2-exact-product-subject)
+- [3. Exact mathematical projection](#3-exact-mathematical-projection)
+- [4. Current owners and independent qualification](#4-current-owners-and-independent-qualification)
+- [5. Complete relabelling fibre](#5-complete-relabelling-fibre)
+- [6. Typed outcomes](#6-typed-outcomes)
+- [7. Qualification controls](#7-qualification-controls)
+- [8. Efficiency boundary](#8-efficiency-boundary)
+- [9. Use and remaining scope](#9-use-and-remaining-scope)
+
 **Scope:** one complete scalar braided presentation, full exact category and
 pseudo-unitary modular checks, then a separate exact source-datum comparison.
 This scalar projection is not the general matrix category verifier.
@@ -59,23 +71,23 @@ Let `d_a` be the canonical positive Frobenius--Perron dimensions of the proved
 pseudo-unitary category, `D` the positive root of `D^2=sum_a d_a^2`, and
 `a*` the unique simple dual derived from N. In the scalar profile, compute
 
-\[
+```math
   \theta_a=\frac{1}{d_a}\sum_c N_{aa}^c d_c R_c^{aa},
-\]
+```
 
 the unnormalised standard categorical matrix
 
-\[
+```math
   s_{\mathrm{EGNO}}(a,b)=
   \sum_c N_{ab}^c\frac{\theta_c}{\theta_a\theta_b}d_c,
-\]
+```
 
 and the accepted AnyonWiki-facing convention
 
-\[
+```math
   S_{\mathrm{AW}}(a,b)=
   \frac{s_{\mathrm{EGNO}}(a^*,b)}{D}.
-\]
+```
 
 Values use exact rational or canonical algebraic literals with the declared
 root order; no decimal selector or tolerance participates. Finite-order
@@ -118,16 +130,16 @@ replay checks all mappings and values, not producer execution.
 For source based ring R and category C, enumerate every exact unit-preserving
 based-ring isomorphism
 
-\[
+```math
   \sigma:R\longrightarrow K_0(C)
-\]
+```
 
 and require `sigma(a*)=sigma(a)*`. Retain every map for which
 
-\[
+```math
   S_{\rm src}(a,b)=S_{\rm AW,C}(\sigma(a),\sigma(b)),\qquad
   h_{\rm src}(a)-h_C(\sigma(a))\in\mathbb Z.
-\]
+```
 
 The fibre is complete, canonically ordered and occurrence-preserving. Do not
 select the first map or silently quotient by conjugation, Galois action,

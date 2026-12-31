@@ -4,6 +4,11 @@ The [common research role](README.md#research-role) and [ED research notes](ed-r
 explain scientific choices. These notes describe existing callable operations,
 not a mandatory pipeline.
 
+[Exact diagonalization](../../../docs/numerics/solvers.md) · [Testset 1](../../../examples/testset-1/README.md) · [Python reference](README.md#operations)
+
+<details>
+<summary><strong>Prepare and retain eigenstates</strong></summary>
+
 ## Physical inputs and ordinary arrays
 
 Use modules under `autotqft.numerical`. Inspect `help` on
@@ -54,6 +59,11 @@ solve. A saved subset cannot recover unretained levels, iteration history or
 the original full spectrum. Preserve that limitation and the original failed
 command separately from the scientific quality of the retained states.
 
+</details>
+
+<details>
+<summary><strong>Measure a local operator</strong></summary>
+
 ## Local observable arithmetic
 
 Reuse the local operators in the interpreted physical input when they express
@@ -88,6 +98,11 @@ double-precision states, or casting the result, cannot restore those digits.
 The same boundary applies to intermediate products and other floating
 functions. Validate new measurement code against appropriate small references
 or independently computable identities before interpreting its output.
+
+</details>
+
+<details>
+<summary><strong>Resolve translations and momenta</strong></summary>
 
 ## Translation analysis of retained columns
 
@@ -165,6 +180,11 @@ the physical action; coordinates do not validate an arbitrary replacement A.
 Choosing which momentum blocks or levels answer the question remains research,
 not a requirement to complete every block.
 
+</details>
+
+<details>
+<summary><strong>Compute entropy and MES overlaps</strong></summary>
+
 ## Entropy
 
 Select integer `region` positions with `basis.indices(physical_factors)` from
@@ -210,3 +230,5 @@ the middle factor the identity; `vectors.overlap` also handles distinct supports
 Physical regions, supported entropy/modular routes and cut comparison are
 described in the [entanglement notes](entanglement.md). The selected solver
 and measurement workspace are described in [resource requirements](resource-requirements.md).
+
+</details>

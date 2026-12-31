@@ -1,24 +1,61 @@
 # Numerical research and evidence
 
-The numerical agent chooses experiments from the physical Hamiltonian, general
-knowledge and retained evidence. Preset low-energy TQFT answers must not enter
-numerical research. The independent
-[`autotqft.numerical` operations](../../prototype/autotqft/numerical/README.md)
-consume physical inputs and ordinary ED/native-MPS state files. The research
-role selects instances, methods and measurements, then retains observations
-and its interpretation for separate target-aware comparison. C executes
-selected commands and exposes progress; it does not choose a research strategy.
+The numerical agent chooses calculations from the physical Hamiltonian,
+constraints, prior observations and available resources. It checks the
+quality of the states and interprets the finite measurements. A separate
+comparison role receives the target predictions. Each question determines
+which measurements are useful and whether a larger calculation is warranted.
 
-The former `first_round` recipe and its CLI/policy are retired. This document
-keeps its historical URL for existing scientific references. The
-[retirement review](../reports/numerical-batch-retirement-2026-09-11.md) records
-the removed behavior and historical reading boundary. No fixed shape sequence,
-mandatory measurement bundle or first-round stage gates fresh research.
-Operating commands belong in [Install and operate](../INSTALL_AND_OPERATE.md#independent-numerical-session).
-This document owns scientific requirements. Its Study-specific request,
-collection and history descriptions apply to original evidence and already
-submitted work under the [retired-producer boundary](../ARCHITECTURE.md#full-chain-and-numerical-owners).
-They are not fresh-operation APIs or dependencies of the independent package.
+<details>
+<summary><strong>Contents</strong></summary>
+
+- [Inputs and ownership](#inputs-and-ownership)
+  - [Research scale, method choice and stopping](#research-scale-method-choice-and-stopping)
+- [Mandatory numerical arithmetic](#mandatory-numerical-arithmetic)
+- [Standard eigensolver boundary](#standard-eigensolver-boundary)
+  - [Spectral failure terminology](#spectral-failure-terminology)
+- [Observable inputs and spectral scope](#observable-inputs-and-spectral-scope)
+  - [Topological comparison boundary](#topological-comparison-boundary)
+  - [Scientific screening order](#scientific-screening-order)
+  - [Finite-size analysis of topological data](#finite-size-analysis-of-topological-data)
+  - [Cost of topological measurements](#cost-of-topological-measurements)
+  - [Consequence for the low-energy consumer](#consequence-for-the-low-energy-consumer)
+  - [Resource-informed size preflight](#resource-informed-size-preflight)
+  - [Explicit conserved-sector representations](#explicit-conserved-sector-representations)
+  - [Small full spectra as pilot studies](#small-full-spectra-as-pilot-studies)
+  - [Adaptive solver and candidate evidence](#adaptive-solver-and-candidate-evidence)
+  - [Independent finite interval counts](#independent-finite-interval-counts)
+- [Explicit size selection and missing evidence](#explicit-size-selection-and-missing-evidence)
+  - [Coverage-limited finite-size gap assessment](#coverage-limited-finite-size-gap-assessment)
+  - [Conditional extrapolation across comparable sizes](#conditional-extrapolation-across-comparable-sizes)
+  - [Generated qualification and numerical-agent improvement](#generated-qualification-and-numerical-agent-improvement)
+  - [Numerical test selection and autonomous acceptance](#numerical-test-selection-and-autonomous-acceptance)
+  - [Local algebra and representation choice](#local-algebra-and-representation-choice)
+- [Scientific size requirements and the current consumer gap](#scientific-size-requirements-and-the-current-consumer-gap)
+  - [Memory and low-energy state coverage](#memory-and-low-energy-state-coverage)
+- [Spectrum and candidate allocation](#spectrum-and-candidate-allocation)
+- [Local, ordered-product and entanglement measurements](#local-ordered-product-and-entanglement-measurements)
+- [Conditional quantities](#conditional-quantities)
+  - [Joint ordinary translation and physical states](#joint-ordinary-translation-and-physical-states)
+  - [Physical prerequisites](#physical-prerequisites)
+- [Execution, review and evidence](#execution-review-and-evidence)
+
+</details>
+
+| Decision | Relevant evidence |
+| --- | --- |
+| Which problem is being solved? | [Physical inputs](#inputs-and-ownership), [arithmetic](#mandatory-numerical-arithmetic) and [solver checks](#standard-eigensolver-boundary) |
+| Which states were actually resolved? | [Sector coverage](#observable-inputs-and-spectral-scope), [spectral gaps and candidate subspaces](#spectrum-and-candidate-allocation) |
+| Is another geometry or size needed? | [Size selection and missing evidence](#explicit-size-selection-and-missing-evidence) |
+| What can distinguish competing explanations? | [Local and entanglement measurements](#local-ordered-product-and-entanglement-measurements) and [conditional quantities](#conditional-quantities) |
+| What should accompany a result? | [Execution, review and evidence](#execution-review-and-evidence) |
+
+Use [numerical operations](../../prototype/autotqft/numerical/README.md)
+on ordinary physical and state files, directly or through the
+[research host](../guides/numerical-research.md#ordinary-file-numerical-research).
+The [former first-round recipe](../reports/numerical-batch-retirement-2026-09-11.md)
+is retired. Study-specific requests and collection formats in this guide
+apply only to [original evidence and already submitted work](../ARCHITECTURE.md#full-chain-and-numerical-owners).
 
 ## Inputs and ownership
 
@@ -1127,9 +1164,9 @@ before it can replace the current full Schmidt calculation.
 
 Likewise, with P the candidate-manifold projector,
 
-\[
+```math
 P O_i O_j P = P O_i P O_j P + P O_i(1-P)O_j P.
-\]
+```
 
 The second term need not vanish. Ground-state wave functions and physical
 operator action include it without computing an excited-state eigenbasis;
@@ -2503,6 +2540,9 @@ registry is a historical capability review. The later D consumer is now
 connected here, with its own qualification and explicit coverage limitations;
 the pinned registry itself supplies no qualification for that implementation.
 
+> [!NOTE]
+> The source repository `liangdonghu/autoTQFT` requires access from its owner.
+
 The dense reference's complete-basis requirement is its own qualification
 scope. Scientific gap studies need a qualified low-energy solver, appropriate
 matrix-free/sparse representations, verified symmetries when used, and covered
@@ -2562,10 +2602,10 @@ scientific or per-size execution gate.
 For an explicit complex128 CSR/CSC matrix with working dimension D, index
 width b_i bytes and nnz stored entries,
 
-\[
+```math
 M_H \simeq (16+b_i)\,\mathrm{nnz}+b_i(D+1),\qquad
 M_{\rm solve}\simeq 2M_H+16D N_{\rm live}+M_{\rm basis}+M_{\rm other}.
-\]
+```
 
 Two sparse matrices are a conservative allowance for a retained matrix and a
 copy; they are not a guaranteed bound on construction or solver temporaries.
@@ -2688,17 +2728,17 @@ dimension. Partial frames instead use every retained prefix with the separate
 index/count/error qualifications described above. The splitting and exterior
 gap are
 
-\[
+```math
 \delta_q=E_q-E_1,\qquad \Delta_q=E_{q+1}-E_q.
-\]
+```
 
 The terminal q has no exterior level. With the consumer's ordered-energy
-error estimate r, allocation requires \(\Delta_q-2r>0\). A resolved q=1 is
+error estimate r, allocation requires $`\Delta_q-2r>0`$. A resolved q=1 is
 retained as a single-state reference. For q>1, also require
 
-\[
+```math
 \frac{\delta_q+2r}{\Delta_q-2r}\leq\eta,\qquad \eta=0.1.
-\]
+```
 
 The initial ratio reuses the earlier
 [`reference_study` policy](../../prototype/autotqft/realization/reference_study.py).
@@ -2726,13 +2766,13 @@ tests require a separately qualified analysis method.
 
 The public `measure(kind="local_regions")` additionally accepts explicit
 bounded `regions`. All transition density matrices
-\(\rho_{mn}=\mathrm{Tr}_{\bar A}|n\rangle\langle m|\) enter the map
-\(D(O)=V^\dagger O V-\mathrm{tr}(V^\dagger O V)I/q\); comparing only
+$`\rho_{mn}=\mathrm{Tr}_{\bar A}|n\rangle\langle m|`$ enter the map
+$`D(O)=V^\dagger O V-\mathrm{tr}(V^\dagger O V)I/q`$; comparing only
 individual-state diagonal density matrices would miss coherent transitions.
 Restrict the local algebra to parity-even Hermitian matrices. The leading
-singular value \(s\) of this Hilbert-Schmidt map gives the floating upper
-estimate \(\|D(O)\|_{op}\leq\sqrt{d_A}s\) for \(\|O\|_{op}\leq1\), since
-\(\|O\|_F\leq\sqrt{d_A}\|O\|_{op}\) and \(\|D(O)\|_{op}\leq\|D(O)\|_F\).
+singular value $s$ of this Hilbert-Schmidt map gives the floating upper
+estimate $`\|D(O)\|_{op}\leq\sqrt{d_A}s`$ for $`\|O\|_{op}\leq1`$, since
+$`\|O\|_F\leq\sqrt{d_A}\|O\|_{op}`$ and $`\|D(O)\|_{op}\leq\|D(O)\|_F`$.
 A normalized Hermitian witness supplies a measured lower value. The induced
 norm is invariant under a unitary change of the supplied frame. Full and
 compressed states share the graded region convention. These finite-frame
@@ -2746,11 +2786,11 @@ For ordinary bosons/qudits this is the whole onsite Hermitian algebra; for
 fermions it deliberately excludes parity-odd onsite operators.
 
 For each allocated subspace with orthonormal columns V and projector P, retain
-the entire \(V^\dagger O_i V\), including off-diagonal entries, and
+the entire $`V^\dagger O_i V`$, including off-diagonal entries, and
 
-\[
+```math
 \left\|V^\dagger O_iV-\frac{\operatorname{Tr}(V^\dagger O_iV)}q I_q\right\|_2.
-\]
+```
 
 The scalar deviation is invariant under a change of basis within this fixed
 subspace. Comparing only diagonal expectations would miss the local
@@ -2759,7 +2799,7 @@ For q=1 this test is vacuous and is labelled accordingly. Vanishing onsite
 deviations do not establish indistinguishability for all bounded regions.
 
 For each selected pair of distinct factors and every pair of the declared onsite basis
-operators, retain the connected correlation in \(P/q\). No translation or
+operators, retain the connected correlation in $P/q$. No translation or
 short-range assumption is used. This state is an explicitly chosen subspace
 mixture, not a claim about a prepared pure state or a thermal ensemble.
 An explicit `kind: products` request instead supplies ordered words of

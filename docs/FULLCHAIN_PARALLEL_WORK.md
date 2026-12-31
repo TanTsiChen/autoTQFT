@@ -12,6 +12,27 @@ validation linked in the handoff; a local finding or PR comment is not enough.
 Earlier C implementation instructions remain in Git and the
 [backend qualification report](reports/numerical-execution-backend-qualification-2026-09-09.md).
 
+<details>
+<summary><strong>Contents</strong></summary>
+
+- [Objective and allocation](#objective-and-allocation)
+  - [Incremental numerical receiving and adoption](#incremental-numerical-receiving-and-adoption)
+- [Public-contract evolution](#public-contract-evolution)
+  - [Producer and direct-consumer changes](#producer-and-direct-consumer-changes)
+  - [Real E2E acceptance of numerical scientific deliveries](#real-e2e-acceptance-of-numerical-scientific-deliveries)
+  - [Shared host adapter changes](#shared-host-adapter-changes)
+- [Starting and closing work](#starting-and-closing-work)
+  - [Review and checkout identity](#review-and-checkout-identity)
+- [Storage responsibility at handoff](#storage-responsibility-at-handoff)
+- [PR scope boundary](#pr-scope-boundary)
+- [Accepted full-chain handoffs](#accepted-full-chain-handoffs)
+  - [Theory category-input handoffs](#theory-category-input-handoffs)
+- [Numerical execution and recovery](#numerical-execution-and-recovery)
+- [Retained source copies and dependencies](#retained-source-copies-and-dependencies)
+- [Context, scientific isolation and delegation](#context-scientific-isolation-and-delegation)
+
+</details>
+
 ## Objective and allocation
 
 The scientific objective is to propose lattice Hamiltonians for qualified
@@ -467,13 +488,13 @@ relevant intervening delta before declaring the new head checked.
 Record publication, receiving and review identities in the existing task/PR
 record. Retire an obsolete review copy after its consumers have ended, retaining
 required evidence and a restoration route for any source still needed under the
-[source lifetime rule](INSTALL_AND_OPERATE.md#safe-copy-rule).
+[source lifetime rule](guides/execution.md#safe-copy-rule).
 This requires no permanent review session, new controller or current-code lock
 on completed scientific results.
 
 ## Storage responsibility at handoff
 
-Apply the [work-unit storage lifecycle](INSTALL_AND_OPERATE.md#close-completed-work-without-retaining-every-working-copy).
+Apply the [work-unit storage lifecycle](guides/execution.md#close-completed-work-without-retaining-every-working-copy).
 Each creator owns its temporary source, staging and transfer copies. Receivers
 declare remaining path/runtime dependencies and release them explicitly when
 finished. Reuse suitable source/environments, keep independent run outputs and
@@ -657,7 +678,7 @@ agreement. Keep machine-local dependency locations in ignored local records.
 
 Detached worktrees are computation, validation or review snapshots, not extra
 development owners. Known-long work follows the existing
-[safe-copy rule](INSTALL_AND_OPERATE.md#safe-copy-rule). Preserve independent
+[safe-copy rule](guides/execution.md#safe-copy-rule). Preserve independent
 write roots and measured aggregate resource headroom.
 
 ## Context, scientific isolation and delegation

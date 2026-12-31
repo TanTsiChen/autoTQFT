@@ -1,16 +1,20 @@
 # Entanglement evidence
 
-Read this when selecting or interpreting an entropy measurement. An accurate
-entropy is a property of a specified state and partition; its topological
-interpretation needs additional physical premises. None of these observations
-is a mandatory gate on another measurement or a standalone phase classifier.
-Independent TEE supplies supporting evidence or a cross-check when informative;
-it need not be repeated in every study with useful modular data. D and log(D)
-inferred from S remain dependent modular evidence, not measured entropy.
+[Contents](../../../docs/README.md) · [Topological signatures](../../../docs/NUMERICAL_SIMULATIONS.md#topological-signatures)
+
+**An entropy measurement depends on both the state and the partition.** A topological interpretation also requires the right geometry and a check that the low-energy states resolve the relevant sectors.
+
+> [!NOTE]
+> An independent measurement of topological entanglement entropy can support a phase assignment. A value inferred from the modular *S* matrix shares the evidence behind *S*.
+
+[Modular data from MES](../../../docs/numerics/modular-data.md) · [Disk partitions on a lattice](../../../docs/numerics/entropy.md)
+
+<details>
+<summary><strong>Specify a region and check its winding</strong></summary>
 
 ## Regions and state coordinates
 
-Use the lattice contract's physical geometry and the basis saved with each
+**Choose the physical region.** Use the lattice contract's physical geometry and the basis saved with each
 state. `Geometry.window(bounds)` samples a half-open box in **cell coordinates**
 including basis offsets. The intervals are in cell units, not fractions of
 the full torus. For skew primitive vectors the physical box is a parallelogram.
@@ -20,12 +24,14 @@ is different and appears in `periodic_full_axes`. On an open direction,
 `open_cell_boundary_axes` describes contact with the reference-cell box,
 not a proof about the model's microscopic edge termination.
 
-A selection is not a discrete-connectivity certificate. Inspect sparse or
+**Check connectivity.** Inspect sparse or
 pinched samples and the relevant unions at the physical scale. Do not silently
 use arbitrary interaction bonds as a spatial mesh. A valid small continuum
 region may contain too few factors for the intended subtraction.
 
-When a justified spatial graph is available,
+<a id="check-winding"></a>
+
+**Check winding.** When a justified spatial graph is available,
 `geometry.support_components(physical_factors, lifted_edges)` reports its induced
 connected components and the exact integer windings of closed graph walks.
 Each edge is a pair of physical `(cell, basis_name)` endpoints **before** periodic
@@ -35,9 +41,9 @@ The returned winding basis is unoriented. A graph with no periodic winding can
 still surround a local hole or have a pinch, so these facts are not a disk/annulus
 certificate or a physical-width criterion. The operation neither constructs a
 mesh from H nor accepts/refuses an entropy measurement. See its function help
-for endpoint conventions.
+for endpoint conventions. The [winding check report](../../../docs/reports/numerical-support-winding-2026-10-18.md) describes the implementation and tests.
 
-Map each selection to the current state order:
+**Map sites to the current state order.** The basis determines the indices for the selected sites.
 
 ```python
 window = geometry.window(bounds)
@@ -60,6 +66,11 @@ A torus band supplied by `geometry.torus_band` has two winding boundaries.
 Neither an ordinary interval along a tensor chain nor every torus band is
 a contractible physical disk.
 
+</details>
+
+<details>
+<summary><strong>Select an entropy measure</strong></summary>
+
 ## What each method measures
 
 | Construction | Required information | Conditional interpretation |
@@ -77,7 +88,9 @@ equal a theoretical constant. These premises follow the constructions of
 [Kitaev–Preskill](https://arxiv.org/abs/hep-th/0510092) and
 [Levin–Wen](https://arxiv.org/abs/cond-mat/0510613).
 
-The torus Renyi-2 contrast used by
+[Illustrated disk construction and entropy formula](../../../docs/numerics/entropy.md)
+
+The torus Rényi-2 contrast used by
 [Zhu–Sheng–Haldane](https://arxiv.org/abs/1305.2255) compares coherent
 superpositions, not the classical entropy of an equal mixture. Finding MES
 minima alone does not find the maximum. Keep the measured extrema and their
@@ -87,18 +100,23 @@ ferromagnetic product rays span a space with contrast log(2). Thus the contrast
 needs independent evidence about the low-energy manifold and its origin.
 D inferred from S is also useful, but is not independent entropy evidence.
 
+</details>
+
+<details>
+<summary><strong>Evaluate entropy and choose the MES objective</strong></summary>
+
 ## ED and native MPS calculations
 
-For ED, `vectors.entropy` gives von Neumann and Renyi-2 entropies of explicit
+For **ED**, `vectors.entropy` gives von Neumann and Renyi-2 entropies of explicit
 graded cuts. `vectors.schmidt_blocks` can supply coefficients for a scoped
 observable calculation with standard numerical routines; no new state solve
 is needed to form a coherent ray in the supplied span. Optimization returns
 candidates and diagnostics, not a proof of a global extremum or MES completeness.
 
-For MPS, `mps.entropy(..., n=1)` and `n=2` are distinct native measurements.
+For **MPS**, `mps.entropy(..., n=1)` and `n=2` are distinct native measurements.
 Keep states canonically prepared and use the documented segment/segment2/bond
 or swap path. Inspect the actual swap truncation and refine it when needed.
-Converged DMRG energy does not by itself qualify a new reordered cut.
+**Check convergence again after reordering the sites for a new cut.**
 Check constituent entropies as well as their subtraction: errors can cancel
 in the final number. Reuse an existing suitable state; changing a region
 alone does not require rerunning DMRG.
@@ -111,8 +129,14 @@ entropy constant does not establish order by itself.
 
 ## Choosing the MES entropy objective
 
-`mes.minimize_entropy` and `mps_mes.minimize_entropy` default to Renyi-2 (`n=2`);
-explicit `n=1` minimizes von Neumann entropy. Fixed-state entropy measurements
+Both `mes.minimize_entropy` and `mps_mes.minimize_entropy` support two objectives.
+
+| Parameter | Entropy |
+| --- | --- |
+| `n=2` (default) | **Second Rényi entropy** |
+| `n=1` | **von Neumann entropy** |
+
+Fixed-state entropy measurements
 do not change the objective of a completed search. An entropy-order comparison
 can be useful when finite candidate rays remain consequentially ambiguous or
 when reproducing a stated method. It is not a mandatory second search or an
@@ -151,6 +175,11 @@ preparation only when actually reused. These
 observations supply research choices, not a time limit, physical threshold
 or automatic method selector.
 
+</details>
+
+<details>
+<summary><strong>Map the cuts to the numerical basis</strong></summary>
+
 ## Physical coordinates in numerical calls
 
 Select a physical region using the contract's positions and boundaries; then
@@ -163,22 +192,27 @@ the old integers. For a contract `geometry.torus_band(...)` result, retain
 This lookup does not decide whether the region is suitable for TEE or MES.
 For lifted rectangular patches, `geometry.window(bounds)` includes basis
 offsets and reports full-period identifications and open-cell-box contact.
-The [entanglement notes](entanglement.md) explain region and method choices
-when needed; entropy arithmetic does not certify their physical applicability.
+Choose a [region](#regions-and-state-coordinates) and an [entropy measure](#what-each-method-measures) appropriate to the physical question.
+
+</details>
+
+<details>
+<summary><strong>Interpret overlaps and compare cuts</strong></summary>
 
 ## Conditional modular routes
 
-The two-cut phase-fixed representative is conditional on physical oriented
-cuts and their label/Abelian-anchor choices; it is not automatically a uniquely
-labelled S. With three suitable cycles and their explicit assumptions,
-`modular.s_from_three_cuts` consumes the three measured cross-overlap matrices.
+See the [MES overlap diagram and the two- and three-cut methods](../../../docs/numerics/modular-data.md#mes-overlaps) for the overlap conventions.
+
+- **Two cuts.** The phase-fixed overlap depends on the cut orientations, label assignments and choice of Abelian reference states.
+- **Three cuts.** With three suitable cycles and their explicit assumptions, `modular.s_from_three_cuts` combines the three measured cross-overlap matrices.
+
 See `help(modular)` and the extraction functions for conventions and limitations.
 These built-in formulas are not an exhaustive list of extraction methods. MES
 is required by these cut-based formulas, not by every possible S/T route. Choose
 a method for its physical assumptions and feasible measurements. An unavailable
 rotation or an unqualified cut excludes that route, not the observable in
 principle; report which route was examined and what remains unmeasured.
-No T follows from two-cut overlaps alone. For the physical-action route, the
+**Two-cut overlaps alone cannot determine *T*.** For the physical-action route, the
 operation and its applicability are a separate measurement, not a guessed site
 permutation.
 
@@ -201,3 +235,5 @@ matrices. Neither a full basis change nor an arbitrary best label match establis
 anyon identification or turns a supplied action into a modular operation.
 These are compositions of the existing overlaps and standard linear algebra;
 no separate comparison mode or state-solver record is needed.
+
+</details>

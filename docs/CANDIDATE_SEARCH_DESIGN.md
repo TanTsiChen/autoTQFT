@@ -7,6 +7,28 @@ Research also produces useful methods, mathematical arguments and informative
 failures. These feed subsequent experiments and separately qualified tool
 improvements; they do not count as category identities or proof by themselves.
 
+<details>
+<summary><strong>Contents</strong></summary>
+
+- [Search contract](#search-contract)
+- [Terminal path](#terminal-path)
+- [Coordinates](#coordinates)
+  - [Bounded-enumeration/coverage coordinate](#bounded-enumerationcoverage-coordinate)
+  - [Symmetry/structured-construction coordinate](#symmetrystructured-construction-coordinate)
+- [Proposal methods](#proposal-methods)
+- [Allocation and scoring](#allocation-and-scoring)
+- [Cheap filters](#cheap-filters)
+- [Completion](#completion)
+- [Verification and identity](#verification-and-identity)
+- [Retention](#retention)
+- [Source blindness and external comparison](#source-blindness-and-external-comparison)
+- [Performance and observability](#performance-and-observability)
+- [Conservative resume](#conservative-resume)
+- [Live implementation](#live-implementation)
+- [Deliberate nondecisions](#deliberate-nondecisions)
+
+</details>
+
 This document defines the maintained search design. Current priorities are in
 [the roadmap](ROADMAP.md), and exact live ownership is in
 [the architecture](ARCHITECTURE.md).

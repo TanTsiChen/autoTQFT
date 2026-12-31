@@ -9,6 +9,18 @@ This is a dependency index, not a literature search corpus or a claim of
 bibliographic completeness. Its use and review rules are owned by the
 [scientific reference policy](SCIENTIFIC_REFERENCE_POLICY.md).
 
+<details>
+<summary><strong>Selected topics</strong></summary>
+
+- **Fusion categories** · [Dimensions](#ostrik_fpdim_d_numberarxiv_0810_3242v2) · [Fusion coefficients](#verlinde_fusion_from_modular_sdoi_101016_0550-3213_88_90603-7) · [Rigidity](#eno_ocneanu_rigidity_fixed_fusion_rulesarxiv_math_0203060v11) · [Pivotal structure](#eno_pseudo_unitary_canonical_pivotalarxiv_math_0203060v11)
+- **Anyon theories** · [Super-modular categories](#bruillard_et_al_super_modulararxiv_1603_09294v3) · [Fermion condensation](#aasen_lake_walker_super_quotientarxiv_1709_01941v2) · [Centralizers](#egno_centralizertensor_categories_2015_section_8_20) · [Limits of modular data](#mignard_schauenburg_modular_data_incompletearxiv_1708_02796v2)
+- **Quantum computation** · [Density of braid representations](#freedman_larsen_wang_fibonacci_densitymath_0103200v1) · [Universality](#brylinski_universal_gatesquant-ph_0108062v1) · [Stabilizers](#gottesman_stabilizerquant-ph_9705052v1)
+- **Lattice realizations** · [Toric code](#kitaev_toric_codearxiv_quant_ph_9707021v1) · [String nets](#levin_wen_string_net_constructionarxiv_cond_mat_0404617v2) · [Coupled wires](#teo_kane_coupled_wire_constructionarxiv_1111_2617v1)
+- **Observables** · [Topological entanglement entropy](#kitaev_preskill_vacuum_disk_entropyarxiv_hep_th_0510092v2) · [Entanglement and braiding](#zhang_grover_vishwanath_mes_interferometryarxiv_1412_0677v2) · [Momentum polarization](#tu_zhang_qi_momentum_polarizationarxiv_1212_6951v1) · [Lattice shear](#you_cheng_lattice_shear_modular_matricesarxiv_1502_03192v1)
+- **Numerical methods** · [SLEPc](#slepc_hermitian_block_methods3251) · [SciPy](#scipy_low_energy_algorithms1180) · [PRIMME](#primme_python_hermitian_interface323) · [Perturbation bounds](#li_hermitian_perturbationlawn84_1996)
+
+</details>
+
 ### `Freedman_Larsen_Wang_Fibonacci_density@math_0103200v1`
 
 - **Source:** Michael H. Freedman, Michael J. Larsen and Zhenghan Wang, [*The two-eigenvalue problem and density of Jones representation of braid groups*](https://arxiv.org/pdf/math/0103200v1).

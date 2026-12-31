@@ -7,6 +7,63 @@
 Scope: categorical and typed-TQFT claims, Hamiltonian implementation, and
 lattice-realization evidence
 
+<details>
+<summary><strong>Contents</strong></summary>
+
+- [1. Purpose](#1-purpose)
+- [2. Epistemic layers](#2-epistemic-layers)
+- [3. The proposition is the unit of verification](#3-the-proposition-is-the-unit-of-verification)
+  - [3.1 Quantifier scope is mandatory](#31-quantifier-scope-is-mandatory)
+  - [3.2 Absence is not a negative result](#32-absence-is-not-a-negative-result)
+  - [3.3 Scientific type is part of the proposition](#33-scientific-type-is-part-of-the-proposition)
+  - [3.4 Verifier qualification is not candidate evidence](#34-verifier-qualification-is-not-candidate-evidence)
+- [4. Orthogonal status axes](#4-orthogonal-status-axes)
+  - [4.1 Exact scientific outcome](#41-exact-scientific-outcome)
+  - [4.2 Run status](#42-run-status)
+  - [4.3 Applicability](#43-applicability)
+  - [4.4 Claim lifecycle](#44-claim-lifecycle)
+  - [4.5 Evidence validity](#45-evidence-validity)
+  - [4.6 Evidence availability](#46-evidence-availability)
+  - [4.7 Current-policy coverage](#47-current-policy-coverage)
+  - [4.8 Agreement](#48-agreement)
+  - [4.9 Revalidation job](#49-revalidation-job)
+- [5. Verification profiles form a versioned DAG](#5-verification-profiles-form-a-versioned-dag)
+  - [5.1 Atomic predicates and aggregate membership](#51-atomic-predicates-and-aggregate-membership)
+  - [5.2 Verification frontier](#52-verification-frontier)
+- [6. Exact proof and exact refutation](#6-exact-proof-and-exact-refutation)
+  - [6.1 Exactness policy](#61-exactness-policy)
+  - [6.2 Proof certificates](#62-proof-certificates)
+  - [6.3 Refutation certificates](#63-refutation-certificates)
+  - [6.4 Generic checkers, not candidate-specific code](#64-generic-checkers-not-candidate-specific-code)
+- [7. Derived topological data are claims too](#7-derived-topological-data-are-claims-too)
+- [8. Human and language-model boundaries](#8-human-and-language-model-boundaries)
+  - [8.1 Machine claims are immutable](#81-machine-claims-are-immutable)
+  - [8.2 Human contributions](#82-human-contributions)
+  - [8.3 Language-model contributions](#83-language-model-contributions)
+- [9. Hamiltonian specification and implementation claims](#9-hamiltonian-specification-and-implementation-claims)
+  - [9.1 Separate implementation propositions](#91-separate-implementation-propositions)
+  - [9.2 What implementation conformance does not imply](#92-what-implementation-conformance-does-not-imply)
+- [10. Numerical lattice evidence is not exact verification](#10-numerical-lattice-evidence-is-not-exact-verification)
+  - [10.1 Realization proposition vocabulary](#101-realization-proposition-vocabulary)
+  - [10.2 Reproducibility and determinism](#102-reproducibility-and-determinism)
+  - [10.3 Observable matching contract](#103-observable-matching-contract)
+  - [10.4 Analysis multiverse](#104-analysis-multiverse)
+  - [10.5 Competing hypotheses and open-world inference](#105-competing-hypotheses-and-open-world-inference)
+  - [10.6 Numerical evidence axes and summaries](#106-numerical-evidence-axes-and-summaries)
+  - [10.7 Abstention is required behavior](#107-abstention-is-required-behavior)
+- [11. Human interpretation of numerical evidence](#11-human-interpretation-of-numerical-evidence)
+- [12. Dynamic datasets and claim stability](#12-dynamic-datasets-and-claim-stability)
+- [13. Aggregation and human-readable presentation](#13-aggregation-and-human-readable-presentation)
+- [14. Required system invariants](#14-required-system-invariants)
+- [15. Illustrative examples](#15-illustrative-examples)
+  - [15.1 A supplied associator fails](#151-a-supplied-associator-fails)
+  - [15.2 A category fails a unitary target profile](#152-a-category-fails-a-unitary-target-profile)
+  - [15.3 A lattice candidate matches partial topological data](#153-a-lattice-candidate-matches-partial-topological-data)
+  - [15.4 Finite-size conclusions depend on the fit](#154-finite-size-conclusions-depend-on-the-fit)
+- [16. Policy extension rule](#16-policy-extension-rule)
+
+</details>
+
 ## 1. Purpose
 
 This policy distinguishes what evidence supports each scientific claim and how
@@ -82,15 +139,15 @@ envelope and vocabularies are maintained in [CORE_MODEL.md](CORE_MODEL.md).
 
 Negative results are especially dangerous when their quantifiers are omitted. For example, if a supplied associator fails a pentagon equation, the checker has established
 
-\[
+```math
 \neg P(N,F_{\mathrm{given}}),
-\]
+```
 
 not
 
-\[
+```math
 \neg\exists F\;P(N,F).
-\]
+```
 
 Likewise:
 
@@ -448,8 +505,8 @@ and an unrelated completed run cannot be paired by ingestion.
 
 Examples include object Frobenius--Perron dimensions, separate left and right
 pivotal dimensions, spherical object and global dimensions, unitary object
-quantum dimensions and \(\mathcal D\), unnormalized categorical \(S\), normalized modular
-\(\mathcal S\), topological twists, framed/projective \(T\), a multiplicative
+quantum dimensions and $`\mathcal D`$, unnormalized categorical $S$, normalized modular
+$`\mathcal S`$, topological twists, framed/projective $T$, a multiplicative
 central-charge phase or declared real lift, Frobenius--Schur indicators,
 mapping-class-group representations, link or manifold invariants, condensable
 algebras, and boundary data. Each name denotes a registered datum type rather
@@ -762,17 +819,17 @@ modulo a declared period, and a chosen real lift.
 
 Potential observables include ground-state-sector structure, bulk gaps, local
 indistinguishability, estimators of unitary object quantum dimensions and
-\(\mathcal D\), topological entanglement entropy, modular transformations
-compared with registered normalized \(\mathcal S\) and framed/projective
-\(T\) targets, topological twists, braiding or fusion observables, a
+$`\mathcal D`$, topological entanglement entropy, modular transformations
+compared with registered normalized $`\mathcal S`$ and framed/projective
+$T$ targets, topological twists, braiding or fusion observables, a
 central-charge phase or declared chiral-central-charge lift, quantized
 responses, and spin-structure or fermion-parity sectors. No fixed subset is
 universally sufficient.
 
 A matching set MUST be justified relative to the competing hypotheses.
-Ground-state degeneracy and unitary total quantum dimension \(\mathcal D\), for
+Ground-state degeneracy and unitary total quantum dimension $`\mathcal D`$, for
 example, may fail to distinguish different TQFTs. Matching a declared
-normalized \(\mathcal S\) and framed/projective \(T\) pair also need not
+normalized $`\mathcal S`$ and framed/projective $T$ pair also need not
 distinguish every inequivalent category. Lack of a measured contradiction is
 not unique identification.
 
@@ -1038,9 +1095,9 @@ globally `invalid` nor a member of the declared unitary profile.
 ### 15.3 A lattice candidate matches partial topological data
 
 Suppose finite-size data are compatible with the target's ground-state count
-and registered unitary total quantum dimension \(\mathcal D\), but the same
+and registered unitary total quantum dimension $`\mathcal D`$, but the same
 data are compatible with another TQFT and the requested normalized modular
-\(\mathcal S\) and framed/projective \(T\) data have not been extracted. A
+$`\mathcal S`$ and framed/projective $T$ data have not been extracted. A
 valid assessment is:
 
 ```text

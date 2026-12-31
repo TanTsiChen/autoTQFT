@@ -1,20 +1,42 @@
-# Categorical refinement profiles — accepted design scope
+# Categorical refinements and physical interpretation
 
-**Audience:** theory-track builders and rule-evolution reviewers
-**Status:** optional properties of complete NF/NFR are the bounded current
-delivery. The broader claim-scoped catalogue under ADRs 0018 and 0022 remains
-partial research design, not an admission or first-release gate. Current priority
-and completion state are owned by the [roadmap](../ROADMAP.md).
-**Owner:** `T-UNIT-RIB`
-**Authority:** ADR 0017 fixes the semantic separations. ADR 0018 records the
-historical exhaustive-catalogue quantifiers, not a requirement on each general
-FC/BFC product. This document owns the refinement design.
+Start from a complete verified presentation. The original proof remains
+valid independently of any further question about the category.
 
-Current-consumer review: 2026-10-24. The equations and finite-window completeness
-requirements below apply when that exhaustive catalogue is claimed; they do not
-require every research NF/NFR result to supply every refinement. The current owners
-and open limits are separated from retired proposal protocols in the
-[implementation snapshot](#retained-claim-scoped-implementation-snapshot).
+<details>
+<summary><strong>Contents</strong></summary>
+
+- [Scientific proposition](#scientific-proposition)
+- [Current optional property supplement](#current-optional-property-supplement)
+- [Category-level topological qualification](#category-level-topological-qualification)
+  - [Direct interpretation of the given braiding](#direct-interpretation-of-the-given-braiding)
+- [Selected fermionic torus refinement](#selected-fermionic-torus-refinement)
+- [Exhaustive-catalogue quantifiers (separate research scope)](#exhaustive-catalogue-quantifiers-separate-research-scope)
+- [Parent unitarizability and child compatibility are separate axes](#parent-unitarizability-and-child-compatibility-are-separate-axes)
+- [Exact coordinate contracts](#exact-coordinate-contracts)
+  - [Pivotal and spherical children](#pivotal-and-spherical-children)
+  - [Balanced and ribbon children](#balanced-and-ribbon-children)
+  - [Parent-unitarity and child-compatible-unitarity witnesses](#parent-unitarity-and-child-compatible-unitarity-witnesses)
+- [Joint equivalence, storage, and completeness](#joint-equivalence-storage-and-completeness)
+- [Implementation order inside theory step 5](#implementation-order-inside-theory-step-5)
+- [Retained claim-scoped implementation snapshot](#retained-claim-scoped-implementation-snapshot)
+- [Accepted rule-evolution decision](#accepted-rule-evolution-decision)
+
+</details>
+
+| Question | Operation and evidence |
+| --- | --- |
+| Does a supplied structure satisfy the required identities? | [Optional property checks](#current-optional-property-supplement) evaluate the proposed witnesses. |
+| What follows from this presentation without choosing a profile? | [Category-level qualification](#category-level-topological-qualification) separates the state sum from conclusions about the given braiding. |
+| Can the supplied braiding describe a unitary bulk anyon theory? | [Direct classification](#direct-interpretation-of-the-given-braiding) records a physical decision and its reason on the same report. |
+| What does a specified spin extension predict? | [Spin refinement](#selected-fermionic-torus-refinement) uses the two original proofs, a fermion and an embedding. |
+| Have all refinements been classified up to equivalence? | [Catalogue completeness](#exhaustive-catalogue-quantifiers-separate-research-scope) additionally requires quantified coverage and quotient proofs. |
+
+The [worked example](../INSTALL_AND_OPERATE.md#verify-a-category-and-interpret-its-braiding)
+runs the direct check. The [roadmap](../ROADMAP.md#topological-predictions-and-comparison)
+separates the remaining observable and consumer work. The catalogue
+requirements under ADRs 0017, 0018 and 0022 apply when a complete
+classification is claimed.
 
 ## Scientific proposition
 
@@ -91,7 +113,7 @@ Updating the TQFT interpreter, category-input view and downstream task bridge be
 to [#538](https://github.com/TanTsiChen/autoTQFT/issues/538), in an independent PR.
 This supplement changes none of those interfaces or their physical claims. Theory
 co-reviews the mathematical join; full-chain owns downstream receiving. See the
-[direct operation](../INSTALL_AND_OPERATE.md#optional-category-properties).
+[direct operation](../guides/categories.md#optional-category-properties).
 
 ## Category-level topological qualification
 
@@ -103,7 +125,7 @@ guess all extra witnesses. `evidence.tqft.qualify(root)` reads that proof;
 The operation returns a derived report, not an editable proof supplement, a
 replacement category, another DB or a mandatory acceptance gate.
 
-The first implementation decides spherical-structure existence on the fixed
+The calculation decides spherical-structure existence on the fixed
 NF using the full pivotal operators and [Bartlett's Theorem 5.4](https://arxiv.org/abs/1502.02882v2).
 The scalar sign equations are solved over F2 and replayed exactly; no list of
 all refinements is materialized. For NFR, the spherical trace of self-braiding
@@ -132,11 +154,12 @@ not a parity-projected or symmetry-resolved entropy. Nonunitary branches do not
 receive this physical prediction. Bosonic T is diag(twists), without a framing
 factor; c modulo eight does not determine absolute c or exp(-2*pi*i*c/24).
 
-Selected fermionic spin-sector maps and GSD need additional input; see the
-bounded [#647 operation below](#selected-fermionic-torus-refinement).
-Full-chain receiving/comparison is [#648](https://github.com/TanTsiChen/autoTQFT/issues/648),
-not part of this mathematical producer. Entanglement spectrum is excluded from
-this batch. Neither outstanding issue blocks ordinary complete FC/BFC validity.
+The [spin refinement](#selected-fermionic-torus-refinement) computes
+spin-sector maps and parity dimensions for a specified extension. The
+[comparison work](../ROADMAP.md#topological-predictions-and-comparison)
+concerns the downstream use of predictions. These operations are separate
+from verification of a fusion or braided fusion category. The qualification
+report makes no entanglement-spectrum prediction.
 
 Each branch says `PROVED`, `DISPROVED` or `UNRESOLVED` at its stated subject.
 `unitarizable.value` is true from an exact positive metric or the pointed-category
@@ -144,8 +167,9 @@ theorem; false from non-pseudounitarity; otherwise null. A failed identity metri
 is never a negative existence result. Sphericity and nonunitary TQFT remain useful
 independently of positive metrics. An sVec center with an incompatible selected
 ribbon structure leaves alternative spherical choices unresolved, not excluded.
-NF alone leaves direct braided interpretations unresolved; state-sum qualification
-does not solve for another braiding or full center data. Operational failure is a
+For NF alone the mathematical braiding branches remain unresolved. The
+direct physical decision is `unsupported` because there is no supplied R.
+State-sum qualification does not solve for a braiding or full centre data. Operational failure is a
 nonresult, not a mathematical negative. There is no universal unitarizability,
 all-braidings or microscopic-phase decision claim.
 
@@ -180,7 +204,7 @@ independently specified targets.
 
 ### Direct interpretation of the given braiding
 
-The [direct classification](https://github.com/TanTsiChen/autoTQFT/issues/749)
+The [direct classification](../reports/theory-bulk-classification-2026-12-27.md)
 answers one question about a verified N/F/R. Does it describe the bulk
 anyons of a unitary bosonic or fermionic order in 2+1 dimensions? The producer
 records its decision in `physical` and retains the independent mathematical
@@ -639,7 +663,10 @@ selected through the roadmap and the remaining limits below.
 
 ## Retained claim-scoped implementation snapshot
 
-The current exact owners are
+The qualification and spin calculations use
+[TQFTQualification](../../prototype/jl/src/TQFTQualification.jl) and
+[SpinTorus](../../prototype/jl/src/SpinTorus.jl). The witness, scalar
+refinement and identity calculations below use
 [Verify](../../prototype/jl/src/Verify.jl),
 [ScalarRefinements](../../prototype/jl/src/ScalarRefinements.jl) and
 [ScalarIdentity](../../prototype/jl/src/ScalarIdentity.jl). A `claim-scoped`

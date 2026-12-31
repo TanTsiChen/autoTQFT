@@ -6,6 +6,15 @@ historical structural skeleton. V2 defines a physical operator mechanically;
 it is suitable for human, LLM and programmatic authors and numerical consumers.
 It does not include an autonomous proposer or an ED/DMRG solver.
 
+**On this page**
+
+- [Release contents and authority](#release-contents-and-authority)
+- [Quick start](#quick-start)
+- [Concrete authoring acceptance: square fermion](#concrete-authoring-acceptance-square-fermion)
+- [Validation](#validation)
+- [Numerical consumer boundary](#numerical-consumer-boundary)
+- [Scope and compatibility](#scope-and-compatibility)
+
 ## Release contents and authority
 
 | Item | Entry |
@@ -80,11 +89,11 @@ contract permits arbitrary offsets and records without assigning a range class.
 For example, the matrix element moving the sole particle from `(0,1)` to
 `(0,0)` receives both vertical channels:
 
-\[
+```math
 \langle 1_{(0,0)}|H|1_{(0,1)}\rangle
 =-\tau_{(0,0),y}-\overline{\tau_{(0,1),y}}
 =-69/17+i/19
-\]
+```
 
 in reference energy units. Endpoint deduplication loses one contribution.
 Reversing a complex hopping without conjugating its coefficient also changes H.

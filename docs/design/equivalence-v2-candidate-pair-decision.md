@@ -10,6 +10,17 @@ They do not block current research use. Current execution priority is owned by t
 `docs/reports/multiplicity-d3.4-quotient-route-audit-2026-07-27.md` Section 3
 route 3, ADR 0016 D6, ROADMAP I.g/T-49.
 
+**On this page**
+
+- [1. Scope — one selected pair, not a global quotient](#1-scope--one-selected-pair-not-a-global-quotient)
+- [2. The decision semantics](#2-the-decision-semantics)
+- [3. The polynomial system](#3-the-polynomial-system)
+- [4. Verdicts and certificates](#4-verdicts-and-certificates)
+- [5. Integration surface](#5-integration-surface)
+- [6. Literature validation (the known example)](#6-literature-validation-the-known-example)
+  - [6.1 Historical receipt-consuming regression evidence](#61-historical-receipt-consuming-regression-evidence)
+- [7. What this closes and what stays open](#7-what-this-closes-and-what-stays-open)
+
 ## 1. Scope — one selected pair, not a global quotient
 
 Deciding whether TWO given multiplicity-bearing exact parents are the same
@@ -478,7 +489,7 @@ release, a full-suite pass, a performance budget, or an operational limit:
   2.83 s/0.072 s, and the negative observations were 1.15 s/0.145 s. The
   timings demonstrate the removed duplicate endpoint work for these fixtures;
   they make no asymptotic or machine-independent performance claim.
-- `prototype/solver_verifier_matrix_equivalence_executor_test.py`: passed,
+- `prototype/solver_verifier_matrix_equivalence_executor_test.py`, since retired: passed,
   including exact frozen-parent/receipt closure, the C0-to-C7 trace, terminal
   witness replay, the genuine A4 nontrivial-cocycle `DISTINCT` route with both
   required unit-ideal certificates, and absence of C8/global-quotient,

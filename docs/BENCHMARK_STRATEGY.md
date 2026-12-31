@@ -1,16 +1,53 @@
 # Benchmark strategy
 
-**Audience:** scientific benchmark and test-set designers
-**Status:** current research distinctions and proposed future collection policy;
-no collection protocol below is activated merely by this design
-**Purpose:** evaluate scientific methods at explicit scopes without turning
-every research run into a product-promotion workflow
+<details>
+<summary><strong>Contents</strong></summary>
+
+- [Purpose](#purpose)
+- [Collection classes](#collection-classes)
+  - [Conformance suite](#conformance-suite)
+  - [Regression suite](#regression-suite)
+  - [Evaluation benchmark](#evaluation-benchmark)
+  - [Public exact corpus and protected generator holdout](#public-exact-corpus-and-protected-generator-holdout)
+  - [Proposal archive and work queue](#proposal-archive-and-work-queue)
+  - [Profile-qualified and refuted catalog views](#profile-qualified-and-refuted-catalog-views)
+  - [Numerical evidence corpus](#numerical-evidence-corpus)
+- [T0 initial reference test set](#t0-initial-reference-test-set)
+  - [Initial exact-conformance coverage](#initial-exact-conformance-coverage)
+  - [Lean formal-kernel conformance coverage](#lean-formal-kernel-conformance-coverage)
+- [Cross-type and construction coverage](#cross-type-and-construction-coverage)
+- [Metamorphic coverage](#metamorphic-coverage)
+- [Negative and obstruction coverage](#negative-and-obstruction-coverage)
+- [Numerical challenge coverage](#numerical-challenge-coverage)
+- [Design and LLM-strategy experiments](#design-and-llm-strategy-experiments)
+- [Evaluation identity and protected acceptance surface](#evaluation-identity-and-protected-acceptance-surface)
+- [Necessary scientific effects, not one fixed trajectory](#necessary-scientific-effects-not-one-fixed-trajectory)
+- [Raw evidence, projections, and fail-closed completeness](#raw-evidence-projections-and-fail-closed-completeness)
+- [Restart and end-to-end evaluation](#restart-and-end-to-end-evaluation)
+- [Independence and circularity](#independence-and-circularity)
+- [Promotion and correction](#promotion-and-correction)
+
+</details>
 
 ## Purpose
 
-autoTQFT needs several scientifically different collections. A single folder
-called `tests` cannot simultaneously serve correctness, regression, search
-evaluation, novelty assessment, and numerical inference.
+Choose the evaluation according to the conclusion it should support.
+Record the inputs, the information available to the method, the cases
+attempted and the outcome of each case.
+
+| Evaluation | Question | Evidence to inspect |
+| --- | --- | --- |
+| Verification | Do the supplied data satisfy the stated identities? | [External sources](../sources/README.md) and [AnyonWiki checks](../STATUS.md#anyonwiki-validation) |
+| Physical interpretation | Does the given braiding admit the supported physical interpretation? | [Classification controls](reports/theory-bulk-classification-2026-12-27.md) with independent expected outcomes |
+| Numerical methods | Are the stated quantities reproduced in the same physical sector and geometry? | [Model definitions and conditions](../harness/benchmarks/numerical/README.md#physical-inputs), solver diagnostics and measurement conventions |
+| Autonomous investigation | What decisions and conclusions does the agent reach with the allowed information and resources? | [Evaluator information](../harness/benchmarks/numerical/README.md#evaluator-information), actual work and remaining uncertainty |
+
+A prepared model is an input. A method test establishes a narrower result
+than an autonomous investigation. For a research benchmark, distinguish
+a single campaign from later follow-up studies on selected models.
+
+The collection policies below describe the design. The
+[status page](../STATUS.md) records actual coverage.
 
 The complete external-union target covers the native scientific assertions
 of the selected AnyonWiki, Gannon--Hoehn--Yamauchi and Kac snapshots. Current
@@ -228,7 +265,7 @@ review before admission:
 - `Vec` for the trivial boundary case;
 - pointed categories based on `Z2` and `Z3`, including non-self-dual objects;
 - a reviewed noncommutative based ring such as the fusion rules of
-  $\mathrm{Vec}_{S_3}$, demonstrating that `BasedRingProfile@v1` does not
+  $`\mathrm{Vec}_{S_3}`$, demonstrating that `BasedRingProfile@v1` does not
   assume braiding or commutativity;
 - toric-code and double-semion presentations with their construction inputs
   explicitly distinguished from their bulk TQFT outputs;
@@ -249,7 +286,7 @@ review before admission:
   reject or mark unsupported rather than accept permissively.
 - exact forms whose simple-object decomposition changes under scalar extension,
   plus positive-characteristic and nonsplit inputs that the v1
-  $\mathbb C$-linear profile must refuse rather than reinterpret;
+  $`\mathbb C`$-linear profile must refuse rather than reinterpret;
 - a partial presentation plus a valid witness that assembles into a new
   immutable presentation, and witnesses with wrong slots, fields, bases, or
   embeddings that assembly must reject before exact checking.
@@ -291,8 +328,8 @@ evaluated against.
 The suite MUST test the boundary between categorical data, typed TQFTs, and
 lattice targets:
 
-- a fusion category $\mathcal C$ whose registered state-sum/string-net backend
-  produces bulk $Z(\mathcal C)$, never an identity relation to $\mathcal C$;
+- a fusion category $`\mathcal C`$ whose registered state-sum/string-net backend
+  produces bulk $`Z(\mathcal C)`$, never an identity relation to $`\mathcal C`$;
 - a modular categorical profile whose TQFT construction remains incomplete
   until dimension, tangential structure, and anomaly conventions are supplied;
 - a constructed `TQFTPresentation` that passes and several near misses that fail

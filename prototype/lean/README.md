@@ -4,7 +4,7 @@ The host-independent [selected-theorem entry](../autotqft/backends/lean.py)
 builds a research module, uses Lean's bundled kernel replayer and inspects named
 propositions with [ResearchAudit.lean](ResearchAudit.lean). It does not depend
 on the based-ring definitions or a category record. The
-[operator guide](../../docs/INSTALL_AND_OPERATE.md#checking-research-proofs)
+[operator guide](../../docs/guides/proofs.md#checking-research-proofs)
 owns commands, outcomes, extra-axiom handling and the execution trust boundary.
 The core category verifier does not depend on this optional backend. It is not
 a default research route or a requirement to formalize every intermediate

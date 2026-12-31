@@ -1,48 +1,61 @@
 # System overview
 
-autoTQFT is organized as a scientific dataflow with explicit authority
-boundaries. This document explains the logical components. Current source
-ownership is in [Architecture](ARCHITECTURE.md); current progress and order are
-in [Status](../STATUS.md) and the [Roadmap](ROADMAP.md).
+A researcher can start with category data, a proposed topological order or
+a Hamiltonian. The starting point determines which operations are needed.
+The [architecture](ARCHITECTURE.md) maps each operation to its implementation.
+[Project status](../STATUS.md) records the scope of the results obtained so far.
+
+<details>
+<summary><strong>Contents</strong></summary>
+
+- [Logical flow](#logical-flow)
+- [Live theory components](#live-theory-components)
+- [Proposal layer](#proposal-layer)
+- [Completion layer](#completion-layer)
+- [Verification layer](#verification-layer)
+- [Identity and evidence](#identity-and-evidence)
+- [External inputs and comparison](#external-inputs-and-comparison)
+- [Knowledge and product layers](#knowledge-and-product-layers)
+- [Construction and realization](#construction-and-realization)
+- [Operational plane](#operational-plane)
+- [Trust model](#trust-model)
+- [Design rule](#design-rule)
+
+</details>
 
 ## Logical flow
 
 ```mermaid
 flowchart TD
-    P["Category and symmetry proposals"] --> C["Necessary construction/completion"]
-    D["Supplied complete N/F or N/F/R"] --> V["Qualified complete verification"]
-    C --> V
-    V --> Q["Independent category data and proof"]
-    Q -. selected scope .-> I["Identity/equivalence or conditional TQFT interpretation"]
-    Q --> T["Category input and available construction information"]
-    I -. available scoped results .-> T
-    T --> H["Construction and model proposals"]
-    H --> N["Explicit model, conformance, numerics, observations"]
-    N --> A["Analysis and realization assessment"]
+    F["Fusion rules or a construction"] --> C["Construct category data"]
+    C --> V["Exact verification"]
+    D["Supplied N/F or N/F/R"] --> V
+    V -->|missing data or failed check| C
+    V -->|proved| Q["Category data and proof"]
+    Q --> I["Identity and equivalence"]
+    Q --> P["Physical interpretation and predictions"]
+    P --> T["Target theory"]
+    X["Independently specified theory"] --> T
+    T --> H["Propose or revise a lattice model"]
+    H --> L["Hamiltonian and physical constraints"]
+    M["Supplied model"] --> L
+    L --> N["Independent numerical investigation"]
+    N --> O["Observations, uncertainties and assessment"]
+    O --> A["Compare with theory"]
     T --> A
-    H --> B["Complementary construction and presentation results"]
-    Q --> K["Scientific products and scoped research records"]
-    A --> K
-    B --> K
-    K --> E["External comparison and benchmarks"]
-    K --> R["Future admission, release, and knowledge views"]
-    K -. next candidates and tests .-> H
-    K -. new theory questions .-> P
+    A --> H
 ```
 
-Each arrow is checked. No component acquires the next component's authority by
-producing a plausible input. This is a logical research flow; current live
-owners and capabilities remain separately identified below and in Status.
+Each route can end with a useful result. A fusion category can be studied
+without a braiding. A physical interpretation concerns a specified choice
+of structure. An independent numerical study can report what the data
+resolve even when no target has been proposed.
 
-The theory portion is a [programmable research package](ARCHITECTURE.md#theory-package-boundary),
-not only the linear acceptance path in this diagram. Research may revise a
-construction, representation or algorithm; direct consumers may call a mathematical
-operation without a search campaign. Complete categories, scoped findings and
-method source are different products. Source locations below describe the live
-implementation, not required successor interfaces. The
-[reconstruction plan](design/theory-development-execution-plan.md#framework-mainline-reconstruction-study)
-separates scientific invariants from replaceable protocols, with selective
-mathematical reuse and tested dependency boundaries; Status records progress.
+The feedback loops also change methods. Failed coherence equations can
+lead to a different construction. Finite-size effects can motivate a
+different geometry or observable. The comparison agent sees the target
+and the numerical report together. The numerical agent receives the
+physical problem without the target answer.
 
 ## Live theory components
 
@@ -162,13 +175,22 @@ claim-scoped writer experiments remain evidence for their own contracts only.
 
 ## Construction and realization
 
-A verified category supplies construction input; the separately scoped
-[conditional interpretation](design/category-proposal-input.md#first-release-interpretation-boundary)
-checks required extra structure before deriving TQFT predictions. A family
-label or registration supplies neither that structure nor its proof. Full-chain
-owns target exposure and observation comparison; theory owns the mathematical
-producer and numerical methods owns measurements. Exact categorical evidence
-and empirical finite-size evidence remain separate claims.
+For verified data, [qualification](design/categorical-refinement-profiles.md#category-level-topological-qualification)
+records which mathematical and physical conclusions hold. Direct
+classification refers to the braiding in the input. The Drinfeld centre
+and a selected spin extension answer separate questions. A consumer can
+also request [a particular interpretation profile](design/category-proposal-input.md#first-release-interpretation-boundary).
+
+A lattice study can instead start from a theory specified by the researcher.
+The proposer uses relevant predictions and constraints. The numerical
+researcher assesses a given Hamiltonian. The comparison agent chooses
+which predictions the measurements can test, retaining the conventions,
+system sizes, uncertainty and alternative explanations.
+
+The [proposal and research host commands](guides/model-search.md#preparing-and-launching-a-proposal)
+currently require a retained category root. The interpretation is optional.
+An [independent numerical study](guides/numerical-research.md#ordinary-file-numerical-research)
+can start with the physical model alone.
 
 The physical development mainline is a general lattice study. Coupled-wire,
 continuum many-body/FQHE, and action/presentation studies retain useful outputs
@@ -176,13 +198,10 @@ of their own. Explicit physical maps connect constructions when justified;
 they do not transfer phase evidence by association. A construction route, a
 physical model class, and a numerical method are different choices.
 
-Realization consumes a fixed suitable target through an immutable public
-reading boundary without waiting for a complete theory catalogue or a novel
-category. That boundary preserves available construction parameters,
+For a target obtained from category research, retain the original evidence
+along with available construction parameters,
 representation information, typed presentations, and graded realization seeds
-alongside exact target data; a narrow code dependency need not discard useful
-scientific information. The numerical component can also analyze a specified
-Hamiltonian without a target.
+alongside exact target data.
 Target comparison consumes observations and achieved-quality evidence
 downstream. It can support the intended TQFT, support another legitimate TQFT,
 or retain unresolved and non-TQFT explanations within the study's scope.

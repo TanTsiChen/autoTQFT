@@ -13,7 +13,7 @@ The current owner is [`autotqft.search.rings`](../prototype/autotqft/search/ring
 `load_canon()` checks that whole set and independently checks every based ring
 and canonical identity before returning any member. It neither reruns native
 enumeration nor compares the producing source/runtime with today's environment.
-See the [read-only command](../docs/INSTALL_AND_OPERATE.md#finite-based-ring-enumeration-and-canon)
+See the [read-only command](../docs/guides/finite-search.md#finite-based-ring-enumeration-and-canon)
 and [mathematical scope](../docs/design/ring-enumerator.md).
 
 Fresh enumeration uses the same Python owner with the native

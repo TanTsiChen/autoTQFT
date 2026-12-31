@@ -25,7 +25,7 @@ until a released version and its conformance evidence exist.
   [CORE_MODEL.md](../docs/CORE_MODEL.md) §1, binding each type id to one owner and
   schema file.
 - `examples/fibonacci.based_ring.json` — the Fibonacci fusion ring
-  ($\tau\otimes\tau=\mathbf 1\oplus\tau$) as a concrete instance that must validate
+  ($`\tau\otimes\tau=\mathbf 1\oplus\tau`$) as a concrete instance that must validate
   against the based-ring schema.
 
 ## Format choice and its limits

@@ -10,6 +10,16 @@ reads producer products and prepares ordinary research resources. Scientific
 producers retain their original evidence and authority. The DB neither chooses
 research directions nor grants scientific acceptance.
 
+**On this page**
+
+- [Research history, materials and the database](#research-history-materials-and-the-database)
+- [Task conversations and scientific handoffs](#task-conversations-and-scientific-handoffs)
+- [Records, original evidence and identity](#records-original-evidence-and-identity)
+- [Scientific judgments and novelty](#scientific-judgments-and-novelty)
+- [Ingestion and shared use](#ingestion-and-shared-use)
+- [Retrieval and research consumption](#retrieval-and-research-consumption)
+- [Qualification](#qualification)
+
 The design follows the scientific objects and their responsibilities. It does
 not inherit the testset catalogue's primary keys, phase-label requirements or
 paper-only study model. Existing interfaces are reused where they implement

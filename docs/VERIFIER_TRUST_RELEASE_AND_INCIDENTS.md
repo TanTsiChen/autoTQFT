@@ -4,6 +4,29 @@
 **Status:** draft future-policy design; no verifier release process exists yet
 **Purpose:** collect trust failures and candidate controls for later executable slices
 
+<details>
+<summary><strong>Contents</strong></summary>
+
+- [1. Purpose](#1-purpose)
+- [2. Authority is an evidence-bearing path](#2-authority-is-an-evidence-bearing-path)
+- [3. Trusted computing base](#3-trusted-computing-base)
+- [4. Evaluation identity and acceptance records](#4-evaluation-identity-and-acceptance-records)
+- [5. Assurance and independence levels](#5-assurance-and-independence-levels)
+  - [5.1 Lean 4 formal-kernel profile](#51-lean-4-formal-kernel-profile)
+- [6. Verifying the verifier](#6-verifying-the-verifier)
+- [7. Real production-path obligation](#7-real-production-path-obligation)
+- [8. Raw artifacts, execution state, and projections](#8-raw-artifacts-execution-state-and-projections)
+- [9. Release units and states](#9-release-units-and-states)
+  - [9.1 One-time genesis release](#91-one-time-genesis-release)
+- [10. Release manifest and gate](#10-release-manifest-and-gate)
+- [11. CI and release-path governance](#11-ci-and-release-path-governance)
+- [12. Incident classes and response](#12-incident-classes-and-response)
+- [13. Diagnosis, repair, and no-change records](#13-diagnosis-repair-and-no-change-records)
+- [14. Required acceptance tests](#14-required-acceptance-tests)
+- [15. Non-goals](#15-non-goals)
+
+</details>
+
 This is a stable future-policy design, not the current release plan. Implement
 only the assurance or incident slice selected by a real claim; do not make the
 whole framework a prerequisite for rapid scientific search. Current release

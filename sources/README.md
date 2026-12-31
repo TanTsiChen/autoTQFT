@@ -1,9 +1,10 @@
 # External validation source pins
 
 `sources/` contains versioned manifests and query contracts for external
-scientific inputs and validation. The external source bytes remain in a
-machine-local data workspace. They never become answers for a source-blind
-category proposer or acquire product-database authority through a source pin.
+scientific inputs and validation. The external validation profiles read
+snapshots from a separate data workspace. Source-blind category searches
+do not receive these inputs. A source pin identifies the data and confers
+no product-database authority.
 
 The [realization design](../docs/design/realization-protocol.md#verified-external-inputs-for-development)
 also permits an explicitly external development target collection. Complete
@@ -29,9 +30,29 @@ The repository tracks:
 - source-capture and validation schemas; and
 - tests and reports that bind source/artifact hashes.
 
-The external workspace holds the actual snapshots, captures, archives, and
-validation-derived annexes. Redistribution is source-specific and is not
-authorized by a passing local check.
+## AnyonWiki data and attribution
+
+The [AnyonWiki audit](../docs/reports/anyonwiki-current-complete-data-audit-2026-11-05.md)
+uses two sources for different purposes. For the database and its authors,
+see [Delaney, Razzouk, Slingerland and Vercleyen, *AnyonWiki.org*](https://arxiv.org/abs/2610.30081).
+
+- The [evidence archive](../docs/reports/evidence/anyonwiki-current-2026-11-05/README.md)
+  includes the 989 individual downloads linked from the
+  [catalogue snapshot](https://github.com/anyonwiki/anyonwiki.github.io/blob/a3cdcd41464a8ae08daf8d5e47dd26afa78f0cdc/pages/Lists/losmffc.md).
+  The audit checked the coordinates in these downloads.
+  The [site repository's license file](notices/anyonwiki-site.txt)
+  accompanies that snapshot.
+- The [AnyonWikiDatabase snapshot](https://github.com/anyonwiki/AnyonWikiDatabase/tree/b106858d88b3ff29b01ebc859bafbd04ab736bc1)
+  provided candidate exact values for some numerical coordinates.
+  The audit checked these values against the original entries.
+  See the [database license](notices/anyonwiki-database.txt) and the
+  [upstream software notices](https://github.com/anyonwiki/AnyonWikiDatabase/tree/b106858d88b3ff29b01ebc859bafbd04ab736bc1/LICENSES).
+
+Check each source's terms before redistributing its data. Verification
+alone establishes no redistribution rights.
+
+<details>
+<summary><strong>Configure and record an external data source</strong></summary>
 
 ## Configure an external profile
 
@@ -98,6 +119,11 @@ output. Both retain source observations, not category-validity authority.
 The new-file rule also applies to selected AnyonWiki exact-candidate exports
 and bounded ring-comparison reports; see the [operating commands](../docs/INSTALL_AND_OPERATE.md).
 
+</details>
+
+<details>
+<summary><strong>Move data and preserve source identity</strong></summary>
+
 ## Move a workspace without changing identity
 
 1. Copy the exact external bytes to the new data workspace.
@@ -133,6 +159,11 @@ special files, and Unicode-normalization collisions fail closed.
 Paths are relative to the source's declared logical root, not to the repository
 or the external workspace. Kac inputs use individually named file/document
 hashes rather than a Kac tree root.
+
+</details>
+
+<details>
+<summary><strong>Interpret and compare source records</strong></summary>
 
 ## What a matching pin proves
 
@@ -198,9 +229,16 @@ old twist/quantum-dimension fingerprint match is not exact category identity
 or admission evidence. A new source-level question must select its actual
 input and comparison, not silently enrich an older observation.
 
+</details>
+
+<details>
+<summary><strong>Platform limits</strong></summary>
+
 ## Platform limits
 
 Hermetic source tests and blind production can run without external data.
 Re-executing a pinned platform-specific binary may require a compatible host or
 VM. A different official binary is a separately versioned corroboration route,
 not a replacement for the pinned input.
+
+</details>

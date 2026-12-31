@@ -7,6 +7,27 @@ of this generic path remain claim-scoped: Python stage owners select and account
 for the work, while selected native kernels implement exact mathematics. It is
 not the first rapid-search critical path.
 
+<details>
+<summary><strong>Contents</strong></summary>
+
+- [Input proposition](#input-proposition)
+- [Pipeline](#pipeline)
+  - [Based-ring gate](#based-ring-gate)
+  - [Cheap exact obstructions](#cheap-exact-obstructions)
+  - [Complete associator scheme](#complete-associator-scheme)
+  - [Solver and certificate boundary](#solver-and-certificate-boundary)
+  - [Braiding](#braiding)
+  - [Identity/equivalence](#identityequivalence)
+- [Outcome semantics](#outcome-semantics)
+- [Completeness accounting](#completeness-accounting)
+- [R4 scientific-computation boundary](#r4-scientific-computation-boundary)
+- [Parallelism](#parallelism)
+- [Resume](#resume)
+- [Implementation surfaces](#implementation-surfaces)
+- [Release boundary](#release-boundary)
+
+</details>
+
 Current priority is owned by [the roadmap](../ROADMAP.md). The scientific
 boundary is shared with the live symmetry vertical: only complete exact
 presentations cross verification and identity.

@@ -1,25 +1,75 @@
-# Current architecture
+# Software architecture
 
-This document owns the live system shape. It does not restate historical
-implementation chronology; dated reports and ADRs retain that record.
+[autoTQFT](../README.md) · [Contents](README.md) · [Development](DEVELOPMENT.md)
+
+<a id="current-architecture"></a>
+
+
+The [system overview](SYSTEM_OVERVIEW.md#logical-flow) follows a study from its
+inputs to the results. This guide maps each scientific responsibility to the
+code that implements it. For individual files and tests, see the
+[technical specifications](development/specifications.md). [Project status](../STATUS.md)
+records the capabilities demonstrated so far.
+
+<p align="center">
+  <a href="assets/software.svg"><img src="assets/software.svg" width="723" alt="Agent sessions and scripts use Python operations backed by Julia, SLEPc and TeNPy."></a>
+</p>
+
+| Task and code | Design |
+| :--- | :--- |
+| **Construct or verify a category**<br>[Search](../prototype/autotqft/search/), [completion](../prototype/autotqft/completion/) and [verification](../prototype/autotqft/verification/) | [Theory package](#theory-package-boundary) |
+| **Reopen a proof or interpret a braiding**<br>[Evidence](../prototype/autotqft/evidence/) and [qualification](../prototype/autotqft/verification/qualification.py) | [Physical interpretation](#physical-interpretation-and-observations) |
+| **Specify a model and prepare a study**<br>[Lattice](../prototype/autotqft/lattice/) and [realization](../prototype/autotqft/realization/) | [Handoffs](#full-chain-and-numerical-owners) |
+| **Solve and measure a finite system**<br>[Numerical operations](../prototype/autotqft/numerical/README.md) | [Numerical methods](design/first-round-numerical-protocol.md) |
+| **Run a command or an agent**<br>[Execution](../prototype/autotqft/execution/README.md) and [DeepSeek Harness integration](../integrations/dsh/README.md) | [Execution and recovery](#7-long-computation-progress-and-resume) |
+
+<details>
+<summary><strong>Contents</strong></summary>
+
+- [1. Scientific vertical](#1-scientific-vertical)
+  - [Research systems and reusable tools](#research-systems-and-reusable-tools)
+  - [Theory package boundary](#theory-package-boundary)
+  - [Research products and maintained tools](#research-products-and-maintained-tools)
+- [2. Live owners](#2-live-owners)
+  - [One complete category through the actual owners](#one-complete-category-through-the-actual-owners)
+  - [Mathematical verification and identity](#mathematical-verification-and-identity)
+  - [Structured construction and composition](#structured-construction-and-composition)
+  - [Bounded completion, coverage and independent evidence](#bounded-completion-coverage-and-independent-evidence)
+  - [External/reference work and shared evidence utilities](#externalreference-work-and-shared-evidence-utilities)
+  - [Full-chain and numerical owners](#full-chain-and-numerical-owners)
+- [3. Repository lifecycle](#3-repository-lifecycle)
+- [4. Proposal lanes and methods](#4-proposal-lanes-and-methods)
+- [5. Trust boundaries](#5-trust-boundaries)
+- [6. Python, Julia, and native backends](#6-python-julia-and-native-backends)
+- [7. Long computation, progress, and resume](#7-long-computation-progress-and-resume)
+- [8. Evidence and publication](#8-evidence-and-publication)
+- [9. Validation architecture](#9-validation-architecture)
+- [10. Realization, product, and knowledge boundaries](#10-realization-product-and-knowledge-boundaries)
+- [11. Architectural invariants](#11-architectural-invariants)
+
+</details>
+
+<details>
+<summary><strong>1. Scientific vertical</strong></summary>
 
 ## 1. Scientific vertical
 
+<details>
+<summary><strong>Research systems and reusable tools</strong></summary>
+
 ### Research systems and reusable tools
 
-autoTQFT comprises three cooperating research systems, not only a fixed
-pipeline of tool calls:
+The three research systems exchange results through explicit inputs.
 
-- Category/TQFT research proposes and constructs categories, develops
-  mathematical and programmatic methods for completion and verification, and
-  studies reusable patterns and mathematical structure.
-- Lattice proposal and full-chain coordination research constructions for a
-  typed TQFT target, organize studies, and assess the returned evidence for
-  realization of intrinsic topological order.
-- Numerical research determines which accessible topological data and other
-  diagnostics can inform that assessment, chooses and develops suitable
-  methods and parameters, and returns results with precision, convergence,
-  finite-size and applicability limits.
+- **Category and TQFT research** develops constructions and checks exact
+  mathematical claims. An optional interpretation step derives the
+  supported physical predictions for a specified theory.
+- **Lattice research** proposes microscopic models and investigates
+  mechanisms. Its comparison role assesses the numerical report against
+  the target and alternatives. Both reports inform subsequent proposals.
+- **Numerical research** selects calculations and measures finite systems
+  from a Hamiltonian and its physical constraints. The numerical assessment
+  includes the interpretation, uncertainties and finite-size limitations.
 
 Framework and tools are responsibilities, not mandatory separate layers or
 identical agent architectures. Theory primarily accumulates qualified mathematics,
@@ -43,6 +93,11 @@ campaigns do not automatically become additional architecture layers. Adopt
 useful mathematics or tools into the appropriate owner after qualification, while retaining
 independent results separately. This is not a change of research mode or
 responsibility.
+
+</details>
+
+<details>
+<summary><strong>Theory package boundary</strong></summary>
 
 ### Theory package boundary
 
@@ -273,6 +328,11 @@ novelty, and one pair decision is not a global quotient. The identity step is
 not a retention prerequisite: the evidence owner retains complete positive
 N/F or N/F/R with an explicit unresolved identity when no such proof exists.
 
+</details>
+
+<details>
+<summary><strong>Research products and maintained tools</strong></summary>
+
 ### Research products and maintained tools
 
 Research preservation, experimental reuse and adoption into maintained tools
@@ -352,10 +412,10 @@ Keep necessary evidence once and actual source recoverable; uncommitted generate
 source must be retained explicitly. Git cannot recover data or programs never
 committed to it. Retire a campaign ledger only after selecting the methods,
 findings, failures and input dependencies still needed; independent reuse is not
-permission to discard necessary scientific history. Follow the existing [storage lifecycle](INSTALL_AND_OPERATE.md#close-completed-work-without-retaining-every-working-copy)
+permission to discard necessary scientific history. Follow the existing [storage lifecycle](guides/execution.md#close-completed-work-without-retaining-every-working-copy)
 for staging, expanded checkouts and remaining consumers. No automatic archive,
 memory service or permanent copy of each run is implied. The
-[operating guide](INSTALL_AND_OPERATE.md#generated-category-method-research)
+[operating guide](guides/category-search.md#generated-category-method-research)
 documents current source/report and category-root selectors.
 
 Conditional modular/TQFT data are another scoped mathematical result bound to
@@ -371,6 +431,13 @@ A shared consequence rule derives property summaries and tags from those origina
 predicates; no independent summary is stored or accepted by the writer. Cold reads
 perform no native algebra. This is not a new category store or an NF/NFR admission condition. The
 TQFT/category-input bridge is separately scoped in #538; it is not changed by #537.
+
+</details>
+
+</details>
+
+<details>
+<summary><strong>2. Live owners</strong></summary>
 
 ## 2. Live owners
 
@@ -416,6 +483,8 @@ or complete-path cost. A report channel is not currently a general classificatio
 capability and cannot carry category-validity authority. Release work qualifies
 real consumers and removes replaced responsibilities, not just adapters.
 
+<details>
+<summary><strong>One complete category through the actual owners</strong></summary>
 
 ### One complete category through the actual owners
 
@@ -650,6 +719,11 @@ The [retention design](design/single-construction-retention-review.md) and
 and consumers. Actual acceptance is recorded in [Status](../STATUS.md), not
 in an accumulating architecture queue.
 
+</details>
+
+<details>
+<summary><strong>Mathematical verification and identity</strong></summary>
+
 ### Mathematical verification and identity
 
 `category.verify` owns exact check stages; `category_execution.verify_record`
@@ -834,6 +908,11 @@ replay envelope; original-proof binding and selected partitions have the one
 Python owner above. Source equations and actual retained proof formats remain.
 Global identity, selected partitions, distinct yield and novelty stay separate.
 
+</details>
+
+<details>
+<summary><strong>Structured construction and composition</strong></summary>
+
 ### Structured construction and composition
 
 [Symmetry construction](design/symmetry-native-proposal-lane.md) owns family
@@ -902,17 +981,29 @@ checked category-input view. Full-chain owns task/Worker/comparison integration 
 numerical methods co-reviews affected observable meaning. See the
 [producer/consumer handoff](reports/theory-p1r-owner-handoff-2026-09-30.md).
 
-`evidence.tqft.qualify` separately derives category-level interpretations through
-the theory qualification owner. `realization.tqft_qualification` checks the
-original report's association and exposes an explicitly selected branch; it
-neither repeats mathematics nor creates a new proof or interpretation envelope.
-Lattice tasks retain that report as standing context. Both ordinary-file Host
-comparison and public quantity comparison receive it; blind numerical grants
-do not. The given category, its Drinfeld center and fermionic spin-extension
-questions remain different subjects.
+#### Physical interpretation and observations
+
+[`evidence.tqft.qualify`](../prototype/autotqft/evidence/tqft.py) reads the
+original proof and any selected metric supplement. The
+[qualification operation](../prototype/autotqft/verification/qualification.py)
+calls the [exact backend](../prototype/jl/src/TQFTQualification.jl) and
+derives `physical` from the checked mathematical branches. It classifies
+the supplied braiding only. An N/F presentation without R cannot answer
+that question. Its state-sum construction has a different bulk. A
+nonunitary mathematical result remains available independently of the
+direct physical decision.
+
+When requested, a lattice task retains the original qualification report.
+[`realization.tqft_qualification`](../prototype/autotqft/realization/tqft_qualification.py)
+associates that report with the category and selects a branch for supported
+consumers. The profile-based interpreter is a separate entry point.
+Neither operation runs numerical measurements. The numerical role takes
+the physical Hamiltonian and constraints. The comparison role sees the
+target and assesses available observations, including their sector, basis
+and finite-size limitations. See [the role boundaries](design/realization-protocol.md#agent-roles-and-information-boundaries).
 
 `evidence.tqft.qualify_spin` joins two original complete N/F/R proofs and a
-supplied same-basis embedding. `verification.qualification` checks that exact
+supplied same-basis embedding and the chosen fermion. `verification.qualification` checks that exact
 association and reuses the same native qualification entry; `SpinTorus` owns
 only the selected-extension torus mathematics. No extension search, new DB,
 host dependency or downstream comparison is introduced. Odd RR S is derived
@@ -920,6 +1011,11 @@ by tracing the supplied complete associator around the fermion puncture and
 checking the exact mapping-class relations. Raw trivalent coordinates are not
 assumed orthonormal. Failed blocks and higher-genus capabilities stay explicit; see the
 [refinement boundary](design/categorical-refinement-profiles.md#selected-fermionic-torus-refinement).
+
+</details>
+
+<details>
+<summary><strong>Bounded completion, coverage and independent evidence</strong></summary>
 
 ### Bounded completion, coverage and independent evidence
 
@@ -986,6 +1082,11 @@ Character equations admitting multiplicity do not supply general matrix
 refinement identity or physical qualification. The
 [refinement design](design/categorical-refinement-profiles.md) owns that scope.
 
+</details>
+
+<details>
+<summary><strong>External/reference work and shared evidence utilities</strong></summary>
+
 ### External/reference work and shared evidence utilities
 
 `source_universe` and the source-specific primary/independent readers own
@@ -1028,6 +1129,11 @@ preimages. Historical protocol recovery and measured retirements belong in
 [the contraction report](reports/theory-execution-owner-contraction-2026-09-15.md)
 and [current P1-R evidence](reports/p1r-release-target-review-2026-09-21.md),
 not another active architecture.
+
+</details>
+
+<details>
+<summary><strong>Full-chain and numerical owners</strong></summary>
 
 ### Full-chain and numerical owners
 
@@ -1171,7 +1277,7 @@ investigation from evidence for a realization claim, while leaving investment
 and justified stopping with the owner. A subordinate proposer's skill is not
 the external owner's instruction channel. This input adapter adds no permission,
 scientific verdict or mutable current-target registry; changing the owner's current task
-does not rebind pending originals. See the [operator entry](INSTALL_AND_OPERATE.md#external-investment-control).
+does not rebind pending originals. See the [operator entry](guides/research-control.md#external-investment-control).
 For explicitly continuing assignments, the same launch/re-entry prompt can
 include a compact view of an existing Search alongside that selected objective.
 It references pending original returns without importing report/history contents.
@@ -1222,7 +1328,7 @@ no new decision. Byte bindings authenticate inputs; physical same-work
 associations require an explicit owner decision. A protected remote-file proxy
 serializes submission with that authority and requires original-only receiving
 at the remote owner after withdrawal. It does not copy decision state or own
-remote job lifecycle. See the [deployment boundary](INSTALL_AND_OPERATE.md#external-investment-control)
+remote job lifecycle. See the [deployment boundary](guides/research-control.md#external-investment-control)
 and [qualification limits](reports/fullchain-external-investment-2026-11-03.txt).
 
 Explicit owner receiving uses that same protected Program. At a substantive
@@ -1273,7 +1379,7 @@ durable position, accepts only original identifiers, and confines lock opens to
 the selected Program without following symlinks. A completed Search retains its
 final position; genuine later Program returns have their own notification and
 acknowledgement without reopening that Search. See
-[owner receiving](INSTALL_AND_OPERATE.md#original-inquiry-owner-receiving)
+[owner receiving](guides/continuation.md#original-inquiry-owner-receiving)
 for adoption, uncertain delivery and qualification limits.
 
 Return identity distinguishes an explicitly reselected inquiry from cold
@@ -1743,6 +1849,13 @@ S1/v2 exporter is retired; the generated example stays unchanged and its writer
 remains in Git. Current category exports use `realization.category_input`,
 not fixed-record hash pins.
 
+</details>
+
+</details>
+
+<details>
+<summary><strong>3. Repository lifecycle</strong></summary>
+
 ## 3. Repository lifecycle
 
 Every executable source has one class in
@@ -1795,6 +1908,11 @@ neither the first extraction wave nor documentation contraction closes it.
 Lean source generation remains
 `GENERATED / NOT_CHECKED` without actual separate Lean evidence. Unavailable
 historical G5 proof bytes remain unavailable, not silently regenerated authority.
+
+</details>
+
+<details>
+<summary><strong>4. Proposal lanes and methods</strong></summary>
 
 ## 4. Proposal lanes and methods
 
@@ -1907,6 +2025,11 @@ actual capability/scientific gap, with a strong mathematical baseline and full
 verification/identity/retention costs. Known-family controls are not novelty
 or a permanent model-share decision.
 
+</details>
+
+<details>
+<summary><strong>5. Trust boundaries</strong></summary>
+
 ## 5. Trust boundaries
 
 Trust attaches to a proposition and its frozen evidence, not to a language,
@@ -1929,6 +2052,11 @@ agent, package, or actor.
 Failures remain typed: invalid, incomplete, unsupported, unresolved,
 resource-exhausted, and implementation failure are not mathematical
 disproofs. A search miss is not a nonexistence certificate.
+
+</details>
+
+<details>
+<summary><strong>6. Python, Julia, and native backends</strong></summary>
 
 ## 6. Python, Julia, and native backends
 
@@ -2032,6 +2160,11 @@ prioritize time within safe aggregate headroom. Historical small-machine
 profiles are diagnostics, not production constraints. Prior measured stage
 cost follows it across wrapper renames.
 
+</details>
+
+<details>
+<summary><strong>7. Long computation, progress, and resume</strong></summary>
+
 ## 7. Long computation, progress, and resume
 
 Known-long work uses immutable source and fresh external output. Reuse a
@@ -2067,6 +2200,11 @@ results. Completed category/proof DBs are outside attempt-resume policy.
 [Operating guidance](INSTALL_AND_OPERATE.md) owns commands, detailed process
 handling and storage lifecycle; do not recreate a durable-supervisor framework.
 
+</details>
+
+<details>
+<summary><strong>8. Evidence and publication</strong></summary>
+
 ## 8. Evidence and publication
 
 Byte references identify retained inputs and evidence; they prove no mathematics.
@@ -2081,6 +2219,11 @@ Attempt recovery never mutates a completed result. Changed or disproved
 science creates an explicitly scoped successor; original historical evidence
 remains read-only. Method delivery, independent receiving, publication and
 product activation are separate decisions.
+
+</details>
+
+<details>
+<summary><strong>9. Validation architecture</strong></summary>
 
 ## 9. Validation architecture
 
@@ -2098,6 +2241,11 @@ The ordinary gate retains one inexpensive complete scientific vertical plus
 repository/kernel invariants. Heavy real computations run separately from a
 frozen snapshot. A long test known from prior evidence must not be launched in
 the main development worktree.
+
+</details>
+
+<details>
+<summary><strong>10. Realization, product, and knowledge boundaries</strong></summary>
 
 ## 10. Realization, product, and knowledge boundaries
 
@@ -2125,6 +2273,11 @@ product increment starts from the live retained-result boundary and implements
 only its approved scope; it does not inherit a historical causal-package writer
 or fixed intake contract by compatibility.
 
+</details>
+
+<details>
+<summary><strong>11. Architectural invariants</strong></summary>
+
 ## 11. Architectural invariants
 
 1. One current public owner per live stage.
@@ -2151,3 +2304,5 @@ See the [P1-R roadmap](ROADMAP.md#p1-r--physical-repository-focus-and-usability)
 for current acceptance. [ADR 0053](decisions/0053-scientific-mainline-repository-contraction.md)
 records the original extraction/contraction decision, not a mandate to treat
 every later refactoring unit as a deletion.
+
+</details>

@@ -1,4 +1,4 @@
-# Published calculations for testset 3
+# Previously reported calculations for testset 3
 
 Both cases use finite, lowest-band-projected **ED**, not finite DMRG or iDMRG.
 An infinite band-gap approximation is unrelated to infinite-cylinder DMRG.

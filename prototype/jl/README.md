@@ -5,15 +5,30 @@ independent checks and historical experiments. Julia is a
 backend for selected exact propositions; it is not the repository control
 plane and it is not scientific authority by language choice.
 
+<details>
+<summary><strong>Exact verification and claim-specific checks</strong></summary>
+
 ## Live closure
 
 Selected theory entrypoints are
-`category_verify.jl`, `category_compare.jl`, `scalar_identity_driver.jl`,
+`category_verify.jl`, `tqft_qualification.jl`, `category_compare.jl`,
+`scalar_identity_driver.jl`,
 `scalar_independent_c6_driver.jl`, `cyclic_near_group_cuntz_category_generate.jl`,
 `quantum_group_generate.jl` and `algebraic_products.jl`. The complete
 lifecycle set, including shared exact codecs and optional symbolic consumers,
 is maintained in `scripts/source_lifecycle_inventory.csv`; this guide does not
 duplicate that changing inventory.
+
+For [physical qualification](../../docs/guides/interpretation.md#category-level-topological-qualification),
+the [Python evidence reader](../autotqft/evidence/tqft.py) opens the
+original proof. [`tqft_qualification.jl`](tqft_qualification.jl) loads the
+same presentation. [`TQFTQualification.jl`](src/TQFTQualification.jl)
+checks spherical structure, metrics and the mathematical branches.
+[`SpinTorus.jl`](src/SpinTorus.jl) handles a separately selected extension.
+The [Python decision](../autotqft/verification/qualification.py) keeps
+the physical conclusion about the given braiding separate from the
+mathematical results. The [classification tests](../autotqft/verification/qualification_test.py)
+and [spin tests](../autotqft/verification/spin_test.py) exercise these paths.
 
 `category_verify.jl` takes complete mathematical inputs for NF, NFR or
 conditional R-on-NF checks. The Python product owner binds a positive original
@@ -111,6 +126,11 @@ Adding one of these files to a live source closure requires a proposition-level
 review, exact differential, lifecycle update, and focused performance/resource
 measurement. Reuse by proximity is not sufficient.
 
+</details>
+
+<details>
+<summary><strong>Exact arithmetic and native systems</strong></summary>
+
 ## Exact arithmetic and native systems
 
 The pinned project uses Nemo, Hecke, Singular, and JSON. Different calls have
@@ -127,6 +147,8 @@ The expensive R4 calls are symbolic, not ordinary numerical linear algebra.
 Their basis/queue/degree movement is operational evidence, not a completion
 percentage unless a valid denominator is known.
 
+</details>
+
 ## Setup
 
 From the repository root:
@@ -141,6 +163,9 @@ evidence and must not be committed.
 
 The full environment procedure is in
 [Install and operate](../../docs/INSTALL_AND_OPERATE.md).
+
+<details>
+<summary><strong>Focused tests</strong></summary>
 
 ## Focused execution
 
@@ -165,6 +190,11 @@ workload and check its prior cost before launch. Run claim-scoped drivers only
 through the command recorded by their test,
 dated report, or task. There is no supported command that interprets every
 file in this directory as one test suite.
+
+</details>
+
+<details>
+<summary><strong>Performance and source lifecycle</strong></summary>
 
 ## Performance and observability
 
@@ -201,3 +231,5 @@ Do not delete a claim-scoped Julia source merely because it is not live. First
 resolve source-bound artifacts, dynamic includes, exact replays, and any
 independence claim. Conversely, do not preserve a predecessor through a new
 wrapper after its live owner has been replaced.
+
+</details>

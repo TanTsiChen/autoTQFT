@@ -13,6 +13,60 @@ in [Core model](CORE_MODEL.md) and transaction design in
 [Write protocol](WRITE_PROTOCOL_AND_INTEGRITY.md) are future designs, not
 additional envelopes that current research must produce.
 
+<details>
+<summary><strong>Contents</strong></summary>
+
+- [1. Purpose](#1-purpose)
+- [2. Governing principles](#2-governing-principles)
+  - [2.1 Artifacts are immutable; knowledge is revisable](#21-artifacts-are-immutable-knowledge-is-revisable)
+  - [2.2 Claims are scoped, not timeless booleans](#22-claims-are-scoped-not-timeless-booleans)
+  - [2.3 Exact results and empirical evidence use different semantics](#23-exact-results-and-empirical-evidence-use-different-semantics)
+  - [2.4 Presentation is not mathematical identity](#24-presentation-is-not-mathematical-identity)
+  - [2.5 Every derived claim is traceable and replayable](#25-every-derived-claim-is-traceable-and-replayable)
+  - [2.6 Ambiguity and absence are first-class states and results](#26-ambiguity-and-absence-are-first-class-states-and-results)
+  - [2.7 Durable state is not only a prompt, cache, or status narrative](#27-durable-state-is-not-only-a-prompt-cache-or-status-narrative)
+- [3. Core logical objects](#3-core-logical-objects)
+  - [3.1 Artifact](#31-artifact)
+  - [3.2 Scientific entity](#32-scientific-entity)
+  - [3.3 Presentation](#33-presentation)
+  - [3.4 Claim](#34-claim)
+  - [3.5 Event](#35-event)
+- [4. Identity, equivalence, and external status](#4-identity-equivalence-and-external-status)
+  - [4.1 Three identities must remain distinct](#41-three-identities-must-remain-distinct)
+  - [4.2 Typed equivalence relations](#42-typed-equivalence-relations)
+  - [4.3 Entity merge and split policy](#43-entity-merge-and-split-policy)
+  - [4.4 Three-database status is finite and literature is separate](#44-three-database-status-is-finite-and-literature-is-separate)
+- [5. Scientific entity and relation vocabulary](#5-scientific-entity-and-relation-vocabulary)
+- [6. Exact labels, numerical assessments, and curated labels](#6-exact-labels-numerical-assessments-and-curated-labels)
+  - [6.1 Exact outcomes and derived profile labels](#61-exact-outcomes-and-derived-profile-labels)
+  - [6.2 Numerical assessments](#62-numerical-assessments)
+  - [6.3 Curated labels](#63-curated-labels)
+- [7. Provenance and actor policy](#7-provenance-and-actor-policy)
+- [8. Human edits and scientific curation](#8-human-edits-and-scientific-curation)
+- [9. Versioning](#9-versioning)
+- [10. Dependency graph, revalidation, and invalidation](#10-dependency-graph-revalidation-and-invalidation)
+  - [10.1 Explicit dependencies](#101-explicit-dependencies)
+  - [10.2 Revalidation triggers](#102-revalidation-triggers)
+  - [10.3 State model](#103-state-model)
+- [11. Dynamic datasets and snapshots](#11-dynamic-datasets-and-snapshots)
+- [12. Refutations, contradictions, and the open frontier](#12-refutations-contradictions-and-the-open-frontier)
+  - [12.1 Exact refutation semantics](#121-exact-refutation-semantics)
+  - [12.2 Numerical counterevidence](#122-numerical-counterevidence)
+  - [12.3 Contradictions](#123-contradictions)
+  - [12.4 Open-frontier records](#124-open-frontier-records)
+- [13. Materialized views](#13-materialized-views)
+- [14. Query and API requirements](#14-query-and-api-requirements)
+- [15. Human-readable requirements](#15-human-readable-requirements)
+- [16. Experimental connections and future material extension](#16-experimental-connections-and-future-material-extension)
+  - [Distinct realization paths](#distinct-realization-paths)
+  - [Distinct experiments and claims](#distinct-experiments-and-claims)
+  - [Connections the database must preserve](#connections-the-database-must-preserve)
+  - [Required scientific outputs](#required-scientific-outputs)
+- [17. Minimum governance checks](#17-minimum-governance-checks)
+- [18. Non-goals](#18-non-goals)
+
+</details>
+
 ## 1. Purpose
 
 Retain what is needed to interpret, check and use scientific results:
@@ -44,7 +98,7 @@ Do not overwrite completed category/proof databases or published scientific
 records. A correction preserves the original and identifies the changed claim
 or evidence. This does not make every draft, failed temporary output, source
 checkout or rendered copy a permanent artifact. Apply the existing
-[work-unit retention rules](INSTALL_AND_OPERATE.md#close-completed-work-without-retaining-every-working-copy).
+[work-unit retention rules](guides/execution.md#close-completed-work-without-retaining-every-working-copy).
 
 ### 2.2 Claims are scoped, not timeless booleans
 

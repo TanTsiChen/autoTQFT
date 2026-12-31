@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="164" height="122" viewBox="0 0 164 122" role="img" aria-labelledby="title">
+  <title id="title">The two independent winding directions for cuts of a torus</title>
+  <style>
+    .v { color: #24628a }
+    .u { color: #ab4a2f }
+    @media (prefers-color-scheme: dark) {
+      .v { color: #76bbdf }
+      .u { color: #f09f7a }
+      .surface { opacity: .16 }
+    }
+    text { font: italic 25px Georgia, 'Times New Roman', serif; text-anchor: middle }
+  </style>
+  <defs>
+    <linearGradient id="shade" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#f7fafc"/>
+      <stop offset=".52" stop-color="#e9eff3"/>
+      <stop offset="1" stop-color="#c2d0db"/>
+    </linearGradient>
+    <path id="torus" fill-rule="evenodd" d="M66 0 C66 7.14 63.54 14.13 59.56 19.89 C55.58 25.66 50.17 30.35 43.97 34.07 C37.77 37.79 30.74 40.56 23.28 42.41 C15.81 44.27 7.91 45.2 0 45.2 C-7.91 45.2 -15.81 44.27 -23.28 42.41 C-30.74 40.56 -37.77 37.79 -43.97 34.07 C-50.17 30.35 -55.58 25.66 -59.56 19.89 C-63.54 14.13 -66 7.14 -66 0 C-66 -7.14 -63.54 -14.13 -59.56 -19.89 C-55.58 -25.66 -50.17 -30.35 -43.97 -34.07 C-37.77 -37.79 -30.74 -40.56 -23.28 -42.41 C-15.81 -44.27 -7.91 -45.2 0 -45.2 C7.91 -45.2 15.81 -44.27 23.28 -42.41 C30.74 -40.56 37.77 -37.79 43.97 -34.07 C50.17 -30.35 55.58 -25.66 59.56 -19.89 C63.54 -14.13 66 -7.14 66 0Z
+    M38 0 C38 1.03 37.75 2.21 36.52 3.99 C35.29 5.76 32.99 8 29.57 10.06 C26.14 12.11 21.63 13.97 16.52 15.24 C11.41 16.51 5.71 17.2 0 17.2 C-5.71 17.2 -11.41 16.51 -16.52 15.24 C-21.63 13.97 -26.14 12.11 -29.57 10.06 C-32.99 8 -35.29 5.76 -36.52 3.99 C-37.75 2.21 -38 1.03 -38 0 C-38 -1.03 -37.75 -2.21 -36.52 -3.99 C-35.29 -5.76 -32.99 -8 -29.57 -10.06 C-26.14 -12.11 -21.63 -13.97 -16.52 -15.24 C-11.41 -16.51 -5.71 -17.2 0 -17.2 C5.71 -17.2 11.41 -16.51 16.52 -15.24 C21.63 -13.97 26.14 -12.11 29.57 -10.06 C32.99 -8 35.29 -5.76 36.52 -3.99 C37.75 -2.21 38 -1.03 38 0Z"/>
+  </defs>
+  <g transform="translate(82 62)">
+    <use href="#torus" class="surface" fill="url(#shade)"/>
+    <g class="u" stroke="currentColor" stroke-width="2.7" stroke-dasharray="3 4" stroke-linecap="round" opacity=".8" fill="none">
+      <path d="M29.57 10.06 C25.82 12.31 26 19.51 29.98 26.14 C33.96 32.77 40.22 36.32 43.97 34.07"/>
+    </g>
+    <use href="#torus" stroke="#8394a3" stroke-width="2" fill="none"/>
+    <g class="v" fill="currentColor">
+      <ellipse cx="0" cy="-3" rx="52" ry="31.2" stroke="currentColor" stroke-width="3.6" fill="none"/>
+      <path d="M7 0 -5 -5.2 -3 0 -5 5.2Z" transform="translate(-52 -3) rotate(-90)"/>
+      <text x="-54" y="-36">v</text>
+    </g>
+    <g class="u" fill="currentColor">
+      <path d="M43.97 34.07 C47.72 31.82 47.54 24.62 43.56 17.99 C39.58 11.36 33.32 7.81 29.57 10.06" stroke="currentColor" stroke-width="3.6" fill="none"/>
+      <path d="M6.5 0 -4.8 -5.2 -3 0 -4.8 5.2Z" transform="translate(39.61 13.03) rotate(-137)"/>
+      <text x="55" y="52">u</text>
+    </g>
+  </g>
+</svg>

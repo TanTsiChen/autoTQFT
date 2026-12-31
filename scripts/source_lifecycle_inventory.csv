@@ -139,6 +139,7 @@ examples/h47-spin1-honeycomb/evidence/04-cuts32/cut_tools_v2.py,claim-scoped
 examples/h47-spin1-honeycomb/inspect_results.py,claim-scoped
 examples/h47-spin1-honeycomb/inspect_results_test.py,claim-scoped
 examples/h47-spin1-honeycomb/plot_results.py,claim-scoped
+examples/testset-1/run.py,claim-scoped
 harness/benchmarks/numerical/literature_assets.py,claim-scoped
 harness/benchmarks/numerical/literature_assets_test.py,claim-scoped
 harness/benchmarks/numerical/mps_moment_comparison.py,claim-scoped

@@ -5,6 +5,18 @@
 **Purpose:** define commit, push, CI and privacy boundaries without creating a
 repository automation framework
 
+**On this page**
+
+- [Remote issue tracking](#remote-issue-tracking)
+- [Commits](#commits)
+- [Pushes](#pushes)
+- [Gate applicability contract](#gate-applicability-contract)
+- [Repository validation boundary](#repository-validation-boundary)
+- [Privacy and history](#privacy-and-history)
+- [CI](#ci)
+  - [Bounded CI and gate work](#bounded-ci-and-gate-work)
+- [Project continuity and current state](#project-continuity-and-current-state)
+
 Repository operations are engineering history. A commit, CI pass or push does
 not establish a scientific TQFT claim.
 
@@ -209,7 +221,7 @@ families, equivalence and complete finite corpora retain their affected-domain
 qualification and are no longer prerequisites for an unrelated push.
 
 Choose the execution location under the
-[test execution boundary](INSTALL_AND_OPERATE.md#choosing-test-execution).
+[test execution boundary](guides/testing.md#choosing-test-execution).
 The tiny common numerical checks can run locally; they do not make cluster
 access or whole-host allocation a prerequisite for an ordinary development push.
 

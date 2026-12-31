@@ -90,7 +90,7 @@ Third-party software and data, including the [original AnyonWiki downloads](sour
 [*Agentic exploration of topological quantum matter*](https://arxiv.org/abs/2612.49146)<br>
 Qicheng Tang, Liangdong Hu, Naixu Guo, Wei Zhu and Jiaqi Cai (2026)
 
-[Supporting data and scripts](https://github.com/TanTsiChen/autoTQFT/blob/manuscript-materials-v1/data/manuscript-materials/README.md) · [CITATION.cff](CITATION.cff)
+[Supporting data and scripts](https://github.com/TanTsiChen/autoTQFT/blob/manuscript-materials-v1/data/manuscript-materials/README.md)
 
 To credit autoTQFT, cite the [paper](https://arxiv.org/abs/2612.49146).
 

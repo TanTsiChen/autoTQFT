@@ -10,7 +10,7 @@ The finite-cylinder calculations in the literature use DMRG with non-Abelian SU(
 
 Cylinder sizes give length × circumference in lattice units. ES denotes the entanglement spectrum. iDMRG uses an infinite cylinder.
 
-| Case ID | Diagnostic | Method | Size and geometry | Source |
+| Case ID | Reported diagnostic | Method | Size and geometry | Source |
 | :--- | :--- | :--- | :--- | :--- |
 | <a id="case-501"></a>**501** | Two sectors and chiral real-space ES | SU(2) DMRG | Cylinder circumferences 6, 8, 10, ES at 8 | [Gong et al. 2017](https://arxiv.org/abs/1705.00510) |
 | 501 | Gap in each sector at Jχ = 0.2 | SU(2) DMRG | Finite cylinders with varying optimized length | [Gong et al. 2017](https://arxiv.org/abs/1705.00510) |

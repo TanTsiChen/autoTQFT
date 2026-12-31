@@ -12,7 +12,7 @@ Cases 105 and 106 are project controls.
 
 ED uses periodic tori. Dimensions count unit cells. ES denotes the entanglement spectrum.
 
-| Case ID | Diagnostic | Method | Size and geometry | Source |
+| Case ID | Reported diagnostic | Method | Size and geometry | Source |
 | :--- | :--- | :--- | :--- | :--- |
 | <a id="case-101"></a>**101** | Ground states and logical loop operators | Exact solution | Arbitrary torus | [Kitaev 2003](https://arxiv.org/abs/quant-ph/9707021) |
 | <a id="case-102"></a>**102** | *S*, *T*, real-space and particle ES, entropy contrast | ED | 32 sites, 4 × 4 | [Zhu et al. 2013](https://arxiv.org/abs/1305.2255) |

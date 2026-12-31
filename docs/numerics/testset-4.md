@@ -10,7 +10,7 @@ The spin-½ kagome Hamiltonian combines nearest-neighbour exchange and scalar sp
 
 XC and XT denote the cylinder and torus geometries used in the reference. ES denotes the entanglement spectrum.
 
-| Case ID | Diagnostic | Method | Size and geometry | Source |
+| Case ID | Reported diagnostic | Method | Size and geometry | Source |
 | :--- | :--- | :--- | :--- | :--- |
 | <a id="case-401"></a>**401** | Spectra and gaps | ED | Tori up to 36 sites | [Bauer et al. 2014](https://arxiv.org/abs/1401.3017) |
 | 401 | Spin gap and edge entropy | Finite DMRG | XC4-0 cylinders up to 100 sites for the gap, open strips for edge entropy | [Bauer et al. 2014](https://arxiv.org/abs/1401.3017) |

@@ -10,7 +10,7 @@ The reference calculations selected from the literature use finite tori or cylin
 
 ED uses tori and DMRG uses cylinders. Dimensions give lattice periods in primitive units. ES denotes the entanglement spectrum.
 
-| Case ID | Diagnostic | Method | Size and geometry | Source |
+| Case ID | Reported diagnostic | Method | Size and geometry | Source |
 | :--- | :--- | :--- | :--- | :--- |
 | <a id="case-201"></a>**201** | Two low states and gap | ED | 24, 32, 36, 40 sites on 4 × 3, 4 × 4, 6 × 3, 4 × 5 | [Wang et al. 2011](https://arxiv.org/abs/1103.1686) |
 | 201 | Manifold Chern number | ED | Size unspecified | [Wang et al. 2011](https://arxiv.org/abs/1103.1686) |

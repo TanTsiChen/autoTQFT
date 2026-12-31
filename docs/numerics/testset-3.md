@@ -13,7 +13,7 @@ Both cases use spinless fermions at one particle per three **retained band orbit
 
 ED denotes exact diagonalization on a torus after projection. ES denotes the entanglement spectrum.
 
-| Case ID | Diagnostic | Method | Size and geometry | Source |
+| Case ID | Reported diagnostic | Method | Size and geometry | Source |
 | :--- | :--- | :--- | :--- | :--- |
 | <a id="case-301"></a>**301** | Three low states | Projected ED | 6 × 4, 6 × 5, 6 × 6 cells, originally 72, 90, 108 sites | [Wu et al. 2012](https://arxiv.org/abs/1111.1172) |
 | 301 | Gap scaling | Projected ED | Widths 3, 4, 5, 6 at fixed filling | [Wu et al. 2012](https://arxiv.org/abs/1111.1172) |
